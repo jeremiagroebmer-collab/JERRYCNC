@@ -7,6 +7,7 @@ machine:{id:'practice-machine',title:'Übung · Fräse SK40',spindle:'SK40',type
 tool:{id:'practice-tool',stockGroup:'cutting',toolKind:'Schaftfräser',title:'Übung · Schaftfräser Ø12',shaftDiameter:12,diameter:12,cuttingLength:30,totalLength:75,shaftType:'glatt',brand:'Übungshersteller',qty:3,suitableMaterials:'Aluminium',isoGroups:'N'},
 holder:{id:'practice-holder',stockGroup:'holders',toolKind:'Schrumpffutter',title:'Übung · Schrumpffutter SK40 Ø12',interface:'SK40',minDiameter:12,qty:2,projection:80},
 material:{id:'practice-material',title:'Übung · Alu-Rohling 100 × 60 × 20',materialCategory:'metal',materialGroup:'N',grade:'EN AW-6082',qty:20,unit:'Stk.',cost:5},
+cost:{id:'practice-cost',title:'Übung · Miete Halle',type:'Ausgabe',amount:1200,category:'Miete',repeat:'Monatlich',vat:'0'},
 order:{id:'practice-order',title:'Übung · Montageplatte',customer:'Musterkunde Technik',qty:10,notes:'Lernauftrag: 10 Montageplatten aus Aluminium. Nur Übungsdaten, keine Fertigungsfreigabe für reale Teile.',status:'Anfrage',workflowVersion:1}
 };
 const steps={
@@ -25,9 +26,10 @@ accept:['Kundenantwort erfassen','Im Übungsfall hat der Kunde zugesagt. In der 
 release:['Fertigung freigeben','Arbeitsplan prüfen und „Plan freigeben“ wählen. Versand bleibt gesperrt, solange Fräsen nicht abgeschlossen ist.','orders'],
 produce:['Fertigen und Zeit buchen','Bei Fräsen „Zeit nachtragen“: Name Übung, 90 Minuten. Danach Arbeitsgang fertig. Beim Versand 15 Minuten nachtragen und ebenfalls fertig melden.','orders'],
 actual:['Ergebnis vergleichen','Unter Kosten die tatsächlichen Kosten erfassen: Material 50 €, Werkzeuge 0 €, Sonstiges 0 €. Erwartet bei den Beispielzeiten: Ist-Kosten 150 €, Ergebnis 50 €.','orders'],
+cost:['Laufende Kosten eintragen','Geld & Firma → Einnahmen & Ausgaben. Lege die Miete der Halle an: Art Ausgabe, 1.200 € netto, Kategorie Miete, Wiederholung Monatlich, Umsatzsteuer 0. Danach erscheint sie unter Geld & Firma → Zahlen & Plan in der Kostenübersicht und im Gesamtbild der Prognose.','finance'],
 pdf:['Arbeitsplan ansehen','Öffne das Arbeitsplan-PDF. Prüfe Kunde, Arbeitsgänge und QR-Verweise. Übungs-QRs sind nicht dauerhaft nutzbar.','orders']
 };
-const courses={machine:{title:'Maschine',time:'3 Minuten',steps:['machine']},tool:{title:'Bearbeitungswerkzeug',time:'5 Minuten',steps:['tool']},holder:{title:'Halter / Aufnahme',time:'4 Minuten',steps:['holder']},material:{title:'Material',time:'3 Minuten',steps:['material']},assembly:{title:'Werkzeug zusammenbauen',time:'5 Minuten',steps:['assembly']},order:{title:'Anfrage & Zeichnung',time:'5 Minuten',steps:['order','drawing']},plan:{title:'Arbeitsplan',time:'7 Minuten',steps:['mill','ship','pdf']},full:{title:'Gesamter Auftrag',time:'20–30 Minuten',steps:Object.keys(steps)}};
+const courses={machine:{title:'Maschine',time:'3 Minuten',steps:['machine']},tool:{title:'Bearbeitungswerkzeug',time:'5 Minuten',steps:['tool']},holder:{title:'Halter / Aufnahme',time:'4 Minuten',steps:['holder']},material:{title:'Material',time:'3 Minuten',steps:['material']},assembly:{title:'Werkzeug zusammenbauen',time:'5 Minuten',steps:['assembly']},order:{title:'Anfrage & Zeichnung',time:'5 Minuten',steps:['order','drawing']},plan:{title:'Arbeitsplan',time:'7 Minuten',steps:['mill','ship','pdf']},costs:{title:'Laufende Kosten & Prognose',time:'4 Minuten',steps:['cost']},full:{title:'Gesamter Auftrag',time:'20–30 Minuten',steps:Object.keys(steps).filter(k=>k!=='cost')}};
 function find(db,k){return (db[steps[k]?.[2]||'orders']||[]).find(x=>x.title===examples[k]?.title)}
 function seed(course,keys,normalize){const db=Object.fromEntries(keys.map(k=>[k,[]]));db._discipline='cnc';db.settings.push({id:'cncos-document-profile',title:'Übungs-Dokumentprofil',documentProfile:{appName:'CNC OS · ÜBUNG',company:'Musterbetrieb · keine echten Firmendaten',generalNote:'Nur zum Lernen. Nicht zur Fertigung verwenden. Übungsdaten werden beim Beenden verworfen; QR-Verweise sind danach nicht verfügbar.'}});const add=k=>db[steps[k][2]].push(k==='tool'||k==='holder'?normalize({...examples[k]}):{...examples[k]});if(course==='assembly'){['machine','tool','holder'].forEach(add)}if(course==='plan'){['machine','order'].forEach(add)}return db}
 function check(k,db,viewed){const o=find(db,'order'),m=find(db,'machine'),t=find(db,'tool'),h=find(db,'holder'),list=(db.planning||[]).filter(p=>o&&(p.orderId===o.id||p.order===o.number));switch(k){
@@ -46,6 +48,7 @@ case 'accept':return !!o?.acceptedAt;
 case 'release':return !!o?.productionReleased;
 case 'produce':return o?.status==='Ausgeliefert';
 case 'actual':return o?.actualMaterial===50&&o?.actualTools===0&&o?.actualOther===0;
+case 'cost':{const c=(db.finance||[]).find(f=>f.title===examples.cost.title);return !!c&&c.type==='Ausgabe'&&Number(c.amount)===1200&&c.repeat==='Monatlich'&&c.category==='Miete'}
 case 'pdf':return !!viewed;
 default:return false}}
 const api={memoryStorage,memoryFiles,examples,steps,courses,find,seed,check};if(typeof module!=='undefined')module.exports=api;root.CncPractice=api;
