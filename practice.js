@@ -6,7 +6,7 @@ const examples={
 machine:{id:'practice-machine',title:'Übung · Fräse SK40',spindle:'SK40',type:'Fanuc',status:'Bereit',rate:60},
 tool:{id:'practice-tool',stockGroup:'cutting',toolKind:'Schaftfräser',title:'Übung · Schaftfräser Ø12',shaftDiameter:12,diameter:12,cuttingLength:30,totalLength:75,shaftType:'glatt',brand:'Übungshersteller',qty:3,suitableMaterials:'Aluminium',isoGroups:'N'},
 holder:{id:'practice-holder',stockGroup:'holders',toolKind:'Schrumpffutter',title:'Übung · Schrumpffutter SK40 Ø12',interface:'SK40',minDiameter:12,qty:2,projection:80},
-material:{id:'practice-material',title:'Übung · Alu-Rohling 100 × 60 × 20',materialCategory:'metal',materialGroup:'N',grade:'EN AW-6082',qty:20,unit:'Stk.',cost:5},
+material:{id:'practice-material',title:'Übung · Alu-Rohling 100 × 60 × 20',materialCategory:'metal',materialGroup:'N',grade:'EN AW-6082',qty:20,unit:'Stück',cost:5},
 cost:{id:'practice-cost',title:'Übung · Miete Halle',type:'Ausgabe',amount:1200,category:'Miete',repeat:'Monatlich',vat:'0'},
 order:{id:'practice-order',title:'Übung · Montageplatte',customer:'Musterkunde Technik',qty:10,notes:'Lernauftrag: 10 Montageplatten aus Aluminium. Nur Übungsdaten, keine Fertigungsfreigabe für reale Teile.',status:'Anfrage',workflowVersion:1}
 };
