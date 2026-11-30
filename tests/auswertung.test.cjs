@@ -29,5 +29,7 @@ const s=A.steuer(db,F,{today,company:'Test GmbH',vatLabel:'IT',orders:{count:2,r
 assert.equal(s.sections[0].rows.at(-1)[1],'1.000,00 EUR');
 assert.ok(s.gaps.some(g=>/Kontostand/.test(g)));assert.ok(s.gaps.some(g=>/Neu/.test(g)));
 assert.ok(s.sections.some(x=>/Maschinen/.test(x.title)));
+const co=A.costOverview({finance:[{type:'Ausgabe',amount:1200,repeat:'Jährlich',category:'Auto: Versicherung'},{type:'Ausgabe',amount:100,repeat:'Monatlich',category:'Miete'},{type:'Ausgabe',amount:50,repeat:'Einmalig',category:'Miete'}],debts:[{balance:1000,payment:30}]},F,'2026-11-30');
+assert.equal(co.costs,200);assert.equal(co.rates,30);assert.equal(co.yearly,2760);assert.equal(co.groups.length,2);
 try{const {jsPDF}=require('../vendor/jspdf-4.2.1.min.js');const out=A.render(s,{jsPDF});assert.ok(out.pdf.getNumberOfPages()>=1);assert.match(out.name,/\.pdf$/)}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;console.log('jsPDF nicht ladbar, Render übersprungen')}
 console.log('auswertung ok');

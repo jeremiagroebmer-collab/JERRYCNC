@@ -64,6 +64,9 @@ const p4=[step(o4,0,'Drehen',lathe,35,2.2,'piece',{status:'Abgeschlossen'}),step
 const o5=order({title:'DEMO Welle W-25',customer:cu2.title,qty:20,price:42,status:'Ausgeliefert',due:day(-12),quoteMaterialId:inox.id,quoteMaterialQty:2,quoteMachineId:lathe.id,quoteScrap:5,partNumber:'W-25',revision:'B',acceptedAt:iso(-30),productionReleased:true,actualMaterial:70,actualTools:55,actualOther:15});
 const p5=[step(o5,0,'Drehen',lathe,40,9,'piece',{status:'Abgeschlossen'}),step(o5,1,'Prüfen',null,0,1,'piece',{status:'Abgeschlossen'})];p5[1].dependsOn=[p5[0].id];
 o5.offerSnapshot={at:iso(-34),cost:null,revenue:20*42,price:42,qty:20,steps:structuredClone(p5)};
+// Frühere abgeschlossene Aufträge (für Abbezahlung und Prognose)
+const hist=[[-300,mill,40,35,3.2,18,'Halter HK-10'],[-255,lathe,120,5.5,1.9,14,'Bolzen BZ-8'],[-210,mill,30,48,5.0,22,'Konsole KN-30'],[-165,lathe,200,4.2,1.6,17,'Buchse BU-12'],[-120,mill,60,26,2.6,25,'Platte PL-90'],[-80,lathe,150,6.1,2.2,15,'Zapfen ZP-15'],[-45,mill,45,33,3.4,30,'Deckel DK-50'],[-20,lathe,180,5.2,1.7,19,'Hülse HL-22']];
+hist.forEach(([n,m,q0,price,mat,h0,t])=>{const q=q0*10,h=h0*5;order({title:'DEMO '+t,customer:cu1.title,qty:q,price,status:'Bezahlt',createdAt:iso(n),due:day(n+10),workflowVersion:null,quoteMaterialId:steel.id,quoteMaterialQty:Math.round(q*mat/ (steel.cost||1)*100)/100||q,quoteMachineId:m.id,quoteHours:h,quoteScrap:2,acceptedAt:iso(n)})});
 // 6 Abgelehnt
 order({title:'DEMO Gehäusedeckel GD-300',customer:cu3.title,qty:5,price:120,status:'Abgelehnt',due:day(-5),quoteMaterialId:alu.id,quoteMaterialQty:5,quoteMachineId:mill.id,notes:'Kunde hat abgelehnt (zu teuer).'});
 db.planning.push(...p2,...p3,...p4,...p5);
@@ -88,10 +91,17 @@ const fin=(o)=>add('finance','FI',{vat:19,repeat:'Einmalig',category:'',...o});
 fin({title:'DEMO Rechnung Distanzhülsen',type:'Einnahme',amount:680,date:day(-4),status:'Bezahlt',category:'Umsatz'});
 fin({title:'DEMO Rechnung Welle W-25',type:'Einnahme',amount:840,date:day(-9),status:'Offen',category:'Umsatz'});
 fin({title:'DEMO Rechnung Vorserie',type:'Einnahme',amount:1500,date:day(6),status:'Offen',category:'Umsatz'});
-fin({title:'DEMO Miete Halle',type:'Ausgabe',amount:1200,vat:0,date:day(-60),status:'Bezahlt',repeat:'Monatlich',category:'Fixkosten'});
-fin({title:'DEMO Unternehmerlohn (Entnahme)',type:'Ausgabe',amount:2500,vat:0,date:day(-60),status:'Bezahlt',repeat:'Monatlich',category:'Fixkosten'});
-fin({title:'DEMO Betriebshaftpflicht',type:'Ausgabe',amount:900,vat:0,date:day(-100),status:'Bezahlt',repeat:'Jährlich',category:'Fixkosten'});
-fin({title:'DEMO Strom Werkstatt',type:'Ausgabe',amount:260,vat:19,date:day(-5),status:'Bezahlt',category:'Betrieb'});
+fin({title:'DEMO Miete Halle',type:'Ausgabe',amount:1200,vat:0,date:day(-60),status:'Bezahlt',repeat:'Monatlich',category:'Miete'});
+fin({title:'DEMO Unternehmerlohn (Entnahme)',type:'Ausgabe',amount:2500,vat:0,date:day(-60),status:'Bezahlt',repeat:'Monatlich',category:'Löhne und Entnahme'});
+fin({title:'DEMO Betriebshaftpflicht',type:'Ausgabe',amount:900,vat:0,date:day(-100),status:'Bezahlt',repeat:'Jährlich',category:'Versicherung Betrieb'});
+fin({title:'DEMO Strom Werkstatt',type:'Ausgabe',amount:260,vat:19,date:day(-5),status:'Bezahlt',repeat:'Monatlich',category:'Strom, Wasser, Heizung'});
+fin({title:'DEMO Auto Versicherung',type:'Ausgabe',amount:780,vat:0,date:day(-120),status:'Bezahlt',repeat:'Jährlich',category:'Auto: Versicherung'});
+fin({title:'DEMO Auto Steuer',type:'Ausgabe',amount:240,vat:0,date:day(-200),status:'Bezahlt',repeat:'Jährlich',category:'Auto: Steuer'});
+fin({title:'DEMO Auto Sprit und Wartung',type:'Ausgabe',amount:180,vat:19,date:day(-20),status:'Bezahlt',repeat:'Monatlich',category:'Auto: Sprit und Wartung'});
+fin({title:'DEMO Telefon und Internet',type:'Ausgabe',amount:65,vat:19,date:day(-25),status:'Bezahlt',repeat:'Monatlich',category:'Telefon und Internet'});
+fin({title:'DEMO CAD/CAM Software Abo',type:'Ausgabe',amount:90,vat:19,date:day(-15),status:'Bezahlt',repeat:'Monatlich',category:'Software und Abos'});
+fin({title:'DEMO Steuerberater',type:'Ausgabe',amount:150,vat:19,date:day(-10),status:'Bezahlt',repeat:'Monatlich',category:'Steuerberater und Buchhaltung'});
+fin({title:'DEMO Kontogebühren',type:'Ausgabe',amount:25,vat:0,date:day(-8),status:'Bezahlt',repeat:'Monatlich',category:'Bank und Gebühren'});
 fin({title:'DEMO Werkzeughandel Rechnung',type:'Ausgabe',amount:410,vat:19,date:day(3),status:'Offen',category:'Werkzeug'});
 add('debts','KR',{title:'DEMO Maschinenkredit Fräse',principal:60000,balance:42000,payment:850,interest:5.2,endDate:day(900),fixedUntil:day(500),security:'Maschine sicherungsübereignet, Bürgschaft der Gründer'});
 add('debts','KR',{title:'DEMO Leasing Drehbank (fiktiv)',principal:14000,balance:9000,payment:320,interest:4.1,endDate:day(300),fixedUntil:day(300),security:'Leasinggeber bleibt Eigentümer'});
