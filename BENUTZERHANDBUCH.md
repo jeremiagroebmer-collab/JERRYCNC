@@ -743,6 +743,20 @@ Ein geführter Rundgang öffnet nacheinander jeden wichtigen Bereich, markiert d
 
 **Hinweis:** Der Rundgang ändert keine Daten. Am besten machst du ihn im Demo-Konto, weil dort Beispieldaten zu sehen sind. Starte ihn jederzeit neu.
 
+## Auftrag kalkulieren in fünf Schritten
+
+**Weg:** Aufträge → Auftrag → Angebot
+
+Die Kalkulation fragt der Reihe nach alles ab: Arbeitsplan, Material, Werkzeuge, Zusatzkosten, Preis und Angebot. Du kannst jederzeit zwischen den Schritten wechseln.
+
+1. Schritt 1 Arbeitsplan: Zeiten und Arbeitskosten kommen aus dem Arbeitsplan. Mit Arbeitsplan bearbeiten legst du die Arbeitsschritte an.
+2. Schritt 2 Material: Material aus der Liste wählen, Gesamtbedarf und Ausschuss eintragen. Braucht der Auftrag kein Material, Haken setzen.
+3. Schritt 3 Werkzeuge: Werkzeug aus der Liste wählen, Menge eintragen, Werkzeug hinzufügen. Das geht beliebig oft. Werkzeuge, die du im Arbeitsplan zugeordnet hast, übernimmst du mit einem Knopf. Fehlt ein Werkzeug, legst du es mit Neues Werkzeug anlegen an und bist danach sofort wieder hier.
+4. Schritt 4 Zusatzkosten: weitere Kosten, Wagnis, Kostenaufschlag und Mindestgewinn.
+5. Schritt 5 Preis und Angebot: Verkaufspreis eintragen und das Angebot festhalten. Rechts siehst du immer die laufenden Kosten.
+
+**Hinweis:** Im Arbeitsschritt wählst du mehrere Werkzeuge über Häkchen aus. Nicht benötigte Schritte lässt du einfach leer.
+
 ## Eingeben, Zurückgehen und Rückgängig machen
 
 **Weg:** Oben links: Zurück und Rückgängig
