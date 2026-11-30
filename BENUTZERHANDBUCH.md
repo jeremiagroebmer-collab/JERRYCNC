@@ -1,6 +1,6 @@
 # CNC OS · Benutzerhandbuch
 
-Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“.
+Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
 ## Erster Auftrag: der komplette Ablauf
 
@@ -15,6 +15,10 @@ Von der Kundenanfrage bis zur Lieferung in einer Auftragsakte.
 5. Nach Kundenantwort Kunde hat angenommen oder Nicht angenommen wählen. Bei Annahme denselben Plan verfeinern, Abhängigkeiten und NC-Programme ergänzen und freigeben.
 6. Bereite Schritte stempeln, stoppen und fertigmelden. Vorarbeiten geben Folgeschritte automatisch frei. Verpacken und Versand abschließen.
 7. Unter Zeiten & Kosten tatsächliche Material-, Werkzeug- und Zusatzkosten eintragen. Angebot, aktuellen Plan und Ist vergleichen.
+
+![Die Auftragsliste](docs/anleitung/auftraege.png)
+
+*Die Auftragsliste*
 
 **Hinweis:** Die App versendet keine Angebote, Rechnungen oder Pakete automatisch.
 
@@ -31,6 +35,14 @@ Die Navigation folgt Aufgaben, nicht deiner Rolle.
 5. Kunden & Einkauf: Kunden, Lieferanten und Bestellungen. Geld & Firma: Stundensätze, Buchungen, Finanzierung und Kennzahlen.
 6. Einstellungen & Daten: Mitarbeiter, Einstellungen, Sicherung und Cloud. Über die Pfadnavigation gelangst du zurück zum zuständigen Bereich.
 
+![Alle Bereiche](docs/anleitung/bereiche.png)
+
+*Alle Bereiche*
+
+![Startseite am Handy](docs/anleitung/handy-start.png)
+
+*Startseite am Handy*
+
 **Hinweis:** Querverweise öffnen denselben Datensatz. Es wird keine Kopie angelegt. Mitarbeiterrollen sind Angaben im Personalstamm, keine Zugriffsrechte.
 
 ## Auftrag oder Anfrage anlegen
@@ -42,6 +54,10 @@ Legt eine Auftragsakte mit eindeutiger Nummer an.
 1. Neue Anfrage öffnen. Bezeichnung, Kunde, Stückzahl und Termin erfassen.
 2. Anlegen: Die Akte öffnet Zeichnung & Dateien. Zeichnung hinzufügen.
 3. Weiter: grober Arbeitsplan wählen. Danach Kalkulation & Angebot; die Übersicht zeigt immer den nächsten Schritt.
+
+![Aufträge](docs/anleitung/auftraege.png)
+
+*Aufträge*
 
 **Hinweis:** Die erzeugte Nummer identifiziert den Auftrag; sein QR-Link bleibt über die interne ID stabil.
 
@@ -234,6 +250,10 @@ Verändert den Bestand und schreibt eine Lagerbewegung.
 3. Buchung prüfen und bestätigen.
 4. Lagerbewegungen öffnen, um bisherige Buchungen nachzusehen.
 
+![Lager und Werkzeug](docs/anleitung/lager.png)
+
+*Lager und Werkzeug*
+
 **Hinweis:** Reservierte oder verbaute Teile sind nicht frei entnehmbar. Eine manuell angelegte Notiz in Lagerbewegungen ersetzt keine Artikelbuchung.
 
 ## Material für einen Auftrag reservieren
@@ -260,6 +280,10 @@ Pflegt ausschließlich den Maschinenstamm: Name, Steuerung, Spindel und Status.
 3. Speichern; Nummer und QR-Etikett stehen am Datensatz bereit.
 4. Für Kosten, Planung oder Wartung die entsprechend beschrifteten Querverweise verwenden.
 
+![Maschinen](docs/anleitung/maschinen.png)
+
+*Maschinen*
+
 **Hinweis:** Stundensätze werden unter Geld & Firma bearbeitet; Aufträge und Wartungen haben eigene Bereiche.
 
 ## Maschinenstundensatz berechnen
@@ -272,6 +296,10 @@ Pflegt das Kostenmodell derselben Maschine, ohne einen zweiten Maschinenstamm an
 2. Manuellen Satz eintragen oder Anschaffung, Nutzungsdauer, Jahresstunden, Strom und weitere Kosten ergänzen.
 3. Berechneten Satz und Aufschlüsselung prüfen.
 4. Den Satz in der Auftragskalkulation verwenden.
+
+![Kosten und Stundensatz](docs/anleitung/maschinenkosten.png)
+
+*Kosten und Stundensatz*
 
 **Hinweis:** Für automatische Berechnung müssen alle benötigten Angaben vorliegen. Nicht anfallende Kosten ausdrücklich mit 0 angeben.
 
@@ -401,15 +429,25 @@ Verknüpft Beschaffung mit Lieferant, Auftrag und Materialartikel.
 
 **Hinweis:** Die Bestellung wird nicht automatisch an den Lieferanten gesendet. Nur der zugeordnete Materialartikel wird beim Wareneingang gebucht.
 
-## Einnahmen, Ausgaben und Finanzierung erfassen
+## Einnahmen, Ausgaben, Nebenkosten und Finanzierung erfassen
 
 **Weg:** Geld & Firma
 
-Dokumentiert betriebliche Geldbeträge und Finanzierungsangaben.
+Dokumentiert betriebliche Geldbeträge, regelmäßige Kosten wie Miete, Strom und Auto sowie Finanzierungsangaben.
 
-1. Einnahmen & Ausgaben öffnen und Betrag, Datum, Art, Kategorie und Status eintragen.
-2. Unter Kredite & Raten Finanzierung, Restschuld, Rate und Zinssatz pflegen.
-3. Angaben bei Änderungen aktualisieren und in den Auswertungen prüfen.
+1. Einnahmen & Ausgaben öffnen und Betrag, Datum, Art, Kategorie und Status eintragen. Die Kategorie wählst du aus einer Liste, zum Beispiel Miete, Auto: Versicherung oder Telefon und Internet.
+2. Regelmäßige Kosten nur einmal eintragen und bei Wiederholung Monatlich, Vierteljährlich oder Jährlich wählen. Die App rechnet sie selbst auf den Monat um.
+3. Auf Geld & Firma → Zahlen & Plan stehen unter Alle laufenden Kosten im Überblick Schnellknöpfe für die häufigsten Nebenkosten. Der Knopf öffnet das Formular schon ausgefüllt; Betrag prüfen und speichern.
+4. Unter Kredite & Raten Finanzierung, Restschuld, Rate und Zinssatz pflegen.
+5. Angaben bei Änderungen aktualisieren und in der Kostenübersicht und in den Auswertungen prüfen.
+
+![Einnahmen und Ausgaben](docs/anleitung/finanzen.png)
+
+*Einnahmen und Ausgaben*
+
+![Alle laufenden Kosten im Überblick](docs/anleitung/kosten-uebersicht.png)
+
+*Alle laufenden Kosten im Überblick*
 
 **Hinweis:** Keine Bankanbindung, Zahlungsabwicklung oder vollständige Steuerbuchhaltung.
 
@@ -420,8 +458,14 @@ Dokumentiert betriebliche Geldbeträge und Finanzierungsangaben.
 Zeigt Kennzahlen aus vorhandenen Aufträgen, Preisen, Planwerten und Zeitbuchungen.
 
 1. Zeitraum auswählen und bei Bedarf Maschine oder Status filtern.
-2. Vollständigkeit der Kosten und Stückzahlen prüfen.
-3. Für Details den betreffenden Auftrag öffnen.
+2. Vollständigkeit der Kosten und Stückzahlen prüfen. Fehlende Werte stehen als offen da und werden nicht als kostenlos gerechnet.
+3. Unter Diagramme zwischen Umsatz & Kosten, Ergebnis, Verlauf, Status, Maschinen und Zeiten umschalten.
+4. Unter Prognose und Abbezahlung Erwartet, Besser oder Schlechter wählen und das Gesamtbild pro Monat ablesen.
+5. Für Details den betreffenden Auftrag öffnen.
+
+![Auftragsauswertung](docs/anleitung/auswertung.png)
+
+*Auftragsauswertung*
 
 **Hinweis:** Preis minus kalkulierte Kosten ist eine Plandifferenz, kein automatisch ermittelter tatsächlicher Gewinn.
 
@@ -441,14 +485,18 @@ Bündelt Einstellungen, Personalstamm und Datensicherung.
 
 **Weg:** Einstellungen & Daten → Sicherung & Cloud
 
-Sichert Datensätze und ermöglicht den eingerichteten manuellen Cloud-Abgleich.
+Sichert Datensätze und gleicht mit der Cloud ab, sobald du angemeldet bist.
 
 1. Sicherung herunterladen und Originaldateien zusätzlich separat aufbewahren.
 2. Zum Import passende JSON-Sicherung auswählen und die angezeigten Optionen prüfen.
-3. Für Gerätewechsel auf Gerät A anmelden und den Stand in die Cloud speichern. Erst nach Erfolg auf Gerät B anmelden und Cloud-Stand laden.
+3. Für Gerätewechsel auf Gerät A anmelden und den Stand einmal von Hand in die Cloud speichern. Danach gleicht die App Änderungen nach wenigen Sekunden automatisch ab und holt neue Stände, wenn du zur App zurückkehrst. Erst danach auf Gerät B anmelden und den Cloud-Stand laden.
 4. Benötigte lokale Anhänge auf Gerät B separat hinterlegen oder HTTPS-Dateilinks verwenden.
 
-**Hinweis:** Cloud benötigt eingerichteten Server und berechtigten Zugang. Kein automatischer Hintergrundabgleich; lokale Anhänge sind weder im JSON-Backup noch im Cloud-Datensatz enthalten.
+![Einstellungen & Daten](docs/anleitung/daten.png)
+
+*Einstellungen & Daten*
+
+**Hinweis:** Cloud benötigt Anmeldung und eine berechtigte Rolle (Admin oder Geschäftsführer). Bei einem Konflikt, weil auf zwei Geräten geändert wurde, stoppt der automatische Abgleich. Lokale Anhänge sind weder im JSON-Backup noch im Cloud-Datensatz enthalten. Im Demo- und Übungsmodus ist die Cloud gesperrt.
 
 ## Fachrichtung wechseln: CNC-Fertigung und 3D-Druck
 
@@ -528,16 +576,170 @@ Ein Programm bleibt mit seinem Arbeitsschritt und dessen Nachfolgern verbunden.
 
 **Hinweis:** NC-Dateien werden nicht erzeugt, simuliert oder an Maschinen übertragen. Uploads sind gerätelokal; JSON und Cloud enthalten nur Dateiverweise.
 
-## Ausprobieren: Übungen und kompletter Testauftrag
+## Arbeitsplätze: Tabelle, Ampel und spätester Start
 
-Lerne mit vorgegebenen Beispieldaten in einem getrennten Übungsbestand.
+**Weg:** Arbeit & Termine → Arbeitsgänge & Termine
+
+Wie in SAP: pro Arbeitsplatz sehen, wie weit die Arbeit ist, was fehlt und bis wann gestartet werden muss.
+
+1. Arbeit & Termine → Arbeitsgänge & Termine öffnen. Oben stehen Knöpfe für Alle und jeden Arbeitsplatz mit Ampelpunkt und Zahl der offenen Arbeitsgänge.
+2. Einen Arbeitsplatz wählen. Du siehst die Ampel mit den Gründen, den Fortschritt und viele Kennzahlen wie Auslastung, Plan offen und gebuchte Zeit.
+3. Die Tabelle darunter hat für jeden Bereich eigene Spalten: Fräsen zeigt Werkzeuge hergerichtet, Material zugeschnitten, Programm gemacht und Programm neu (!). Säge, Programmierung, Prüfen, Verpacken und Versand haben ihre eigenen Spalten.
+4. Spätestens starten wird vom Liefertermin rückwärts gerechnet. Säge und Programm liegen vor der Fräse und müssen früher beginnen. Feiertage, Betriebsurlaub und Wartezeiten sind eingerechnet.
+5. Tippe auf eine Überschrift zum Sortieren, auf Rot, Gelb oder Grün zum Filtern. Mit Spalten wählen blendest du Spalten aus. Das merkt sich das Gerät.
+6. Kapazität einstellen setzt Stunden pro Tag und Arbeitstage pro Woche je Arbeitsplatz. Betriebsurlaub & Feiertage in der Ansicht Alle trägt Stillstandstage ein.
+
+**Hinweis:** Rot ist ein Problem, Gelb heißt es fehlt etwas oder es wird gewartet, Grün ist bereit, Grau ist nicht nötig. Der Grund steht immer in der Spalte Wartet auf. Auf der Startseite zeigt Heute muss starten alle Arbeitsgänge, die heute oder früher beginnen müssen.
+
+## Tagesliste eines Arbeitsplatzes als PDF
+
+**Weg:** Arbeit & Termine → Arbeitsgänge & Termine → Arbeitsplatz wählen
+
+Ein Blatt für die Werkstatt: alle offenen Arbeitsgänge eines Arbeitsplatzes in der Reihenfolge des spätesten Starts.
+
+1. Einen Arbeitsplatz wählen und Tagesliste als PDF antippen.
+2. Das PDF zeigt je Arbeitsgang Auftrag, Kunde, Zeichnungsnummer, Revision, Ampel, spätesten Start und was noch offen ist.
+3. Der QR-Code bei jedem Arbeitsgang öffnet das Arbeitsgangblatt mit Zeichnung und Werkzeugen. Drucken oder teilen wie jedes andere PDF.
+
+**Hinweis:** Ein Ausdruck ist ein fester Stand vom Zeitpunkt der Erstellung. Vor dem Einsatz mit dem Bildschirm vergleichen.
+
+## Wiederholteile, Arbeitsplan übernehmen und Revisionskontrolle
+
+**Weg:** Aufträge → Auftrag → Arbeitsplan
+
+Die App erkennt, ob ein Teil dieses Kunden schon einmal gefertigt wurde, übernimmt den alten Arbeitsplan und prüft, ob alle Revisionen zusammenpassen.
+
+1. Beim Anlegen einer Anfrage Kunde und die Zeichnungs- oder Materialnummer des Kunden eintragen, zum Beispiel Leitner 4433478 oder Koller 012-0193-012. Dazu Revision und Art des Teils.
+2. Hast du dieses Teil schon einmal gefertigt, steht im Auftrag Schon einmal gefertigt mit der alten Auftragsnummer.
+3. Im Schritt Arbeitsplan Arbeitsplan von … übernehmen antippen. Schritte, Zeiten, Maschinen, Zeichnung, Material, Werkzeuge und NC-Programme werden kopiert. Termine werden neu gesetzt, der Plan muss neu freigegeben werden.
+4. Die Karte darüber prüft Revision im Auftrag, Zeichnung, NC-Programm, Arbeitsplan und den letzten Auftrag. Rot heißt: passt nicht, die Freigabe ist gesperrt.
+5. Ist der Unterschied gewollt, Unterschied bestätigen antippen. Stammt das NC-Programm aus dem alten Auftrag, übernimmt NC-Programm für die Revision übernehmen die neue Revision und nimmt die Freigabe zurück.
+
+**Hinweis:** Als gleiches Teil zählen Kunde und Nummer zusammen. Groß- und Kleinschreibung und Leerzeichen sind egal. Die App vergleicht Revisionen nur auf gleich oder ungleich, nicht auf neuer oder älter.
+
+## Eigenes 3D-Modell (STL oder STEP) und ER-Größe
+
+**Weg:** Lager & Werkzeug → Werkzeug öffnen
+
+Halter oder Werkzeug aus dem Internet oder selbst gezeichnet verwenden. Beim Spannzangenfutter wählst du die ER-Größe aus einer Liste.
+
+1. Das Werkzeug öffnen und zur Karte Eigenes 3D-Modell scrollen. STL- oder STEP-Datei wählen.
+2. Bei STL liest die App die runde Außenform und zeigt sie in Zeichnung und 3D. Achse, Einheit und Richtung lassen sich umstellen. Beim Halter gilt der Flansch als Messebene.
+3. STEP-Dateien werden nur abgelegt und können später für das CAM heruntergeladen werden. Für die Ansicht bitte im CAD als STL exportieren.
+4. Das Zusammenstellen von Komplettwerkzeugen läuft weiter automatisch, denn es prüft Anschluss, ER-Größe und Längen aus den Eingaben, nicht das Modell.
+5. Beim Spannzangenfutter die ER-Größe aus der Liste wählen, zum Beispiel ER32.
+
+**Hinweis:** Übernommen wird nur die Außenform als Drehkörper. Flächen, Nuten und Bohrbilder fehlen.
+
+## Zwischen echtem Konto und Demo-Konto wechseln
+
+**Weg:** Oben rechts: Profil-Symbol oder Konto
+
+Das Demo-Konto hat erfundene Beispieldaten zum Ausprobieren. Deine echten Daten bleiben getrennt und unberührt.
+
+1. Oben rechts auf das Profil-Symbol tippen und Demo-Konto öffnen wählen. Wenn du nicht angemeldet bist, steht dort der Knopf Konto.
+2. Die Seite lädt neu und zeigt Beispieldaten.
+3. Im Demo-Konto ist oben ein Banner. Mit Zurück zum echten Konto kommst du wieder zu deinen echten Daten.
+4. Demo zurücksetzen löscht alle Änderungen im Demo-Konto und füllt die Beispieldaten neu.
+
+![Startseite im Demo-Konto](docs/anleitung/start.png)
+
+*Startseite im Demo-Konto*
+
+**Hinweis:** Fotos und PDFs im Demo-Konto bleiben nur bis zum Neuladen. Cloud-Abgleich und Import sind dort ausgeschaltet.
+
+## Laufende Kosten und Nebenkosten im Überblick
+
+**Weg:** Geld & Firma → Zahlen & Plan
+
+Miete, Strom, Versicherungen, Auto und alle anderen Nebenkosten an einer Stelle, mit Summe pro Monat und Jahr.
+
+1. Geld & Firma → Zahlen & Plan öffnen und zur Karte Alle laufenden Kosten im Überblick gehen.
+2. Auf einen Schnellknopf wie Auto: Versicherung oder Miete tippen. Das Formular öffnet sich vorausgefüllt mit Kategorie und Wiederholung.
+3. Betrag (netto) eintragen, Datum prüfen und speichern. Jährliche Kosten wie die Auto-Versicherung nur einmal erfassen; die App teilt sie auf zwölf Monate.
+4. Die Karte zeigt die Kosten nach Kategorie. Ein Tipp auf eine Kategorie klappt die einzelnen Posten auf. Darunter stehen Kreditraten, Summe pro Monat und Summe pro Jahr.
+
+![Kostenübersicht](docs/anleitung/kosten-uebersicht.png)
+
+*Kostenübersicht*
+
+![Kostenübersicht am Handy](docs/anleitung/handy-kosten.png)
+
+*Kostenübersicht am Handy*
+
+**Hinweis:** Es zählen nur wiederkehrende Ausgaben. Einmalige Ausgaben stehen in den Buchungen, aber nicht in dieser Karte. Beträge sind netto, also ohne Umsatzsteuer.
+
+## Diagramme in der Auftragsauswertung
+
+**Weg:** Geld & Firma → Auftragsauswertung → Diagramme
+
+Sechs Ansichten, zwischen denen du umschaltest: Umsatz & Kosten, Ergebnis, Verlauf, Status, Maschinen und Zeiten.
+
+1. Auftragsauswertung öffnen und oben Zeitraum, Status und Maschine wählen. Die Diagramme folgen diesem Filter.
+2. In der Karte Diagramme eine Ansicht antippen. Die App merkt sich deine Wahl.
+3. Umsatz & Kosten zeigt die acht Aufträge mit dem höchsten Wert. Ergebnis zeigt Preis minus Kosten, Verluste sind rot.
+4. Verlauf zeigt die Summen pro Monat, Status die Verteilung der Aufträge, Maschinen und Zeiten die Planstunden und erfassten Stunden.
+
+![Diagramme](docs/anleitung/diagramme.png)
+
+*Diagramme*
+
+**Hinweis:** Aufträge ohne Preis oder Kalkulation werden nicht gezeichnet. Das Ergebnis ist eine Plandifferenz, kein tatsächlicher Gewinn.
+
+## Prognose: wann ist die Maschine abbezahlt?
+
+**Weg:** Geld & Firma → Auftragsauswertung → Prognose und Abbezahlung
+
+Zeigt, wie lange es bei dem bisherigen Tempo dauert, bis sich jede Maschine selbst abbezahlt hat, und wie das Monatsergebnis im besseren und schlechteren Fall aussieht.
+
+1. Bei jeder Maschine Kaufpreis, Abschreibungsdauer und Produktive Stunden pro Jahr eintragen. Ohne Kaufpreis steht in der Prognose Kaufpreis fehlt.
+2. Aufträge mit Verkaufspreis und Kalkulation versehen. Nur Aufträge mit Erlös und Kosten zählen, und zwar die der letzten 12 Monate.
+3. In der Karte Prognose und Abbezahlung Erwartet, Besser oder Schlechter wählen. Besser und Schlechter sind 25 Prozent mehr oder weniger Aufträge als bisher.
+4. Oben stehen Auftragsergebnis pro Monat und Abbezahlung aller Maschinen. Darunter zieht das Gesamtbild laufende Kosten und Kreditraten ab.
+5. Je Maschine zeigt der Balken den bisherigen Fortschritt. Dazu stehen Beitrag pro Monat nach Zinsen, Auslastung und das Potenzial bei voller Auslastung.
+
+![Prognose und Abbezahlung](docs/anleitung/prognose.png)
+
+*Prognose und Abbezahlung*
+
+![Prognose am Handy](docs/anleitung/handy-prognose.png)
+
+*Prognose am Handy*
+
+**Hinweis:** Das ist eine Fortschreibung des bisherigen Tempos, keine Zusage. Bei Verlust steht wird so nicht abbezahlt. Löhne und Raumkosten können doppelt zählen, wenn sie auch im Maschinenstundensatz stecken.
+
+## PDF für den Steuerberater
+
+**Weg:** Geld & Firma → Auftragsauswertung → Prognose und Abbezahlung
+
+Ein PDF mit den wichtigsten Zahlen der Firma zum Weitergeben an den Steuerberater.
+
+1. Auftragsauswertung öffnen und in der Karte Prognose und Abbezahlung PDF für den Steuerberater antippen.
+2. Im Fenster PDF öffnen oder Herunterladen wählen. Am Handy zuerst öffnen und dann über Teilen weitergeben.
+3. Das PDF enthält Einnahmen und Ausgaben des Jahres pro Monat, Umsatzsteuer, Konto, Forderungen, Schulden, Kredite, Maschinen mit Abschreibung, laufende Kosten nach Kategorie, Prognose und Fristen.
+4. Am Ende steht, was in den Daten fehlt, zum Beispiel Kontostand oder Kaufpreis. Das vor dem Versand ergänzen.
+5. Für nur einen Monat gibt es unter Geld & Firma die Monatsübersicht als PDF.
+
+![Der Knopf oben rechts in der Karte](docs/anleitung/prognose.png)
+
+*Der Knopf oben rechts in der Karte*
+
+**Hinweis:** Das PDF besteht aus deinen Eingaben und Planwerten. Es ist keine Buchhaltung und keine Steuerberatung. Der Steuerberater prüft die Werte.
+
+## Ausprobieren: Übungen und kompletter Testauftrag
 
 **Weg:** Menü → Ausprobieren & lernen
 
+Lerne mit vorgegebenen Beispieldaten in einem getrennten Übungsbestand.
+
 1. Ausprobieren & lernen im Seitenmenü oder unter Hilfe & Anleitungen öffnen. Am Handy: Menü oder Hilfe.
-2. Einzelübung wählen oder Gesamter Auftrag starten. Benötigte Grundlagen werden bei Einzelübungen bereitgestellt.
+2. Einzelübung wählen oder Gesamter Auftrag starten. Es gibt auch eine Übung Laufende Kosten & Prognose. Benötigte Grundlagen werden bei Einzelübungen bereitgestellt.
 3. Passende Maske öffnen. Die Beispieldaten selbst eintippen oder mit Beispieldaten eintragen übernehmen; anschließend bewusst speichern.
 4. Prüfen & weiter kontrolliert deine gespeicherten Angaben. Beim kompletten Auftrag folgen Maschine, Fräser, Halter, Material, Zusammenbau, Anfrage, Zeichnung, Arbeitsplan, Werkzeugliste, Angebot, Zusage, Fertigung, Ist-Kosten und PDF.
 5. Fertig oder Beenden wählen. Der Übungsbestand wird verworfen und dein echter Datenbestand wieder geöffnet. Jede Übung kann wiederholt werden.
 
-Auch Neuladen oder Schließen verwirft den Fortschritt. Cloud ist gesperrt; Übungsdateien liegen nur im Arbeitsspeicher. Selbst heruntergeladene Dateien bleiben erhalten. Übungs-QRs sind keine dauerhaften Etiketten.
+![Ausprobieren & lernen](docs/anleitung/ausprobieren.png)
+
+*Ausprobieren & lernen*
+
+**Hinweis:** Auch Neuladen oder Schließen verwirft den Fortschritt. Cloud ist gesperrt; Übungsdateien liegen nur im Arbeitsspeicher. Selbst heruntergeladene Dateien bleiben erhalten. Übungs-QRs sind keine dauerhaften Etiketten.

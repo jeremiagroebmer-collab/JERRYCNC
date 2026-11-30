@@ -84,7 +84,7 @@ Die Hauptnavigation folgt Tätigkeiten: Aufträge, Bestand, Arbeit & Termine, Ze
 
 Maschinen unter Bestand zeigen und bearbeiten nur Stammdaten. Das bestehende Kostenmodell derselben Maschine wird separat unter Geld & Firma → Maschinenkosten & Stundensätze gepflegt. Querverweise zu Planung und Wartung bleiben erhalten; es werden keine Maschinenkopien oder neuen Datenspeicher angelegt.
 
-`app-guide.js` enthält die Bereichsstruktur und 42 durchsuchbare Anleitungen mit Weg, einzelnen Schritten, Ergebnis und Grenzen der Funktion. `BENUTZERHANDBUCH.md` ist die herunterladbare Gesamtfassung. Änderungen an Funktionen müssen in beiden Fassungen nachvollzogen werden. Die Hilfe ist in der App unter Hilfe & Anleitungen verfügbar, zum Beispiel über „Datei anlegen“, „Werkzeug erstellen“ oder „Werkzeug zusammenbauen“.
+`app-guide.js` enthält die Bereichsstruktur und 51 durchsuchbare Anleitungen mit Weg, einzelnen Schritten, Ergebnis und Grenzen der Funktion. `BENUTZERHANDBUCH.md` ist die herunterladbare Gesamtfassung. Änderungen an Funktionen müssen in beiden Fassungen nachvollzogen werden. Die Hilfe ist in der App unter Hilfe & Anleitungen verfügbar, zum Beispiel über „Datei anlegen“, „Werkzeug erstellen“ oder „Werkzeug zusammenbauen“.
 
 ### Fachrichtungen und eigene Bilder
 
@@ -105,3 +105,8 @@ Arbeitsgang-Zeiten speichern ihren Kostensatz und ihre Kosten. Ein vollständige
 `practice.js` definiert acht Übungen, Beispieldaten, Fortschrittsprüfungen und rein flüchtige Speicheradapter. `?practice=full` startet den kompletten Auftrag mit 16 Schritten in den normalen App-Masken. Einzelübungen erhalten nur ihre benötigten Voraussetzungen. App-Speicher und Dateien werden im Übungsmodus weder aus localStorage/IndexedDB gelesen noch dorthin geschrieben. Cloud-Initialisierung und Abgleich sind gesperrt. Beenden, Neuladen und Schließen verwerfen den Übungsstand; BFCache-Rückkehr startet neu. Exporte außerhalb der App können nicht automatisch gelöscht werden.
 
 Prüfung: `node tests/practice.test.cjs` testet Datentrennung mit absichtlich gesperrten Produktionsspeichern, Dateibereinigung, Voraussetzungen und Schrittprüfungen.
+
+
+## Anleitung aktuell halten
+
+Nach jeder sichtbaren Änderung: `python3 tools/anleitung-bilder.py` (neue Screenshots aus dem Demo-Konto nach `docs/anleitung/`), Texte in `app-guide.js` anpassen, dann `node tools/handbuch.cjs` (schreibt `BENUTZERHANDBUCH.md` aus der Hilfe der App). `node tests/anleitung.test.cjs` prüft, dass jede Anleitung ihre Bilder hat und das Handbuch nicht veraltet ist. Übungen stehen in `practice.js`.
