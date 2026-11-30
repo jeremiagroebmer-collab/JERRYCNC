@@ -113,3 +113,10 @@ let c=a.quoteCalc(o);assert.equal(c.total,null,'Schritt ohne Zeitbasis darf nich
 a.setDB({machines:[{id:'mT',title:'TM',purchase:60000,lifeYears:10,annualHours:1500,maintenanceYear:1500,power:15000,electricity:0.3,overheadHour:10,laborHour:30}],materials:[{id:'mt',title:'M',cost:5,qty:100,reserved:0,unit:'kg'}],tools:[{id:'tc',title:'CUT',cost:40,life:60,role:'Schneidwerkzeug',componentType:'Schneidwerkzeug'},{id:'th',title:'HOLD',cost:100,role:'Aufnahme/Futter',componentType:'Halter'}],planning:[{id:'s1',orderId:'oT',order:'T-1',title:'F',machineId:'mT',setupMin:60,runMin:6,timeBasis:'piece',toolIds:['tc','th']},{id:'s2',orderId:'oT',order:'T-1',title:'P',rateOverride:40,setupMin:0,runMin:30,timeBasis:'lot'}],orders:[]});
 c=a.quoteCalc(o);const mc=2*rate+20+0.1*(rate+20);const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y);
 near(c.matCost,110);near(c.mc,mc);near(c.toolCost,44);near(c.tools[1].cost,0);near(c.total,(110+mc+44+15)*1.05);near(c.suggested,Math.ceil((c.total/10*1.2)*100-1e-6)/100);console.log('PASS: Kalkulation Handrechnung (Material, Arbeitsplan, Ausschuss, Standzeit, Halter, Wagnis, Preisvorschlag).')}
+
+// Nachkalkulation: Ist-Kosten aus Zeitbuchungen, nur vollständig, wenn alles gebucht ist
+{const W=require('../workflow.js'),db0={planning:[{id:'a',orderId:'o',order:'N',status:'Abgeschlossen'},{id:'b',orderId:'o',order:'N',status:'Abgeschlossen'}],time:[{order:'N',stepId:'a',hours:2,costAmount:100},{order:'N',stepId:'b',hours:1,costAmount:40}]},o={id:'o',number:'N',actualMaterial:50,actualTools:10,actualOther:0};
+let r=W.actual(db0,o);assert.equal(r.work,140);assert.equal(r.total,200);assert.equal(r.hours,3);
+r=W.actual({...db0,time:[db0.time[0]]},o);assert.equal(r.total,null,'Schritt ohne Buchung: keine Gesamtsumme');
+r=W.actual({...db0,time:[...db0.time,{order:'N',hours:1}]},o);assert.equal(r.work,null,'Buchung ohne Schritt/Kosten: unbekannt');
+r=W.actual(db0,{...o,actualOther:undefined});assert.equal(r.total,null);console.log('PASS: Nachkalkulation Ist-Kosten.')}
