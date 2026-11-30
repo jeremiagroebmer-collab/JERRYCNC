@@ -743,6 +743,21 @@ Ein geführter Rundgang öffnet nacheinander jeden wichtigen Bereich, markiert d
 
 **Hinweis:** Der Rundgang ändert keine Daten. Am besten machst du ihn im Demo-Konto, weil dort Beispieldaten zu sehen sind. Starte ihn jederzeit neu.
 
+## Eingeben, Zurückgehen und Rückgängig machen
+
+**Weg:** Oben links: Zurück und Rückgängig
+
+So bedienst du die Eingabemasken schnell: Enter springt weiter, Pflichtfelder sind markiert, Verknüpfungen wählst du aus einer Liste.
+
+1. In jeder Maske springt Enter zum nächsten Feld. Die Maske schließt sich nie von selbst. Gespeichert wird nur mit dem Knopf Speichern. Strg+Enter (am Mac Cmd+Enter) speichert auch.
+2. Felder mit Stern sind Pflicht, zum Beispiel der Einstandspreis beim Material und der Preis beim Werkzeug. Ohne Preis kann später nichts kalkuliert werden.
+3. Felder, die auf andere Daten zeigen (Maschine, Material, Kunde, Lieferant, Mitarbeiter, Auftrag), sind Auswahllisten. Gibt es noch keinen Eintrag, steht darunter, wo du ihn anlegst. Die Bestandseinheit wählst du aus einer Liste.
+4. Ein kleiner grauer Pfeil zeigt, dass sich ein Bereich aufklappen lässt.
+5. Zurück oben links geht eine Seite zurück, auch mit der Zurück-Taste oder Wischgeste am Handy.
+6. Rückgängig macht die letzte gespeicherte Änderung rückgängig. Du kannst es mehrmals nacheinander tippen. Strg+Z geht auch, wenn keine Maske offen ist.
+
+**Hinweis:** Rückgängig stellt die Daten wieder her, aber keine hochgeladenen Dateien oder Fotos. Der Knopf erscheint erst, wenn es etwas zurückzunehmen gibt, und gilt nur bis zum Neuladen der Seite.
+
 ## Ausprobieren: Übungen und kompletter Testauftrag
 
 **Weg:** Menü → Ausprobieren & lernen
