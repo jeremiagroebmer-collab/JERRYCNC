@@ -755,7 +755,7 @@ Die Kalkulation fragt der Reihe nach alles ab: Arbeitsplan, Material, Werkzeuge,
 4. Schritt 4 Zusatzkosten: weitere Kosten, Wagnis, Kostenaufschlag und Mindestgewinn.
 5. Schritt 5 Preis und Angebot: Verkaufspreis eintragen und das Angebot festhalten. Rechts siehst du immer die laufenden Kosten.
 
-**Hinweis:** Im Arbeitsschritt wählst du mehrere Werkzeuge über Häkchen aus. Nicht benötigte Schritte lässt du einfach leer.
+**Hinweis:** So werden Werkzeuge gerechnet: Preis mal Nutzungszeit geteilt durch Standzeit. Die Standzeit steht im Werkzeug, du kannst sie in der Kalkulation überschreiben. Ordnest du Werkzeuge einem Arbeitsschritt zu, zählt nur die Zeit dieses Schrittes. Halter und Spannzangen ohne Standzeit kosten nichts, Schneidwerkzeuge ohne Standzeit werden voll berechnet. Im Arbeitsschritt wählst du mehrere Werkzeuge über Häkchen und den Bediener aus einer Liste. Zu wenig Bestand steht oben auf der Startseite.
 
 ## Eingeben, Zurückgehen und Rückgängig machen
 
