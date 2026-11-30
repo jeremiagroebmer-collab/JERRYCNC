@@ -47,6 +47,17 @@ function payback(input){
 const payDate=(today,months)=>months===null||months===undefined?null:addMonths(today.slice(0,7),Math.ceil(months));
 function monthsText(m){if(m===null||m===undefined)return 'nicht erreichbar';if(m===0)return 'bereits abbezahlt';if(m>=1200)return 'über 100 Jahre';const y=Math.floor(m/12),mo=Math.ceil(m-y*12);return y>0?y+' J. '+(mo%12)+' Mon.':Math.max(1,Math.ceil(m))+' Mon.'}
 
+/* Laufende Kosten nach Kategorie (netto, pro Monat). F = CncFirma. Kreditraten kommen als eigene Gruppe dazu. */
+const STEP={'Monatlich':1,'Vierteljährlich':3,'Jährlich':12};
+function costOverview(db,F,today){
+ const by={};
+ for(const f of db.finance||[]){if(f.type!=='Ausgabe'||!STEP[f.repeat])continue;const mo=F.net(f)/STEP[f.repeat],cat=String(f.category||'').trim()||'Ohne Kategorie';
+  const g=by[cat]||(by[cat]={category:cat,monthly:0,items:[]});g.monthly+=mo;g.items.push({title:f.title||'Ohne Namen',monthly:mo,repeat:f.repeat,amount:F.net(f)})}
+ const groups=Object.values(by).sort((x,y)=>y.monthly-x.monthly);
+ const costs=groups.reduce((s,g)=>s+g.monthly,0),rates=F.debtRates(db,today?today.slice(0,7):null);
+ return {groups,costs,rates,total:costs+rates,yearly:(costs+rates)*12};
+}
+
 /* Steuerberater-Übersicht. F = CncFirma. ctx: {today, company, vatLabel, orders:{count,revenue,cost,missing}, pay} */
 function steuer(db,F,ctx){
  const today=ctx.today,cur=today.slice(0,7),year=today.slice(0,4);
@@ -79,6 +90,9 @@ function steuer(db,F,ctx){
   if(pu===null)gaps.push('Maschine "'+(m.title||'?')+'": Kaufpreis fehlt.');else if(!(life>0))gaps.push('Maschine "'+(m.title||'?')+'": Abschreibungsdauer fehlt.');
   return [m.title||'Maschine',eur(pu),life>0?String(life).replace('.',',')+' J.':'offen',pu!==null&&life>0?eur(r2(pu/life)):'offen',eur(deb),deb>0&&ip>0?eur(r2(deb*ip/100)):deb>0?'offen':eur(0),p?monthsText(p.scenarios.expected.months):'offen']});
  sections.push({title:'Maschinen und Abschreibung (linear nach Plandaten)',kind:'table',head:['Maschine','Kaufpreis','Dauer','Abschr. / Jahr','Restschuld','Zinsen / Jahr','Abbezahlung'],widths:[38,26,16,26,26,26,22],right:[1,2,3,4,5],rows:mrows.length?mrows:[['Keine Maschine eingetragen','','','','','','']],note:'Abschreibung nach den Angaben in der Maschinenkarte (Kaufpreis geteilt durch Dauer). Das steuerliche Anlagenverzeichnis ersetzt das nicht; Kaufdatum wird nicht erfasst.'});
+ const co=costOverview(db,F,today);
+ sections.push({title:'Laufende Kosten nach Kategorie (netto)',kind:'table',head:['Kategorie','Pro Monat','Pro Jahr'],widths:[100,40,40],right:[1,2],bold:'last',rows:[...co.groups.map(g=>[g.category+' ('+g.items.map(i=>i.title).slice(0,3).join(', ')+(g.items.length>3?' ...':'')+')',eur(r2(g.monthly)),eur(r2(g.monthly*12))]),...(co.rates?[['Kreditraten',eur(r2(co.rates)),eur(r2(co.rates*12))]]:[]),['Summe laufende Kosten',eur(r2(co.total)),eur(r2(co.yearly))]],note:'Nur wiederkehrende Ausgaben. Einmalige Ausgaben stehen in der Monatstabelle oben.'});
+ if(!co.groups.length)gaps.push('Keine wiederkehrenden Kosten (Miete, Strom, Versicherung ...) eingetragen.');
  sections.push({title:'Aufträge (Kalkulation)',kind:'kv',rows:[
   ['Aufträge mit bekanntem Erlös und Plankosten',String(ctx.orders.count)],
   ['Erlös netto',eur(r2(ctx.orders.revenue))],['Plankosten',eur(r2(ctx.orders.cost))],['Planergebnis',eur(r2(ctx.orders.revenue-ctx.orders.cost))],
@@ -86,6 +100,7 @@ function steuer(db,F,ctx){
  if(ctx.orders.missing)gaps.push(ctx.orders.missing+' Aufträge ohne vollständigen Erlös oder Plankosten sind nicht enthalten.');
  const mo=pay.monthly;
  sections.push({title:'Prognose Auftragsergebnis pro Monat (Schnitt der letzten '+pay.windowMonths+' Monate)',kind:'table',head:['Fall','Erlös','Kosten','Ergebnis'],widths:[50,43,43,44],right:[1,2,3],rows:SCEN.map(([k,n])=>[n+(k==='expected'?'':k==='better'?' (+'+Math.round(pay.spread*100)+' % Menge)':' (-'+Math.round(pay.spread*100)+' % Menge)'),eur(r2(mo.scenarios[k].revenue)),eur(r2(mo.scenarios[k].cost)),eur(r2(mo.scenarios[k].result))]),note:'Fortschreibung des bisherigen Tempos, keine Zusage. Feste Kosten und Kreditraten sind darin nicht abgezogen.'});
+ sections.push({title:'Gesamtbild pro Monat nach laufenden Kosten und Raten',kind:'table',head:['Fall','Auftragsergebnis','Laufende Kosten und Raten','Rest'],widths:[50,43,43,44],right:[1,2,3],rows:SCEN.map(([k,n])=>[n,eur(r2(mo.scenarios[k].result)),eur(r2(-co.total)),eur(r2(mo.scenarios[k].result-co.total))]),note:'Kann sich teilweise überschneiden, wenn Löhne oder Raumkosten auch schon in den Maschinenstundensätzen stecken.'});
  const dl=F.deadlines(db,today,90);
  sections.push({title:'Fristen (nächste 90 Tage)',kind:'table',head:['Fällig','Frist','Stand'],widths:[30,110,40],rows:dl.length?dl.map(x=>[dDE(x.due),x.f.title||'Ohne Namen',x.diff<0?'überfällig ('+(-x.diff)+' Tage)':x.diff===0?'heute':'in '+x.diff+' Tagen']):[['','Keine Frist in den nächsten 90 Tagen','']]});
  return {title:'Übersicht für den Steuerberater',subtitle:ctx.company||'Firma',date:today,sections,gaps,
@@ -127,6 +142,6 @@ function render(m,options){
  pdf.setProperties({title:m.title+' '+dDE,subject:'Übersicht aus CNC OS',author:m.subtitle,creator:'CNC OS'});
  return {pdf,name:m.name};
 }
-const api={payback,payDate,monthsText,steuer,render,addMonths,scenarios:SCEN};
+const api={costOverview,payback,payDate,monthsText,steuer,render,addMonths,scenarios:SCEN};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CncAuswertung=api;
 })(typeof window!=='undefined'?window:globalThis);
