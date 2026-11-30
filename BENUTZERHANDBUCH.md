@@ -726,6 +726,23 @@ Ein PDF mit den wichtigsten Zahlen der Firma zum Weitergeben an den Steuerberate
 
 **Hinweis:** Das PDF besteht aus deinen Eingaben und Planwerten. Es ist keine Buchhaltung und keine Steuerberatung. Der Steuerberater prüft die Werte.
 
+## Rundgang: Schritt für Schritt durch die App
+
+**Weg:** Start oder Hilfe & Anleitungen oder Ausprobieren & lernen → Rundgang
+
+Ein geführter Rundgang öffnet nacheinander jeden wichtigen Bereich, markiert die richtige Stelle und erklärt sie in kurzen Sätzen.
+
+1. Auf der Startseite Rundgang antippen. Du findest den Knopf auch unter Hilfe & Anleitungen und unter Ausprobieren & lernen.
+2. Unten erscheint eine Karte mit dem Schritt und einer Erklärung. Die App öffnet die passende Seite und hebt die wichtige Stelle hervor.
+3. Mit Weiter kommst du zum nächsten Schritt, mit Zurück gehst du einen Schritt zurück. Mit Beenden oder der Escape-Taste hörst du auf.
+4. Der Rundgang hat 16 Schritte und dauert etwa 5 Minuten. Er behandelt Aufträge, Lager, Maschinen, Arbeit, Kunden, Finanzen, Firma, Diagramme, Prognose, Steuerberater-PDF, Daten, Ausprobieren und Hilfe.
+
+![Hilfe mit dem Knopf Rundgang starten](docs/anleitung/hilfe.png)
+
+*Hilfe mit dem Knopf Rundgang starten*
+
+**Hinweis:** Der Rundgang ändert keine Daten. Am besten machst du ihn im Demo-Konto, weil dort Beispieldaten zu sehen sind. Starte ihn jederzeit neu.
+
 ## Ausprobieren: Übungen und kompletter Testauftrag
 
 **Weg:** Menü → Ausprobieren & lernen
