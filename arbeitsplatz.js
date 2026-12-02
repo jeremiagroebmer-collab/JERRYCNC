@@ -36,6 +36,7 @@ function latestStarts(db,o,wf,steps,capOf){
     const v=workBack(workBack(lf,0,cp.isWork),d-1,cp.isWork);visiting.delete(p.id);map.set(p.id,v);return v}
   steps.forEach(p=>ls(p));return map;
 }
+const HINT_ONLY=['time','qual','date'];
 function analyze(db,today,wf){
   db=db||{};
   const Rp=root.CncRepeat||(typeof require!=='undefined'?require('./wiederholung.js'):null);
@@ -73,7 +74,7 @@ function analyze(db,today,wf){
       const due=p.date||'';
       const sched=lsFor(o),ls=sched.get(p.id)||'';
       const checks={},info={},C=(key,light,text)=>{checks[key]={light,text}};
-      let reasons=[],light='green',nextText='';
+      let reasons=[],hints=[],light='green',nextText='';
       if(done){light='done'}
       else{
         const urgent=!!due&&due<=today,all=o?orderSteps(o):[];
@@ -160,10 +161,10 @@ function analyze(db,today,wf){
         // Nachfolger (für Säge / Programmierung: bis wann muss der nächste Bereich starten)
         const nx=all.filter(q=>list(q.dependsOn).includes(p.id)&&q.status!=='Abgeschlossen');
         nextText=nx.map(q=>placeName(db,q)+(sched.get(q.id)?' ab '+dde(sched.get(q.id)):'')).join(', ');
-        Object.entries(checks).forEach(([k,c])=>{if(c.light!=='na'){light=worst(light,c.light);if(c.light!=='green')reasons.push(c.text)}});
+        Object.entries(checks).forEach(([k,c])=>{if(c.light!=='na'){if(c.light==='yellow'&&HINT_ONLY.includes(k)){hints.push(c.text);return}light=worst(light,c.light);if(c.light!=='green')reasons.push(c.text)}});
       }
       const waiting=Object.values(checks).filter(c=>c.light==='yellow'||c.light==='red').map(c=>c.text);
-      rows.push({place:name,type,repeat:Rp&&o?previousOf(o).length:0,p,order:o,state,hours:h,booked,due,ls,done,light,reasons,checks,info,nextText,waiting,missing:done?[]:Object.entries(checks).filter(([k,c])=>['material','drawing','tool'].includes(k)&&(c.light==='yellow'||c.light==='red')).map(([k])=>({material:'Material',drawing:'Zeichnung',tool:'Werkzeug'}[k]))});
+      rows.push({place:name,type,repeat:Rp&&o?previousOf(o).length:0,p,order:o,state,hours:h,booked,due,ls,done,light,reasons,hints,checks,info,nextText,waiting,missing:done?[]:Object.entries(checks).filter(([k,c])=>['material','drawing','tool'].includes(k)&&(c.light==='yellow'||c.light==='red')).map(([k])=>({material:'Material',drawing:'Zeichnung',tool:'Werkzeug'}[k]))});
     });
     const open=rows.filter(r=>!r.done).sort((a,b)=>(a.ls||a.due||'9999').localeCompare(b.ls||b.due||'9999')||(Number(a.p.sequence)||0)-(Number(b.p.sequence)||0));
     const doneRows=rows.filter(r=>r.done);
