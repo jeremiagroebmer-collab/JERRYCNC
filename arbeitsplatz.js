@@ -80,6 +80,7 @@ function analyze(db,today,wf){
         const mats=list(p.materialIds).map(id=>list(db.materials).find(m=>m.id===id)).filter(Boolean);
         const empty=mats.filter(m=>known(m.qty)&&Number(m.qty)<=0);
         if(empty.length)C('material','red','Material leer: '+empty.map(m=>m.title).join(', '));
+        else if(type==='saege'&&o&&o.quoteMaterialId&&known(o.quoteMaterialQty)&&(()=>{const m=list(db.materials).find(x=>x.id===o.quoteMaterialId);return m&&known(m.qty)&&Number(m.qty)<Number(o.quoteMaterialQty)*(1+(Number(o.quoteScrap)||0)/100)})())C('material',urgent?'red':'yellow','Material reicht nicht für den Auftrag');
         else if(mats.length||(o&&o.quoteMaterialId))C('material','green','Material zugeordnet');
         else C('material',urgent?'red':'yellow','Material nicht zugeordnet');
         // Zeichnung
@@ -92,7 +93,10 @@ function analyze(db,today,wf){
           list(db.toolassemblies).forEach(a=>{if(o&&a.order===o.number)ids.add(a.id)});
           const as=[...ids].map(id=>list(db.toolassemblies).find(a=>a.id===id)).filter(Boolean);
           const ready=as.filter(a=>a.status==='Einsatzbereit'),locked=as.filter(a=>a.status==='Gesperrt');
-          if(!as.length)C('tool',urgent?'red':'yellow','Werkzeug fehlt');
+          const single=list(p.toolIds).map(id=>list(db.tools).find(t=>t.id===id)).filter(Boolean),noStock=single.filter(t=>known(t.qty)&&Number(t.qty)<=0);
+          if(!as.length&&single.length){if(noStock.length)C('tool',urgent?'red':'yellow','Werkzeug nicht auf Lager: '+noStock.map(t=>t.title).join(', '));else C('tool','green',single.length+' Werkzeug(e) zugeordnet und auf Lager')}
+          else if(as.length&&noStock.length&&!locked.length)C('tool',urgent?'red':'yellow','Werkzeug nicht auf Lager: '+noStock.map(t=>t.title).join(', '));
+          else if(!as.length)C('tool',urgent?'red':'yellow','Werkzeug fehlt');
           else if(locked.length)C('tool','red','Werkzeug gesperrt: '+(locked[0].number||locked[0].title));
           else if(ready.length===as.length)C('tool','green','Alle Werkzeuge hergerichtet ('+as.length+')');
           else C('tool',urgent?'red':'yellow',ready.length+' von '+as.length+' Werkzeugen hergerichtet');

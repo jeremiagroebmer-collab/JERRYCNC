@@ -64,3 +64,14 @@ assert.equal(W.analyze({...ok,orders:[{...o,status:'Storniert'}]},today,wf).plac
  const a1=W.analyze(wait,'2026-11-26',wf).places.find(p=>p.name==='Fräse Y').steps[0].ls;wait.planning[0].waitHours=0;const a0=W.analyze(wait,'2026-11-26',wf).places.find(p=>p.name==='Fräse Y').steps[0].ls;assert.ok(a1<a0);
  assert.equal(W.analyze({...base,settings:[{id:'workplace-config',places:{'Fräse Y':{dayHours:10,weekDays:6}}}]},'2026-11-26',wf).places.find(p=>p.name==='Fräse Y').cap.week,60);}
 console.log('arbeitsplatz ok');
+
+// Ampel: Einzelwerkzeug ohne Bestand, Material reicht nicht für den Zuschnitt
+{const o2={id:'o2',number:'B1',title:'T',qty:5,status:'Bestätigt',workflowVersion:2,productionReleased:true,due:'2026-12-10',quoteMaterialId:'m2',quoteMaterialQty:20,quoteScrap:10};
+const mk2=(id,e)=>({id,orderId:'o2',order:'B1',title:id,setupMin:30,runMin:6,timeBasis:'piece',status:'Geplant',date:'2026-12-05',...e});
+const d2={machines:[{id:'f',title:'Fräse 1',status:'Produktion'}],orders:[o2],pdm:[],materials:[{id:'m2',title:'Alu',qty:15}],tools:[{id:'t1',title:'Fräser',qty:0},{id:'t2',title:'Bohrer',qty:3}],time:[],maintenance:[],toolassemblies:[],
+planning:[mk2('a',{machine:'Säge',kind:'Sägen'}),mk2('b',{machineId:'f',machine:'Fräse 1',toolIds:['t1'],dependsOn:['a']}),mk2('c',{machineId:'f',machine:'Fräse 1',toolIds:['t2'],dependsOn:['a']})]};
+const rr=W.analyze(d2,'2026-11-25',wf),all=rr.places.flatMap(p=>p.steps);const row=id=>all.find(x=>x.p.id===id);
+assert.match(row('b').checks.tool.text,/nicht auf Lager/);assert.equal(row('b').checks.tool.light,'yellow');
+assert.equal(row('c').checks.tool.light,'green');
+assert.match(row('a').checks.material.text,/reicht nicht/);
+console.log('PASS: Ampel Werkzeugbestand und Materialmenge.')}
