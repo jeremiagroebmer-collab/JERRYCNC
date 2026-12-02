@@ -46,7 +46,17 @@ function analyze(db,today,wf){
   const cfgRow=list(db.settings).find(x=>x.id==='workplace-config'),cfg=cfgRow||{};
   const calOf=name=>calendar(cfg,name),capOf=p=>calOf(placeName(db,p));
   const horizon=dayAdd(today,6),lsCache=new Map();
-  const orderSteps=o=>list(db.planning).filter(p=>p.orderId===o.id||(!p.orderId&&p.order===o.number));
+  // Indizes: vermeiden, dass für jeden Arbeitsgang alle Aufträge, Zeiten und Arbeitsgänge durchsucht werden
+  const ordById=new Map(),ordByNum=new Map();list(db.orders).forEach(o=>{if(!ordById.has(o.id))ordById.set(o.id,o);if(o.number&&!ordByNum.has(o.number))ordByNum.set(o.number,o)});
+  const stepsById=new Map(),stepsByNum=new Map();steps.forEach((p,i)=>{const ix={p,i};if(p.orderId){(stepsById.get(p.orderId)||stepsById.set(p.orderId,[]).get(p.orderId)).push(ix)}else if(p.order){(stepsByNum.get(p.order)||stepsByNum.set(p.order,[]).get(p.order)).push(ix)}});
+  const osCache=new Map(),shimCache=new Map(),prevCache=new Map(),chkCache=new Map(),camByNum=new Map(),timeBy=new Map();
+  list(db.cam).forEach(c=>{if(c.order){(camByNum.get(c.order)||camByNum.set(c.order,[]).get(c.order)).push(c)}});
+  list(db.time).forEach(t=>{if(t.stepId)timeBy.set(t.stepId,(timeBy.get(t.stepId)||0)+(Number(t.hours)||0))});
+  const orderOfFast=p=>(p.orderId&&ordById.get(p.orderId))||(!p.orderId&&p.order&&ordByNum.get(p.order))||ordById.get(p.orderId)||null;
+  const orderSteps=o=>{if(osCache.has(o.id))return osCache.get(o.id);const a=[...(stepsById.get(o.id)||[]),...(stepsByNum.get(o.number)||[])].sort((x,y)=>x.i-y.i).map(x=>x.p);osCache.set(o.id,a);return a};
+  const shim=o=>{if(!shimCache.has(o.id))shimCache.set(o.id,{...db,planning:orderSteps(o)});return shimCache.get(o.id)};
+  const previousOf=o=>{if(!prevCache.has(o.id))prevCache.set(o.id,Rp?Rp.previous(db,o):[]);return prevCache.get(o.id)};
+  const checksOf=o=>{if(!chkCache.has(o.id))chkCache.set(o.id,Rp.checks(db,o));return chkCache.get(o.id)};
   const lsFor=o=>{if(!o)return new Map();if(!lsCache.has(o.id))lsCache.set(o.id,latestStarts(db,o,wf,orderSteps(o),capOf));return lsCache.get(o.id)};
   const places=names.map(name=>{
     const machine=machines.find(m=>m.title===name)||null,isMachine=!!machine;
@@ -54,12 +64,12 @@ function analyze(db,today,wf){
     const type=placeType(name,mine),cap=calOf(name);
     const rows=[];
     mine.forEach(p=>{
-      const o=orderOf(db,p);
+      const o=orderOfFast(p);
       if(o&&['Abgelehnt','Storniert'].includes(o.status))return;
       const done=p.status==='Abgeschlossen';
-      const state=done?'Abgeschlossen':(o&&o.workflowVersion&&wf?wf.state(db,o,p):(p.status||'Geplant'));
+      const state=done?'Abgeschlossen':(o&&o.workflowVersion&&wf?wf.state(shim(o),o,p):(p.status||'Geplant'));
       const h=hoursOf(db,o,p,wf);
-      const booked=list(db.time).filter(t=>t.stepId===p.id).reduce((n,t)=>n+(Number(t.hours)||0),0);
+      const booked=timeBy.get(p.id)||0;
       const due=p.date||'';
       const sched=lsFor(o),ls=sched.get(p.id)||'';
       const checks={},info={},C=(key,light,text)=>{checks[key]={light,text}};
@@ -110,10 +120,10 @@ function analyze(db,today,wf){
           else{const q=open[0],s=sched.get(q.id);C('cut',q.status==='Läuft'?'yellow':(s&&s<today)?'red':'yellow',(q.status==='Läuft'?'Zuschnitt läuft':'Zuschnitt offen')+stepWhen(q))}}
         // Programm gemacht
         const cams=all.filter(q=>q.id!==p.id&&classify(q.kind||q.title)==='cam');
-        const progs=o&&wf&&wf.programIds?wf.programIds(db,o,p):[];
-        const camAll=list(db.cam).filter(c=>o&&(c.order===o.number));
+        const progs=o&&wf&&wf.programIds?wf.programIds(shim(o),o,p):[];
+        const camAll=o?(camByNum.get(o.number)||[]):[];
         const progList=progs.length?progs:camAll.map(c=>c.id);
-        const prev=Rp&&o?Rp.previous(db,o):[];
+        const prev=Rp&&o?previousOf(o):[];
         if(!['fraesen','drehen','schleifen','cam'].includes(type))C('prog','na','Kein Programm nötig');
         else{
           const fr=progList.map(id=>list(db.cam).find(c=>c.id===id)).filter(Boolean),notFree=fr.filter(c=>c.status!=='Freigegeben'),openCam=cams.filter(q=>q.status!=='Abgeschlossen');
@@ -142,7 +152,7 @@ function analyze(db,today,wf){
         else C('release','na','Keine Freigabe nötig');
         C('time',h?'green':'yellow',h?'Zeit geplant':'Zeit nicht geplant');
         // Revision
-        if(Rp&&o&&o.partNumber&&o.revision){const rc=Rp.checks(db,o),bad=rc.checks.filter(x=>x.light!=='green');if(!bad.length)C('rev','green','Revision '+o.revision+' passt');else C('rev',rc.light==='red'?'red':'yellow','Revision: '+bad.map(x=>x.text).join(' '))}else C('rev','na','Keine Revision');
+        if(Rp&&o&&o.partNumber&&o.revision){const rc=checksOf(o),bad=rc.checks.filter(x=>x.light!=='green');if(!bad.length)C('rev','green','Revision '+o.revision+' passt');else C('rev',rc.light==='red'?'red':'yellow','Revision: '+bad.map(x=>x.text).join(' '))}else C('rev','na','Keine Revision');
         // Maschine
         if(machine&&machine.status==='Störung')C('machine','red','Maschine gestört');
         else if(machine&&machine.status==='Wartung')C('machine','yellow','Maschine in Wartung');
@@ -153,7 +163,7 @@ function analyze(db,today,wf){
         Object.entries(checks).forEach(([k,c])=>{if(c.light!=='na'){light=worst(light,c.light);if(c.light!=='green')reasons.push(c.text)}});
       }
       const waiting=Object.values(checks).filter(c=>c.light==='yellow'||c.light==='red').map(c=>c.text);
-      rows.push({place:name,type,repeat:Rp&&o?Rp.previous(db,o).length:0,p,order:o,state,hours:h,booked,due,ls,done,light,reasons,checks,info,nextText,waiting,missing:done?[]:Object.entries(checks).filter(([k,c])=>['material','drawing','tool'].includes(k)&&(c.light==='yellow'||c.light==='red')).map(([k])=>({material:'Material',drawing:'Zeichnung',tool:'Werkzeug'}[k]))});
+      rows.push({place:name,type,repeat:Rp&&o?previousOf(o).length:0,p,order:o,state,hours:h,booked,due,ls,done,light,reasons,checks,info,nextText,waiting,missing:done?[]:Object.entries(checks).filter(([k,c])=>['material','drawing','tool'].includes(k)&&(c.light==='yellow'||c.light==='red')).map(([k])=>({material:'Material',drawing:'Zeichnung',tool:'Werkzeug'}[k]))});
     });
     const open=rows.filter(r=>!r.done).sort((a,b)=>(a.ls||a.due||'9999').localeCompare(b.ls||b.due||'9999')||(Number(a.p.sequence)||0)-(Number(b.p.sequence)||0));
     const doneRows=rows.filter(r=>r.done);
