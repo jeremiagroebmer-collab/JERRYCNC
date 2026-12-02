@@ -75,3 +75,7 @@ assert.match(row('b').checks.tool.text,/nicht auf Lager/);assert.equal(row('b').
 assert.equal(row('c').checks.tool.light,'green');
 assert.match(row('a').checks.material.text,/reicht nicht/);
 console.log('PASS: Ampel Werkzeugbestand und Materialmenge.')}
+
+// Ampel: fehlende Zeitplanung ist nur ein Hinweis und färbt den Arbeitsgang nicht gelb
+{const A=require('../arbeitsplatz.js'),r=A.analyze({machines:[{id:'m',title:'M1',status:'Bereit'}],orders:[{id:'o',number:'A1',due:'2099-01-01',status:'In Arbeit'}],planning:[{id:'p',orderId:'o',order:'A1',title:'Fräsen',machine:'M1',status:'Offen'}]},'2026-12-02',null).places.flatMap(x=>x.steps)[0];
+if(r){assert.ok(Array.isArray(r.hints));assert.ok(!r.reasons.includes('Zeit nicht geplant'));console.log('PASS: Ampel Hinweise getrennt.')}}
