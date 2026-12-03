@@ -5,8 +5,9 @@
   const idOk=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id);
   const titleOf=m=>String(m.title||'').trim();
   const isPrint=m=>m.materialCategory==='printing'||(!m.materialCategory&&!/isopropanol|reiniger|nitro|schmier/i.test(titleOf(m))&&(/filament|resin|\b(PLA|PETG|ABS|ASA|TPU|PC|PVA|PA|BC|BVA|DPU)\b/i.test(titleOf(m))||Boolean(m.polymer)));
-  function choices(materials){
-    const printable=materials.filter(m=>m&&isPrint(m)&&idOk(m.id)&&titleOf(m)&&titleOf(m).length<=120);
+  const isMetal=m=>!isPrint(m)&&m.materialCategory!=='supplies'&&!/isopropanol|reiniger|schmier|kühl|nitro/i.test(titleOf(m));
+  function choices(materials,cat){
+    const printable=materials.filter(m=>m&&(cat==='metal'?isMetal(m):isPrint(m))&&idOk(m.id)&&titleOf(m)&&titleOf(m).length<=120);
     const count=new Map();for(const m of printable){const k=norm(titleOf(m));count.set(k,(count.get(k)||0)+1);}
     const used=new Set();
     return printable.flatMap(m=>{
@@ -20,9 +21,9 @@
     list.replaceChildren(...options.map(m=>{const el=document.createElement('option');el.value=m.label;return el;}));
     return ()=>{const matches=options.filter(m=>norm(m.label)===norm(input.value));return matches.length===1?matches[0].id:'';};
   }
-  function resolve(materials,id,label){
+  function resolve(materials,id,label,cat){
     if(!label)return {kind:'open',label:''};
-    const options=choices(materials);
+    const options=choices(materials,cat);
     const match=options.find(o=>o.id===id);
     return match?{kind:'known',label:match.label,material:materials.find(m=>m.id===match.id)}:{kind:'new',label};
   }
