@@ -110,3 +110,16 @@ Prüfung: `node tests/practice.test.cjs` testet Datentrennung mit absichtlich ge
 ## Anleitung aktuell halten
 
 Nach jeder sichtbaren Änderung: `python3 tools/anleitung-bilder.py` (neue Screenshots aus dem Demo-Konto nach `docs/anleitung/`), Texte in `app-guide.js` anpassen, dann `node tools/handbuch.cjs` (schreibt `BENUTZERHANDBUCH.md` aus der Hilfe der App). `node tests/anleitung.test.cjs` prüft, dass jede Anleitung ihre Bilder hat und das Handbuch nicht veraltet ist. Übungen stehen in `practice.js`.
+
+## Kundenportal (Vorschau)
+
+Unter `/kunden/` steht die gemeinsame Kundenseite für CAD, 3D-Druck und CNC.
+Nach Einrichtung kommt eine Online-Anfrage unter **Aufträge → Online-Anfragen** an
+und kann ohne Neueingabe in den bestehenden Angebotsablauf übernommen werden.
+Das Formular ist im Repository deaktiviert, bis Firmenangaben, sichere Cloud
+und Spamschutz konfiguriert sind. [Einrichtungs- und Freigabecheckliste](kunden/DEPLOY.md).
+
+Tests: `node --test tests/customer-intake.test.mjs`; optional
+`node tests/customer-intake.sql.cjs` mit PGlite und
+`node tests/customer-portal.browser.cjs` mit Playwright/Chromium
+(`CHROMIUM_PATH` setzt bei Bedarf den Browserpfad).
