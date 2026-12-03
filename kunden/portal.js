@@ -18,6 +18,8 @@
     document.getElementById('company-field').hidden = !business;
     form.elements.company.disabled = !business; form.elements.company.required = business;
   };
+  const initialService = new URLSearchParams(location.search).get('leistung');
+  if (['cad','print','cnc'].includes(initialService)) form.elements.service.value = initialService;
   form.elements.service.addEventListener('change',refresh);
   form.elements.customerType.addEventListener('change',refresh);
   refresh();

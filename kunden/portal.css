@@ -32,3 +32,33 @@ footer{margin-top:34px;padding:24px 0 30px;border-top:1px solid var(--line);back
 @media(max-width:740px){.hero,.contact{grid-template-columns:1fr;gap:20px}.hero{padding-block:34px 18px}.hero-art{max-width:550px}.hero-art svg{max-height:270px}.brand small{display:none}.company-nav{gap:9px;font-size:.85rem}.bar{min-height:63px}.section{padding-block:25px}.contact>div{padding:18px}}
 @media(max-width:530px){.frame{width:calc(100% - 28px)}.bar{flex-wrap:wrap;gap:6px;padding-block:9px}.company-nav{width:100%;justify-content:space-between;gap:4px 8px}.company-nav>a:not(.button){padding-block:8px}.company-nav .button{min-height:40px;padding-inline:9px}.hero-copy .lead{font-size:1rem}.hero{gap:16px}.section{padding-block:21px}.cards,.info-panel{grid-template-columns:1fr}.cards article{padding:15px}.cards p{margin-bottom:8px}.service-icon{margin-bottom:7px}.machine-photos{grid-template-columns:1fr}.photo-frame{height:224px}.contact form{padding:15px}.fields{grid-template-columns:1fr}.footer-inner{display:block}.footer-links{justify-content:flex-start;margin:11px 0}.footer-links nav{width:100%}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}@media print{body{background:white;color:black}header,footer,.demo-banner,main>.section:not(#test-eingang),.hero,#test-eingang>p,.demo-ticket button{display:none!important}.demo-ticket{background:white;color:black;border:1px solid #444}}
+
+/* Customer site pages */
+body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
+.company-nav [aria-current=page]{box-shadow:inset 0 -2px var(--green)}
+.company-nav .button[aria-current=page]{background:var(--sage);box-shadow:none}
+.hero{padding-block:clamp(35px,6vw,78px) clamp(28px,5vw,53px)}
+.hero-photo{position:relative;margin:0;min-width:0;aspect-ratio:1.13;border-radius:22px;overflow:hidden;background:#212421}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block}
+.hero-photo figcaption{position:absolute;bottom:13px;left:13px;padding:6px 10px;color:#fff;background:#1a221de8;border-radius:5px;font-size:.73rem}
+.quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.quick-links a{padding:16px 13px;display:flex;align-items:center;gap:12px;font-weight:720}
+.quick-links a+a{border-left:1px solid var(--line)}.quick-links a:hover{background:var(--sage)}
+.quick-links span{color:var(--muted);font-size:.77rem;letter-spacing:.07em}.quick-links b{margin-left:auto;color:var(--green)}
+.page-intro{padding-block:clamp(37px,6vw,78px) 7px}.page-intro h1{max-width:16ch;font-size:clamp(2.6rem,6.6vw,5.3rem);letter-spacing:-.06em;line-height:1.02}
+.page-intro .lead{max-width:59ch;margin:14px 0 0}.page-cta,.story-panel,.faq,.inbox-disclosure{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,30px)}
+.page-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--sage)}
+.page-cta h2,.contact h2,.faq h2,.story h2{font-size:clamp(1.48rem,3vw,2.1rem);letter-spacing:-.04em}
+.page-cta p,.story-panel p:last-child{margin:0;color:var(--muted)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.faq details{border-top:1px solid var(--line);padding:10px 0}
+.faq summary,.inbox-disclosure summary{cursor:pointer;font-weight:720;color:var(--green)}
+.inbox-disclosure[open] summary{margin-bottom:14px}
+.machines .photo-frame{background:#f6f5f2;height:clamp(230px,32vw,360px)}
+.machines .photo-frame img{width:100%;object-fit:contain}
+.machines .ultimaker{background:#f8f8f8}
+.machines h2{font-size:clamp(1.25rem,3vw,1.7rem);margin-bottom:7px;letter-spacing:-.035em}
+.machines .reference-note{margin-top:11px}
+@media(max-width:740px){.hero-photo{aspect-ratio:1.37}.bar{flex-wrap:wrap;gap:9px;padding-block:10px}}
+@media(max-width:530px){.company-nav{justify-content:flex-start;column-gap:13px;row-gap:4px}.company-nav>a{font-size:.83rem}.company-nav .button{min-height:36px}.quick-links,.story{grid-template-columns:1fr}.quick-links a+a{border-left:0;border-top:1px solid var(--line)}.quick-links a{padding-block:11px}}
+@media(max-width:530px){.company-nav{column-gap:clamp(7px,2.1vw,12px)}.company-nav>a{font-size:.77rem}.company-nav .button{padding-inline:7px}}

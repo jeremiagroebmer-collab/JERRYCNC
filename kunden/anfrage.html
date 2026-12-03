@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CAD-Konstruktion und 3D-Druck für Prototypen und Kleinserien im Raum Sterzing. CNC-Projekte auf Anfrage.">
+<meta name="theme-color" content="#faf7ef"><title>Kontakt | CNC OS · Fertigungsservice</title>
+<link rel="stylesheet" href="portal.css?v=4"><script src="portal-config.js" defer></script><script src="print-material.js" defer></script><script src="portal.js" defer></script>
+</head>
+<body><a class="skip" href="#main">Zum Inhalt</a>
+<header><div class="frame bar"><a class="brand" href="./"><span class="mark" aria-hidden="true">⌑</span> CNC OS <small>Fertigungsservice</small></a><nav class="company-nav" aria-label="Hauptnavigation"><a href="./">Start</a><a href="leistungen.html">Leistungen</a><a href="ueber-uns.html">Über uns</a><a href="maschinen.html">Maschinen</a><a href="anfrage.html" aria-current="page" class="button secondary">Kontakt</a></nav></div></header>
+<main id="main">
+<section class="frame page-intro"><p class="eyebrow">KONTAKT</p><h1>Erzähl uns von deinem Projekt.</h1><p class="lead">Beschreib kurz, was du brauchst. Eine Datei ist hilfreich, aber kein Muss.</p></section><section class="frame section contact" id="anfrage"><div><h2>Gut zu wissen</h2><p>Wir prüfen Machbarkeit, Termin und Preis. Erst wenn du das Angebot annimmst, entsteht daraus ein Auftrag.</p><p class="minor">Unverbindlich. Für Privatpersonen und Firmen.</p><p hidden id="direct-contact"></p></div>
+<form id="inquiry" enctype="multipart/form-data"><div class="fields">
+<label>Leistung<select name="service" required><option value="">Bitte auswählen</option><option value="cad">CAD-Konstruktion</option><option value="print">3D-Druck</option><option value="cnc">CNC-Zerspanung</option><option value="unsure">Noch nicht sicher</option></select></label>
+<label>Ich frage an als<select name="customerType"><option value="private">Privatperson</option><option value="business">Firma</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="100"></label>
+<label>E-Mail <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<label id="company-field" hidden>Firma <input name="company" autocomplete="organization" maxlength="120" disabled></label>
+<label class="wide">Teil / Projekt <input name="title" placeholder="z. B. Sensorhalter nach Skizze" required maxlength="140"></label>
+<label>Stückzahl <input name="quantity" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="1" required></label>
+<label>Wunschtermin <span>optional</span><input name="due" type="date"></label>
+<label class="wide" id="material-field" hidden>Druckmaterial <span>optional</span><input name="material" list="print-materials" placeholder="z. B. PETG oder eigenes Material" maxlength="120" disabled><datalist id="print-materials"></datalist><small id="material-help">Zum Suchen tippen. Nicht gefunden? Einfach selbst eingeben.</small></label>
+<label class="wide">Was soll das Teil können?<textarea name="description" placeholder="Einsatz, Maße, gewünschtes Material oder Toleranzen …" required maxlength="3000" rows="4"></textarea></label>
+<label class="wide upload">Zeichnung oder CAD-Datei <span>optional · max. 8 MB</span><input name="file" type="file" accept=".pdf,.step,.stp,.stl,.png,.jpg,.jpeg"></label>
+<div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+</div><div id="bot-check"></div><p class="minor" id="privacy-note">Wir verwenden deine Angaben zur Bearbeitung deiner Anfrage. Bitte nur Dateien hochladen, die du mit uns teilen darfst.</p>
+<button type="submit" class="button primary" id="submit" disabled>Anfrage abschicken <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M5 3h8v8"/></svg></button><p class="result" id="result" role="status" aria-live="polite"></p><noscript>Bitte aktiviere JavaScript, um eine Anfrage abzuschicken.</noscript>
+</form>
+</section><section class="frame section"><div class="faq"><h2>Häufige Fragen</h2><details><summary>Geht auch nur ein einziges Teil?</summary><p>Ja, wir schauen uns auch Einzelteile an.</p></details><details><summary>Brauche ich eine fertige Datei?</summary><p>Nein. Eine Skizze und ein paar Maße reichen für den Anfang. Wenn du bereits eine Datei hast, sind STEP, STL und PDF hilfreich.</p></details></div></section>
+</main>
+<footer><div class="frame footer-inner"><div><strong>CNC OS · Fertigungsservice</strong><p>Raum Sterzing, Südtirol</p></div><div class="footer-links"><a href="anfrage.html">Kontakt &amp; Anfrage</a><a href="maschinen.html#bildnachweise">Bildnachweise</a><nav id="legal" aria-label="Rechtliches" hidden></nav><a href="../index.html">Interner Bereich</a></div></div></footer>
+</body></html>
