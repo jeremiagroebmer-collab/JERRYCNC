@@ -34,7 +34,15 @@
     if(id('file').value.endsWith('.step'))id('file').selectedOptions[0].value=select.value==='cnc'?'Muster-Montageplatte.step':'Muster-Sensorhalter.step';
   };
   for(const a of document.querySelectorAll('[data-service]'))a.addEventListener('click',()=>{select.value=a.dataset.service;refresh();});
+  const initialService = new URLSearchParams(location.search).get('leistung');
+  if (Object.hasOwn(tests, initialService)) select.value = initialService;
+  refresh();
+  toggleCompany();
   select.addEventListener('change',refresh);
+  const disclosure = id('inbox-disclosure');
+  const openInbox = () => { if (/^#(?:test-eingang|TEST-\d+)$/.test(location.hash)) disclosure.open = true; };
+  window.addEventListener('hashchange', openInbox);
+  openInbox();
   function button(text,run,primary=false){
     const b=el('button',text,'button '+(primary?'primary':'secondary'));b.type='button';b.onclick=run;return b;
   }
@@ -90,7 +98,7 @@
     orders.push({...base,id:reference,stage:'Neue Anfrage',quantity,service:select.value,
       file:id('file').value,customerType:id('customer-type').value,
       material:printing?pm.resolve(supplies,match(),material.value.trim()):null,need:printing?Math.round(quantity*60)/1000:null});
-    const a=el('a','Im Demo-Eingang ansehen');a.className='button secondary';a.href='#'+reference;
+    const a=el('a','Im Demo-Eingang ansehen');a.className='button secondary';a.href='#'+reference; a.addEventListener('click',()=>{disclosure.open=true;});
     output.replaceChildren(el('span','Eingang bestätigt: '+reference+'. Es wurde nichts versendet. '),a);
     render();
   });

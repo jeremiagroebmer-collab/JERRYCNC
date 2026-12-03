@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CAD-Konstruktion und 3D-Druck für Prototypen und Kleinserien im Raum Sterzing. CNC-Projekte auf Anfrage.">
+<meta name="theme-color" content="#faf7ef"><title>Kontakt | CNC OS · Fertigungsservice (Demo)</title>
+<link rel="stylesheet" href="portal.css?v=4"><script src="print-material.js" defer></script><script src="demo.js" defer></script>
+</head>
+<body><a class="skip" href="#main">Zum Inhalt</a><div class="demo-banner"><b>TESTVERSION</b> · Keine echten Aufträge.</div>
+<header><div class="frame bar"><a class="brand" href="./"><span class="mark" aria-hidden="true">⌑</span> CNC OS <small>Fertigungsservice</small></a><nav class="company-nav" aria-label="Hauptnavigation"><a href="./">Start</a><a href="leistungen.html">Leistungen</a><a href="ueber-uns.html">Über uns</a><a href="maschinen.html">Maschinen</a><a href="anfrage.html" aria-current="page" class="button secondary">Kontakt</a></nav></div></header>
+<main id="main">
+<section class="frame page-intro"><p class="eyebrow">KONTAKT</p><h1>Erzähl uns von deinem Projekt.</h1><p class="lead">Beschreib kurz, was du brauchst. Eine Datei ist hilfreich, aber kein Muss.</p></section><section class="frame section contact" id="anfrage"><div><h2>Gut zu wissen</h2><p>Wir prüfen Machbarkeit, Termin und Preis. Erst wenn du das Angebot annimmst, entsteht daraus ein Auftrag.</p><p class="minor">Unverbindlich. Für Privatpersonen und Firmen.</p><p hidden id="direct-contact"></p></div>
+<form id="inquiry"><div class="fields">
+<label>Leistung<select id="service" name="service" required><option value="cad">CAD-Konstruktion</option><option value="print" selected>3D-Druck</option><option value="cnc">CNC-Zerspanung</option></select></label>
+<label>Ich frage an als<select id="customer-type"><option value="private">Privatperson</option><option value="business">Firma</option></select></label>
+<label>Name <input value="Max Muster (Test)" readonly></label>
+<label>E-Mail <input value="muster@example.test" readonly></label>
+<label id="company-field" hidden>Firma <input value="Musterwerkstatt (Test)" readonly></label>
+<label class="wide">Teil / Projekt <input id="part" readonly value="Sensorhalter aus PETG"></label>
+<label>Stückzahl <input id="quantity" type="number" min="1" max="1000" required value="12"></label>
+<label>Beispiel-Datei<select id="file"><option value="">Ohne Datei</option><option value="Muster-Sensorhalter.step" selected>STEP-Muster</option><option value="Muster-Zeichnung.pdf">PDF-Muster</option></select></label>
+<label class="wide" id="material-field">Druckmaterial <input id="print-material" list="print-materials" placeholder="z. B. PETG" maxlength="120" value="PETG"><datalist id="print-materials"></datalist><small>Zum Suchen tippen. Nicht gefunden? Einfach selbst eingeben. Die Liste enthält Beispieldaten.</small></label>
+<label class="wide">Beschreibung<textarea id="description" rows="3" readonly>Halter für einen Positionssensor, 45 × 30 mm, 2 Bohrungen.</textarea></label>
+</div><p class="minor">Die Demo sendet nichts. Testanfragen bleiben nur in diesem Tab.</p>
+<button type="submit" class="button primary" id="submit" disabled>Testanfrage abschicken</button><p class="result" id="result" role="status" aria-live="polite"></p><noscript>Für die interaktive Demo bitte JavaScript aktivieren.</noscript>
+</form>
+</section><section class="frame section" id="test-eingang"><details class="inbox-disclosure" id="inbox-disclosure"><summary>Demo: internen Anfrageeingang öffnen</summary><div id="demo-inbox" aria-live="polite"><p>Noch keine Testanfragen. Schick oben eine ab.</p></div><p class="minor"><a href="../index.html?demo=1&amp;fachrichtung=cnc">Zum CNC-OS-Demokonto</a> für Material, Werkzeuge, QR und Arbeitsplanung. Die beiden Demos teilen keine Daten.</p></details></section><section class="frame section"><div class="faq"><h2>Häufige Fragen</h2><details><summary>Geht auch nur ein einziges Teil?</summary><p>Ja, wir schauen uns auch Einzelteile an.</p></details><details><summary>Brauche ich eine fertige Datei?</summary><p>Nein. Eine Skizze und ein paar Maße reichen für den Anfang. Wenn du bereits eine Datei hast, sind STEP, STL und PDF hilfreich.</p></details></div></section>
+</main>
+<footer><div class="frame footer-inner"><div><strong>CNC OS · Fertigungsservice</strong><p>Raum Sterzing, Südtirol</p></div><div class="footer-links"><a href="anfrage.html">Kontakt &amp; Anfrage</a><a href="maschinen.html#bildnachweise">Bildnachweise</a><a href="anfrage.html#test-eingang">Demo-Eingang</a></div></div></footer>
+</body></html>
