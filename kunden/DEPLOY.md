@@ -26,3 +26,10 @@ Herstellerdokumentation: [Supabase Funktionskonfiguration](https://supabase.com/
 Nach Freigabe `CNC_PUBLIC_PRINT_CATALOG=1` am Server setzen und die Materialstammdaten des richtigen Firmenkontos synchronisieren. Der Katalog wird aus dessen gespeichertem CNC-OS-Stand erzeugt. Er liefert nur freigegebene Druckmaterial-Bezeichnungen und Datensatzschlüssel, keine Mengen, Reservierungen, Preise oder internen Lagerdaten. Kontrolliert vor Aktivierung die öffentlich sichtbaren Materialbezeichnungen, insbesondere auf Kundennamen oder interne Kennungen. Hilfsmittel sind ausgeschlossen. Die Datenbankmigration darf erneut ausgeführt werden, um Kundentyp und Materialfelder zu ergänzen.
 
 Der Kunde kann frei schreiben. Eindeutige Katalogtreffer werden per Datensatzschlüssel übernommen. Freitext oder nicht mehr vorhandene Einträge werden als „Neues Material“ markiert, aber nicht automatisch im Lager angelegt. Erst mit erfasstem Materialbedarf ist die Aussage „Genug/Zu wenig“ möglich; leeres freies Lager bzw. unbekannter Bestand werden separat ausgewiesen. Beim tatsächlichen Verbrauch gilt weiterhin das bestehende Buchungs- und Reservierungsverfahren.
+
+## Angaben, die vor Veröffentlichung noch fehlen
+Im Kontaktbereich freigegebene Firmen-E-Mail und gegebenenfalls Telefonnummer
+in `portal-config.js` ergänzen. Impressum und Datenschutzhinweise verlinken;
+keine Platzhalterdaten veröffentlichen. Die zwei zugeordneten Modellfotos
+bleiben als Referenzbilder gekennzeichnet; bei späterem Austausch die
+Bildnachweise entsprechend aktualisieren.
