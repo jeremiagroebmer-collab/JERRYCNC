@@ -79,3 +79,16 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 .printer-card p:last-child{font-size:.91rem;line-height:1.45;color:var(--muted);margin:0}
 @media(max-width:890px){.printer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.printer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.printer-card>div{padding:10px}.printer-card p:last-child{font-size:.85rem}.advice-steps{grid-template-columns:1fr;gap:8px}.advice-steps li{padding:14px}.advice-steps li>span{margin-bottom:8px}}
+
+/* Photos are kept distinct from any future workshop images. */
+.printer-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.printer-card .printer-photo{height:clamp(210px,25vw,300px);display:grid;place-items:center;margin:0;padding:13px;background:#fff;overflow:hidden}
+.printer-photo img{width:auto;height:100%;max-width:100%;min-height:0;object-fit:contain;aspect-ratio:auto}
+.printer-photo .is-p1s{clip-path:polygon(30.1% 15.2%,30.2% 10.1%,33% 4.5%,37% 3.2%,92.5% 1.65%,94% 2.5%,94.3% 12.5%,95% 13.5%,95% 23.5%,94.3% 29%,93% 63%,92.1% 78.9%,90.4% 80.4%,33.8% 77.5%,15.5% 99.3%,2.4% 53.8%,26.1% 40.2%,24.1% 31.7%,24.5% 30.2%,28.6% 29%,27.7% 15.8%)}
+.printer-photo .is-u1{width:100%;object-fit:cover;object-position:72% center;border-radius:8px}
+.model-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.model-links .printer-card>div{border-top:0}
+.model-links a{display:inline-block;margin-top:8px;color:var(--green);font-weight:680;font-size:.89rem;text-decoration:underline;text-underline-offset:.2em}
+.photo-credits p{margin:0 0 7px}
+@media(max-width:720px){.printer-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.model-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.printer-gallery{grid-template-columns:1fr}.printer-card .printer-photo{height:265px}.printer-gallery .printer-card>div{padding:14px}.model-links{grid-template-columns:1fr}}
