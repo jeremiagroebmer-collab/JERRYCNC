@@ -6,7 +6,7 @@
     cnc:{title:'Montageplatte aus Aluminium',desc:'Demoteil 80 × 50 × 8 mm mit vier Durchgangsbohrungen.',unit:18,setup:45}
   };
   const adviceSample = {...tests.cad, title:'Ersatz für einen gebrochenen Möbelknopf', desc:'Keine Zeichnung vorhanden. Ich möchte das kaputte Teil nach Absprache vorbeibringen.'};
-  const supplies=[
+  const sample=[
     {id:'pla',title:'PLA',qty:3,reserved:.2,cost:22},
     {id:'petg',title:'PETG',qty:.65,reserved:.2,cost:25},
     {id:'abs',title:'ABS+',qty:0,cost:27},
@@ -14,7 +14,13 @@
     {id:'tpu',title:'TPU',qty:1.4,cost:39},
     {id:'pc',title:'PC',qty:1.25,cost:38},
     {id:'resin',title:'Resin',qty:1,cost:34},
-  ].map(m=>({...m,unit:'kg',materialCategory:'printing'}));
+  ].map(m=>({...m,unit:'kg',materialCategory:'printing'})).concat([
+    {id:'al6082',title:'Aluminium 6082',qty:120,reserved:10,cost:4.5},{id:'s355',title:'Stahl S355',qty:300,cost:1.6},
+    {id:'v2a',title:'Edelstahl 1.4301',qty:0,cost:6.8},{id:'pom',title:'POM-C',qty:18,cost:9},{id:'ms',title:'Messing CuZn39',qty:8,cost:11}
+  ].map(m=>({...m,unit:'kg',materialCategory:'metal'})));
+  // Auf dem Gerät mit CNC OS stehen hier die echten Materialien, sonst Beispieldaten. Nichts wird übertragen.
+  const real=(()=>{try{let raw=localStorage.getItem('cncos_v03');if(!raw)return null;if(raw.startsWith('lz1:')){if(!window.CncPack)return null;raw=CncPack.unpack(raw)}const list=(JSON.parse(raw).materials||[]).slice(0,3000).filter(m=>m&&typeof m.id==='string'&&typeof m.title==='string').map(m=>({id:m.id,number:m.number,title:m.title,qty:m.qty,reserved:m.reserved,cost:m.cost,unit:m.unit,materialCategory:m.materialCategory}));return list.length?list:null}catch(e){return null}})();
+  const supplies=real||sample;
   const pm=window.CncPrintMaterial;
   const labels={cad:'CAD-Konstruktion',print:'3D-Druck',cnc:'CNC-Zerspanung'};
   const orders=[];
@@ -24,12 +30,17 @@
   const kg=n=>Number(n).toLocaleString('de-IT',{maximumFractionDigits:3})+' kg';
   const euro=n=>new Intl.NumberFormat('de-IT',{style:'currency',currency:'EUR'}).format(n);
   const material=id('print-material');
-  const match=pm.bindInput(material,id('print-materials'),pm.choices(supplies));
+  let match=()=>'';
+  const bindMaterial=()=>{match=pm.bindInput(material,id('print-materials'),pm.choices(supplies,select.value==='cnc'?'metal':'printing'));};
+  const matNote=()=>{const v=material.value.trim(),n=id('material-note'),kind=!v?'open':pm.resolve(supplies,match(),v,select.value==='cnc'?'metal':'printing').kind;n.textContent=kind==='new'?'Neues Material: nicht in der Liste. Einfach fertig eintippen und absenden, wir prüfen es.':kind==='known'?'Material ist bei uns bekannt.'+(real?' (Echte Lagerdaten dieses Geräts)':' (Beispieldaten)'):'Zum Suchen tippen. Nicht gefunden? Einfach selbst eingeben.'+(real?'':' Die Liste enthält Beispieldaten.');};
+  material.addEventListener('input',matNote);
   const toggleCompany=()=>{id('company-field').hidden=id('customer-type').value!=='business';};
   id('customer-type').addEventListener('change',toggleCompany);
   const refresh=()=>{
-    id('material-field').hidden=select.value!=='print';
-    material.disabled=select.value!=='print';
+    const withMat=select.value==='print'||select.value==='cnc';
+    id('material-field').hidden=!withMat;
+    material.disabled=!withMat;
+    if(withMat){id('material-label').textContent=select.value==='cnc'?'Werkstoff':'Druckmaterial';bindMaterial();const first=pm.choices(supplies,select.value==='cnc'?'metal':'printing')[0];material.value=select.value==='cnc'?((pm.choices(supplies,'metal').find(o=>/6082/.test(o.label))||first||{}).label||''):((pm.choices(supplies,'printing').find(o=>o.label==='PETG')||first||{}).label||'');material.placeholder=select.value==='cnc'?'z. B. Aluminium 6082':'z. B. PETG';matNote();}
     const service=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];
     id('part').value=service.title; id('description').value=service.desc;
     if(id('file').value.endsWith('.step'))id('file').selectedOptions[0].value=select.value==='cnc'?'Muster-Montageplatte.step':'Muster-Sensorhalter.step';
@@ -67,6 +78,13 @@
         if(request.material)card.append(el('p','Bedarf: '+kg(order.need)+' · frei: '+kg(stock.free)+' (Beispieldaten, kein echter Lagerbestand)','minor'));
         if(request.kind==='new')card.append(el('p','Wunschmaterial prüfen und bei Bedarf anlegen. Es wird nicht automatisch ins Lager gebucht.','minor'));
       }
+      if(order.service==='cnc'&&order.material){
+        const rq=order.material,m=rq.material,free=m&&Number.isFinite(Number(m.qty))?Math.max(0,Number(m.qty)-(Number(m.reserved)||0)):null;
+        const stock=rq.kind==='open'?{key:'pending',label:'Material noch offen'}:!m?{key:'new',label:'Neues Material'}:free===null?{key:'unknown',label:'Bestand unbekannt'}:free>0?{key:'enough',label:'Auf Lager'}:{key:'empty',label:'Kein Material verfügbar'};
+        const st=el('span',stock.label,'demo-stock');st.dataset.stock=stock.key;card.append(el('p','Werkstoff: '+(rq.label||'noch offen')),st);
+        if(m)card.append(el('p','Frei: '+(free===null?'unbekannt':kg(free))+(Number.isFinite(Number(m.cost))?' · Einkaufspreis: '+euro(Number(m.cost))+'/kg':' · Preis unbekannt'),'minor'));
+        if(rq.kind==='new')card.append(el('p','Neues Material: bei Bedarf in CNC OS anlegen. Es wird nicht automatisch ins Lager gebucht.','minor'));
+      }
       if(order.file)card.append(el('p','Virtueller Anhang: '+order.file,'minor'));
       if(order.stage==='Neue Anfrage'){
         actions.append(button('Zur Kalkulation übernehmen',()=>{order.stage='In Kalkulation';render(order.id);},true));
@@ -89,6 +107,7 @@
           actions.append(button('Demo-Auftrag drucken',()=>window.print()));
         }
       }
+      {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,customer:order.customerType==='business'?'Musterwerkstatt (Test)':'Max Muster (Test)',material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In CNC OS übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
       card.append(actions);inbox.append(card);
     }
     if(focusId)id(focusId)?.focus();
@@ -102,7 +121,7 @@
     const printing=select.value==='print';
     orders.push({...base,id:reference,stage:'Neue Anfrage',quantity,service:select.value,
       file:id('file').value,customerType:id('customer-type').value,
-      material:printing?pm.resolve(supplies,match(),material.value.trim()):null,need:printing?Math.round(quantity*60)/1000:null});
+      material:(printing||select.value==='cnc')?pm.resolve(supplies,match(),material.value.trim(),select.value==='cnc'?'metal':'printing'):null,need:printing?Math.round(quantity*60)/1000:null});
     const a=el('a','Im Demo-Eingang ansehen');a.className='button secondary';a.href='#'+reference; a.addEventListener('click',()=>{disclosure.open=true;});
     output.replaceChildren(el('span','Eingang bestätigt: '+reference+'. Es wurde nichts versendet. '),a);
     render();
