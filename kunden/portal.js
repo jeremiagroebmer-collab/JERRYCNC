@@ -8,8 +8,21 @@
   const MAX = 8 * 1024 * 1024;
   let widget, sending = false, started = false, requestId;
   const message = (text, error = false) => { result.textContent = text; result.dataset.error = String(error); };
+  const material = form.elements.material;
+  const list = document.getElementById('print-materials');
+  let chosen = CncPrintMaterial.bindInput(material,list,[]);
+  const refresh = () => {
+    const printing = form.elements.service.value === 'print';
+    const business = form.elements.customerType.value === 'business';
+    document.getElementById('material-field').hidden = !printing; material.disabled = !printing;
+    document.getElementById('company-field').hidden = !business;
+    form.elements.company.disabled = !business; form.elements.company.required = business;
+  };
+  form.elements.service.addEventListener('change',refresh);
+  form.elements.customerType.addEventListener('change',refresh);
+  refresh();
   for (const link of document.querySelectorAll('[data-service]')) {
-    link.addEventListener('click', () => { form.elements.service.value = link.dataset.service; });
+    link.addEventListener('click', () => { form.elements.service.value = link.dataset.service; refresh(); });
   }
   const linkTo = (holder, title, href) => {
     const link = document.createElement('a'); link.textContent = title; link.href = href; holder.append(link);
@@ -36,6 +49,12 @@
     message('Vorschau: Das Formular ist noch nicht für Kunden freigeschaltet.');
     return;
   }
+  fetch(cfg.endpoint,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6000)})
+    .then(r=>r.ok?r.json():Promise.reject())
+    .then(({materials})=>{
+      if(Array.isArray(materials))chosen=CncPrintMaterial.bindInput(material,list,
+        materials.filter(m=>m&&typeof m.id==='string'&&typeof m.label==='string'));
+    }).catch(()=>{document.getElementById('material-help').textContent='Vorschläge gerade nicht verfügbar. Du kannst dein Wunschmaterial trotzdem eingeben.';});
   const bot = document.createElement('script');
   bot.async = true;
   bot.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -57,6 +76,7 @@
     sending = true; button.disabled = true;
     const data = new FormData(form);
     requestId ||= crypto.randomUUID();
+    if(!material.disabled)data.set('materialId',chosen());
     data.set('requestId', requestId); data.set('token', token);
     const fields = form.querySelector('.fields');
     fields.inert = true;
@@ -68,7 +88,7 @@
         const known = {400:'Bitte prüfe deine Angaben und die Datei.',403:'Spamschutz abgelaufen. Bitte versuche es erneut.',413:'Die Datei ist größer als 8 MB.',429:'Zu viele Anfragen. Bitte versuche es später erneut.'};
         throw Error(known[response.status] || 'Die Anfrage konnte nicht bestätigt werden. Bitte versuche es erneut.');
       }
-      form.reset(); requestId = undefined;
+      form.reset(); refresh(); requestId = undefined;
       message('Deine Anfrage ist angekommen. Eingangsnummer: ' + reply.reference + '. Das ist noch keine Auftragsbestätigung.');
     } catch (e) { message(e.name === 'TypeError' || e.name === 'TimeoutError' ? 'Verbindung unterbrochen. Bitte versuche es erneut.' : e.message, true); }
     finally { sending = false; fields.inert = false; started = false; button.disabled = true; window.turnstile.reset(widget); }

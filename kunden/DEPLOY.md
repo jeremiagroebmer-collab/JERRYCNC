@@ -20,3 +20,9 @@
 - Die Website-Anfrage bleibt auch nach der Übernahme im Eingang erhalten. Vor Kundeneinsatz eine Aufbewahrungsregel und einen verantwortlichen Prozess für Löschung von Eingangsdatensatz, Anhang und ggf. übernommener Arbeitskopie festlegen. Bei unklarer Netzstörung kann ein unzugeordneter Upload entstehen; nur nach Abgleich mit den gespeicherten Dateipfaden und ausreichender Wartezeit bereinigen.
 
 Herstellerdokumentation: [Supabase Funktionskonfiguration](https://supabase.com/docs/guides/functions/function-configuration) · [Turnstile serverseitig prüfen](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+
+## 3D-Druck-Material in der Kundenauswahl
+
+Nach Freigabe `CNC_PUBLIC_PRINT_CATALOG=1` am Server setzen und die Materialstammdaten des richtigen Firmenkontos synchronisieren. Der Katalog wird aus dessen gespeichertem CNC-OS-Stand erzeugt. Er liefert nur freigegebene Druckmaterial-Bezeichnungen und Datensatzschlüssel, keine Mengen, Reservierungen, Preise oder internen Lagerdaten. Kontrolliert vor Aktivierung die öffentlich sichtbaren Materialbezeichnungen, insbesondere auf Kundennamen oder interne Kennungen. Hilfsmittel sind ausgeschlossen. Die Datenbankmigration darf erneut ausgeführt werden, um Kundentyp und Materialfelder zu ergänzen.
+
+Der Kunde kann frei schreiben. Eindeutige Katalogtreffer werden per Datensatzschlüssel übernommen. Freitext oder nicht mehr vorhandene Einträge werden als „Neues Material“ markiert, aber nicht automatisch im Lager angelegt. Erst mit erfasstem Materialbedarf ist die Aussage „Genug/Zu wenig“ möglich; leeres freies Lager bzw. unbekannter Bestand werden separat ausgewiesen. Beim tatsächlichen Verbrauch gilt weiterhin das bestehende Buchungs- und Reservierungsverfahren.

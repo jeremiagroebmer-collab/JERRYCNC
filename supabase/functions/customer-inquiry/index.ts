@@ -1,4 +1,5 @@
 import {createHandler} from './intake.mjs';
+import {publicMaterials} from './print-catalog.mjs';
 
 const env = (key: string) => Deno.env.get(key) || '';
 const base = env('SUPABASE_URL').replace(/\/$/, '');
@@ -19,6 +20,13 @@ const bucketPath = '/storage/v1/object/customer-inquiry-files';
 const encoded = (path: string) => path.split('/').map(encodeURIComponent).join('/');
 const table = '/rest/v1/customer_inquiries';
 const handler = createHandler({org,origins},{
+  catalog: async () => {
+    if(env('CNC_PUBLIC_PRINT_CATALOG')!=='1') return [];
+    const query=new URLSearchParams({select:'payload',organization_id:'eq.'+org,limit:'1'});
+    const response=await api('/rest/v1/workspace_snapshots?'+query);
+    if(!response.ok)throw Error('Material catalog unavailable');
+    return publicMaterials((await response.json())[0]?.payload);
+  },
   verify: async (token: string, hostname: string) => {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
       method:'POST', body:new URLSearchParams({secret,response:token}),signal:AbortSignal.timeout(6000)

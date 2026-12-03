@@ -70,3 +70,16 @@ test('backend failure never claims success and a definitive rejection removes th
   const reply=await handle(post(form({file:new File(['%PDF-1.7\nabc'],'a.pdf')})));
   assert.equal(reply.status,503);assert.equal(files.size,0);assert.equal((await reply.json()).reference,undefined);
 });
+
+test('private customer and catalog selection; custom material remains plain text',async()=>{
+ const {handle,rows,deps}=fixture();
+ deps.catalog=async()=>[{id:'p1',label:'PETG matt'}];
+ const browse=await handle(new Request(origin+'/api',{headers:{origin}}));
+ assert.deepEqual(await browse.json(),{materials:[{id:'p1',label:'PETG matt'}]});
+ assert.equal((await handle(post(form({customerType:'business',company:''})))).status,400);
+ assert.equal((await handle(post(form({customerType:'private',company:'must not be saved',material:'petg matt',materialId:'p1'})))).status,201);
+ assert.equal(rows.get(id).company,'');assert.equal(rows.get(id).material_catalog_id,'p1');assert.equal(rows.get(id).material_label,'PETG matt');
+ const other='66666666-7777-4888-8999-bbbbbbbbbbbb';
+ assert.equal((await handle(post(form({requestId:other,customerType:'private',material:'PEEK-CF',materialId:'p1'})))).status,201);
+ assert.equal(rows.get(other).material_catalog_id,null);assert.equal(rows.get(other).material_label,'PEEK-CF');
+});

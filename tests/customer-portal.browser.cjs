@@ -15,7 +15,7 @@ const rows=new Map(),files=new Map();
     try{
       const url=new URL(req.url,base);
       if(url.pathname==='/api/inquiry'){
-        const request=new Request(base+url.pathname,{method:req.method,headers:req.headers,body:req,duplex:'half'});
+        const request=new Request(base+url.pathname,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:req,duplex:'half'}:{})});
         const response=await handle(request);
         res.writeHead(response.status,Object.fromEntries(response.headers));res.end(await response.text());return;
       }
@@ -29,6 +29,11 @@ const rows=new Map(),files=new Map();
           window.portalTest={
             go:goTo,
             setCloud(u,o,r,c){cloudUser=u;cloudOrg=o;cloudRole=r;cloudClient=c;},
+            seedMaterial(){
+              const old=discipline();switchDiscipline('printing',false);
+              db.materials.push({id:'p1',title:'PETG matt',materialCategory:'printing',qty:0,unit:'kg'});
+              switchDiscipline(old,false);
+            },
             hideLogin(){document.getElementById('cloudAuth').hidden=true},
             currentOrder(){const o=db.orders.find(x=>x.webInquiry);return {discipline:discipline(),title:o?.title,qty:o?.qty,tab:orderTab};},
             count:()=>db.orders.filter(o=>o.webInquiry).length
@@ -41,6 +46,7 @@ const rows=new Map(),files=new Map();
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   base='http://127.0.0.1:'+server.address().port;
   const handle=createHandler({org,origins:[base]},{
+    catalog:async()=>[{id:'p1',label:'PETG matt'}],
     verify:async token=>token==='test-token', exists:async id=>rows.has(id),
     insert:async row=>{rows.set(row.id,row);return 'ok';},upload:async(p,f)=>files.set(p,f),remove:async p=>files.delete(p)
   });
@@ -59,11 +65,14 @@ const rows=new Map(),files=new Map();
     await page.reload();
     await page.locator('[data-service="print"]').click();
     assert.equal(await page.locator('[name=service]').inputValue(),'print');
-    for(const [name,value] of Object.entries({name:'Testkunde',email:'kunde@example.test',company:'Test GmbH',title:'Sensorhalter Test',quantity:'12',description:'PETG · Halter für Sensor'})) await page.locator('form [name='+name+']').fill(value);
+    assert.equal(await page.locator('#company-field').isVisible(),false);
+    await page.locator('#print-materials option[value="PETG matt"]').waitFor({state:'attached'});
+    await page.locator('[name=material]').fill('PETG matt');
+    for(const [name,value] of Object.entries({name:'Testkunde',email:'kunde@example.test',title:'Sensorhalter Test',quantity:'12',description:'PETG · Halter für Sensor'})) await page.locator('form [name='+name+']').fill(value);
     await page.locator('[name=file]').setInputFiles({name:'Probe.step',mimeType:'application/step',buffer:Buffer.from('ISO-10303-21;\nEND-ISO-10303-21;')});
     await page.locator('#submit').click();
     await page.getByText('Deine Anfrage ist angekommen.',{exact:false}).waitFor();
-    assert.equal(rows.size,1);assert.equal(files.size,1);
+    assert.equal(rows.size,1);assert.equal(files.size,1);assert.equal(Array.from(rows.values())[0].material_catalog_id,'p1');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
     const fake=Array.from(rows.values());
     const internal=await cx.newPage();
@@ -78,10 +87,12 @@ const rows=new Map(),files=new Map();
     assert.equal(await internal.locator('#cloudAuth').isVisible(),true);
     await internal.evaluate(({fake,org})=>{
       window.portalTest.hideLogin();
+      window.portalTest.seedMaterial();
       window.portalTest.setCloud({id:'test-user'},org,'admin',{
         from:()=>{const x={select:()=>x,eq:()=>x,order:()=>x,range:async()=>({data:fake,error:null})};return x;},
         storage:{from:()=>({download:async()=>({data:new Blob(['mock-step'],{type:'application/octet-stream'}),error:null})})}
       });
+      window.portalTest.go("orders");
     },{fake,org});
     await internal.getByRole('button',{name:'Online-Anfragen'}).click();
     await internal.getByText('Sensorhalter Test',{exact:true}).waitFor();
@@ -89,6 +100,7 @@ const rows=new Map(),files=new Map();
     assert.equal(download.suggestedFilename(),'Probe.step');
     await internal.getByRole('button',{name:'Zur Kalkulation übernehmen'}).click();
     assert.deepEqual(await internal.evaluate(()=>window.portalTest.currentOrder()),{discipline:'printing',title:'Sensorhalter Test',qty:12,tab:'quote'});
+    await internal.getByText('Kein Material verfügbar',{exact:true}).waitFor();
     await internal.evaluate(()=>window.portalTest.go('orders'));
     await internal.getByRole('button',{name:'Online-Anfragen'}).click();
     await internal.getByRole('button',{name:'In CNC OS öffnen'}).click();

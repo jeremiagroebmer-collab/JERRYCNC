@@ -4,14 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CAD-Konstruktion und 3D-Druck für Prototypen und Kleinserien im Raum Sterzing. CNC-Projekte auf Anfrage.">
 <meta name="theme-color" content="#0e1b19"><title>CAD & Fertigung · CNC OS</title>
-<link rel="stylesheet" href="portal.css"><script src="portal-config.js" defer></script><script src="portal.js" defer></script>
+<link rel="stylesheet" href="portal.css"><script src="portal-config.js" defer></script><script src="print-material.js" defer></script><script src="portal.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
-<header><div class="frame bar"><a class="brand" href="./"><span class="mark" aria-hidden="true">⌑</span> CNC OS <small>Fertigungsservice</small></a><nav aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#ablauf">Ablauf</a><a class="button secondary" href="#anfrage">Anfrage</a></nav></div></header>
+<header><div class="frame bar"><a class="brand" href="./"><span class="mark" aria-hidden="true">⌑</span> CNC OS <small>Fertigungsservice</small></a><nav class="company-nav" aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#ueber-uns">Über uns</a><a href="#team">Team</a><a href="#maschinen">Maschinen &amp; Produktion</a><a class="button secondary" href="#anfrage">Anfrage</a></nav></div></header>
 <main id="main">
 <section class="hero frame">
-<div><p class="eyebrow"><span></span> STERZING · SÜDTIROL</p><h1>Von deiner Idee<br>zum <em>passenden Teil.</em></h1><p class="lead">CAD-Konstruktion und 3D-Druck für Einzelteile, Prototypen und Kleinserien. CNC-Projekte prüfen wir individuell.</p><div class="actions"><a class="button primary" href="#anfrage">Angebot anfragen <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M5 3h8v8"/></svg></a><a class="button secondary" href="#leistungen">Leistungen ansehen</a></div><p class="minor">Unverbindlich · Kein Kundenkonto nötig</p></div>
+<div><p class="eyebrow"><span></span> STERZING · SÜDTIROL</p><h1>Von deiner Idee<br>zum <em>passenden Teil.</em></h1><p class="lead">CAD-Konstruktion und 3D-Druck für Privatpersonen, Werkstätten und Unternehmen. CNC-Projekte prüfen wir individuell.</p><div class="actions"><a class="button primary" href="#anfrage">Angebot anfragen <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M5 3h8v8"/></svg></a><a class="button secondary" href="#leistungen">Leistungen ansehen</a></div><p class="minor">Unverbindlich · Kein Kundenkonto nötig</p></div>
 <svg class="blueprint" viewBox="0 0 480 380" role="img" aria-labelledby="illustration"><title id="illustration">Isometrische technische Zeichnung einer Montageplatte</title><defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#26483e" stroke-width="1"/></pattern></defs><rect x="0" y="0" width="480" height="380" rx="26" fill="#132521"/><rect x="0" y="0" width="480" height="380" rx="26" fill="url(#grid)"/><g fill="none" stroke="#78b8a2" stroke-width="1" opacity=".7"><path d="M38 226 240 110 446 227M86 287 250 382M390 103v60m-30-30h60M38 84h86m-86 10h52"/><path d="m87 135 183-106m4-8v22M87 124v22m340 52v85m-9-85h18m-18 85h18"/></g><g stroke="#baf8da" stroke-width="2" stroke-linejoin="round"><path fill="#285748" d="m85 177 181-105 130 75v50L215 302 85 227Z"/><path fill="#3c785f" d="m85 177 181-105 130 75-181 105Z"/><path fill="none" d="M215 252v50m-130-75 130 75 181-105"/><path fill="#142a25" d="m175 163 66-38 61 35-66 38Z"/><path fill="#285748" d="m175 163 66-38v18l-50 29Zm66-38 61 35-16 9-45-26Z"/><g fill="#132521"><ellipse cx="120" cy="177" rx="11" ry="6"/><ellipse cx="215" cy="231" rx="11" ry="6"/><ellipse cx="363" cy="148" rx="11" ry="6"/><ellipse cx="266" cy="92" rx="11" ry="6"/></g></g><text x="35" y="342" fill="#a5c9bb" font-family="monospace" font-size="12" letter-spacing="2">KONSTRUKTION / FERTIGUNG</text></svg>
 </section>
 <section class="frame section" id="leistungen"><p class="eyebrow">01 / LEISTUNGEN</p><h2>Was brauchst du?</h2><div class="cards">
@@ -19,16 +19,89 @@
 <article><p class="tag">3D-DRUCK</p><h3>Prototypen & Kleinserien</h3><p>Mit deiner Datei oder unserer Konstruktion. Wir stimmen Material und Ausführung auf den geplanten Einsatz ab.</p><a href="#anfrage" data-service="print">3D-Druck anfragen <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M5 3h8v8"/></svg></a></article>
 <article><p class="tag">CNC</p><h3>Zerspanung</h3><p>Schick uns deine Zeichnung und Stückzahl. Wir prüfen, ob und wie wir dein Projekt umsetzen können.</p><a href="#anfrage" data-service="cnc">CNC-Projekt anfragen <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M5 3h8v8"/></svg></a></article>
 </div></section>
+<section class="frame section company-intro" id="ueber-uns" aria-labelledby="company-about-title">
+  <div>
+    <p class="eyebrow"><span></span> ÜBER UNS</p>
+    <h2 id="company-about-title">Technik für dein Projekt</h2>
+  </div>
+  <div>
+    <p class="company-lead">Ein Teil nach Maß, eine Idee als CAD-Modell oder ein Prototyp zum Ausprobieren: Wir bauen ein Angebot für Projekte aus der Werkstatt, dem Betrieb oder von zu Hause auf.</p>
+    <div class="company-audiences" aria-label="Für wen wir arbeiten">
+      <article><h3>Für Privatpersonen</h3><p>Eine Skizze, ein Foto oder ein paar Maße reichen für den Einstieg. Du brauchst keinen Firmennamen und kein Konto.</p></article>
+      <article><h3>Für Betriebe</h3><p>Beschreibe dein Projekt mit Zeichnung, Materialwunsch und Stückzahl. So können wir die Machbarkeit und den Aufwand einschätzen.</p></article>
+    </div>
+  </div>
+</section>
+<section class="frame section" id="team" aria-labelledby="company-team-title">
+  <div class="company-heading">
+    <div><p class="eyebrow"><span></span> DAS TEAM</p><h2 id="company-team-title">Deine Ansprechpartner</h2></div>
+    <span class="company-label">Vorschau · Rollen</span>
+  </div>
+  <div class="company-people">
+    <article>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13"/><path d="M14 31v-9l10-6 10 6v9l-10 6zM14 22l10 6 10-6M24 28v9"/></svg>
+      <div><h3>Geschäftsführung &amp; Projektanfragen</h3><p>Klärt Anforderungen, Umfang und nächste Schritte mit dir.</p></div>
+    </article>
+    <article>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13"/><path d="M16 33h16M17 29V17h14v12M24 17v8m-4 0h8M17 29h14"/></svg>
+      <div><h3>Konstruktion &amp; Fertigung</h3><p>Prüft Geometrie, Material und das passende Verfahren.</p></div>
+    </article>
+  </div>
+  <p class="minor">Namen und Teamfotos ergänzen wir nach der Freigabe.</p>
+</section>
+<section class="frame section" id="maschinen" aria-labelledby="company-machines-title">
+  <div class="company-heading">
+    <div><p class="eyebrow"><span></span> MASCHINEN &amp; PRODUKTION</p><h2 id="company-machines-title">Wie Teile entstehen</h2></div>
+    <span class="company-label">Schematische Illustrationen</span>
+  </div>
+  <div class="company-gallery">
+    <figure>
+      <svg viewBox="0 0 320 170" role="img" aria-label="Illustration eines CAD-Modells mit Maßlinien">
+        <path class="machine-grid" d="M0 42h320M0 80h320M0 118h320M0 156h320M40 0v170m40-170v170m40-170v170m40-170v170m40-170v170m40-170v170m40-170v170"/>
+        <path class="machine-dim" d="m75 63 84-49 90 53M70 55l10 16m74-65 10 16m80 37 10 16M66 110h-8v23h8m183-11h13v23h-13"/>
+        <path class="machine-face" d="m80 84 78-45 82 48v29l-82 47-78-47zM80 84l78 45 82-42m-82 42v34"/>
+        <path class="machine-top" d="m80 84 78-45 82 48-82 42z"/>
+        <path class="machine-line" d="m122 84 36-21 39 23-39 22z"/>
+        <circle class="machine-dot" cx="105" cy="84" r="3"/><circle class="machine-dot" cx="214" cy="86" r="3"/>
+      </svg>
+      <figcaption><h3>CAD-Konstruktion</h3><p>Aus Skizzen und Maßen wird ein Modell, das sich prüfen und bei Bedarf fertigen lässt.</p></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 320 170" role="img" aria-label="Illustration eines 3D-Druckers mit Druckbett und Druckkopf">
+        <path class="machine-grid" d="M0 42h320M0 80h320M0 118h320M0 156h320M40 0v170m40-170v170m40-170v170m40-170v170m40-170v170m40-170v170m40-170v170"/>
+        <path class="machine-face" d="M82 28h156v114H82z"/>
+        <path class="machine-line" d="M98 142V43h124v99M98 64h124"/>
+        <path class="machine-top" d="M144 56h30v18l-7 11h-16l-7-11zM114 131l19-20h58l15 20z"/>
+        <path class="machine-line" d="M159 86v12m-12 9h23m-23-4h23m-44 32h68"/>
+        <path class="machine-dim" d="M82 150h156M108 154h103M246 30h8v111h-8"/>
+      </svg>
+      <figcaption><h3>3D-Druck</h3><p>Die Materialwahl richtet sich danach, was dein Teil im Einsatz aushalten soll.</p></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 320 170" role="img" aria-label="Illustration eines Fräswerkzeugs über einer Montageplatte">
+        <path class="machine-grid" d="M0 42h320M0 80h320M0 118h320M0 156h320M40 0v170m40-170v170m40-170v170m40-170v170m40-170v170m40-170v170m40-170v170"/>
+        <path class="machine-face" d="m78 125 82-41 82 41v17l-82 23-82-23z"/>
+        <path class="machine-top" d="m78 125 82-41 82 41-82 24zM141 23h39v42h-39z"/>
+        <path class="machine-line" d="M149 66v25l11 9 11-9V66m-22 8 22 9m-22 2 22 8m-27 21 16-8 17 8-17 8z"/>
+        <path class="machine-dim" d="M118 22h-16v57h16m84-56h16v56h-16"/>
+      </svg>
+      <figcaption><h3>CNC-Projekte</h3><p>Wir prüfen CNC-Anfragen individuell. Die Grafik zeigt keine eigene, verfügbare CNC-Maschine.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
 <section class="frame section" id="ablauf"><p class="eyebrow">02 / ABLAUF</p><h2>Klar in drei Schritten.</h2><ol class="steps"><li><b>Anfragen</b><span>Teil beschreiben und, falls vorhanden, Datei anhängen.</span></li><li><b>Angebot erhalten</b><span>Wir prüfen Machbarkeit, Kosten und Liefertermin.</span></li><li><b>Auftrag freigeben</b><span>Erst wenn du das Angebot annimmst, wird daraus ein Auftrag.</span></li></ol></section>
 <section class="frame section contact" id="anfrage"><div><p class="eyebrow">03 / DEIN PROJEKT</p><h2>Angebot anfragen</h2><p>Eine kurze Beschreibung reicht für den ersten Kontakt. Wenn du bereits eine Zeichnung oder eine CAD-Datei hast, kannst du sie gleich anhängen.</p><p class="minor">Ein Wunschtermin ist unverbindlich. Du bekommst eine Eingangsnummer, noch keine Auftragsbestätigung.</p><p hidden id="direct-contact"></p></div>
 <form id="inquiry" enctype="multipart/form-data"><div class="fields">
 <label>Leistung<select name="service" required><option value="">Bitte auswählen</option><option value="cad">CAD-Konstruktion</option><option value="print">3D-Druck</option><option value="cnc">CNC-Zerspanung</option><option value="unsure">Noch nicht sicher</option></select></label>
+<label>Ich frage an als<select name="customerType"><option value="private">Privatperson</option><option value="business">Firma</option></select></label>
 <label>Name <input name="name" autocomplete="name" required maxlength="100"></label>
 <label>E-Mail <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-<label>Firma <span>optional</span><input name="company" autocomplete="organization" maxlength="120"></label>
+<label id="company-field" hidden>Firma <input name="company" autocomplete="organization" maxlength="120" disabled></label>
 <label class="wide">Teil / Projekt <input name="title" placeholder="z. B. Sensorhalter nach Skizze" required maxlength="140"></label>
 <label>Stückzahl <input name="quantity" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="1" required></label>
 <label>Wunschtermin <span>optional</span><input name="due" type="date"></label>
+<label class="wide" id="material-field" hidden>Druckmaterial <span>optional</span><input name="material" list="print-materials" placeholder="z. B. PETG oder eigenes Material" maxlength="120" disabled><datalist id="print-materials"></datalist><small id="material-help">Zum Suchen tippen. Nicht gefunden? Einfach selbst eingeben.</small></label>
 <label class="wide">Was soll das Teil können?<textarea name="description" placeholder="Einsatz, Maße, gewünschtes Material oder Toleranzen …" required maxlength="3000" rows="4"></textarea></label>
 <label class="wide upload">Zeichnung oder CAD-Datei <span>optional · max. 8 MB</span><input name="file" type="file" accept=".pdf,.step,.stp,.stl,.png,.jpg,.jpeg"></label>
 <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>

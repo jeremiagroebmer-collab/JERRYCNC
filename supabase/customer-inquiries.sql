@@ -17,6 +17,10 @@ create table if not exists public.customer_inquiries (
  check ((file_name is null and storage_path is null) or
         (file_name is not null and length(file_name) between 1 and 120 and storage_path like organization_id::text || '/' || id::text || '/%'))
 );
+alter table public.customer_inquiries
+ add column if not exists customer_type text not null default 'unspecified' check (customer_type in ('private','business','unspecified')),
+ add column if not exists material_label text not null default '' check (length(material_label)<=120),
+ add column if not exists material_catalog_id text check (material_catalog_id is null or material_catalog_id ~ '^[A-Za-z0-9_-]{1,100}$');
 create index if not exists customer_inquiries_org_created_idx on public.customer_inquiries(organization_id, created_at desc, id desc);
 alter table public.customer_inquiries enable row level security;
 revoke all on public.customer_inquiries from public, anon, authenticated;

@@ -28,6 +28,12 @@ export async function decodeInquiry(form, org) {
   const id = field(form,'requestId',36,true).toLowerCase();
   const service = field(form,'service',12,true);
   const email = field(form,'email',254,true);
+  const company = field(form,'company',120);
+  const client = field(form,'customerType',12)||'unspecified';
+  if (!['private','business','unspecified'].includes(client) || (client==='business'&&!company)) throw new Bad();
+  const material = service==='print'?field(form,'material',120):'';
+  const candidate = service==='print'?field(form,'materialId',100):'';
+  if(candidate&&!/^[a-zA-Z0-9_-]{1,100}$/.test(candidate)) throw new Bad();
   const quantityText = field(form,'quantity',7,true);
   const quantity = Number(quantityText);
   const due = field(form,'due',10);
@@ -47,7 +53,7 @@ export async function decodeInquiry(form, org) {
   }
   return {token:field(form,'token',2048,true),file,row:{
     id, organization_id:org, service, contact_name:field(form,'name',100,true),
-    email, company:field(form,'company',120), title:field(form,'title',140,true),
+    email, company:client==='private'?'':company, customer_type:client, material_label:material, material_catalog_id:material&&candidate?candidate:null, title:field(form,'title',140,true),
     quantity, due:due || null, description:field(form,'description',3000,true), file_name:fileName,
     storage_path:file ? org + '/' + id + '/' + crypto.randomUUID() + '.bin' : null
   }};
@@ -82,14 +88,26 @@ export function createHandler(config, deps) {
     const json = (status, data) => new Response(JSON.stringify(data),{status,headers:{
       ...cors,'content-type':'application/json; charset=utf-8','cache-control':'no-store'
     }});
-    if (!allowed) return json(403,{ok:false});
+    if (!allowed && !(request.method==='GET' && !origin)) return json(403,{ok:false});
     if (request.method==='OPTIONS') return new Response(null,{status:204,headers:{
-      ...cors,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type','cache-control':'no-store'
+      ...cors,'access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'content-type','cache-control':'no-store'
     }});
+    if (request.method==='GET'){
+      try{return json(200,{materials:deps.catalog?await deps.catalog():[]});}catch{return json(503,{ok:false});}
+    }
     if (request.method!=='POST') return json(405,{ok:false});
     try {
       const {row,file,token} = await decodeInquiry(await boundedForm(request),config.org);
       if (!await deps.verify(token,new URL(origin).hostname)) return json(403,{ok:false});
+      if(row.material_catalog_id){
+        const fold=v=>String(v||'').trim().normalize('NFKC').toLocaleLowerCase('de');
+        try {
+          const catalog=deps.catalog?await deps.catalog():[];
+          const m=catalog.find(x=>x.id===row.material_catalog_id&&fold(x.label)===fold(row.material_label));
+          row.material_catalog_id=m?.id||null;
+          if(m)row.material_label=m.label;
+        }catch{row.material_catalog_id=null;}
+      }
       if (await deps.exists(row.id)) return json(200,{reference:'WEB-' + row.id.toUpperCase()});
       if (file) await deps.upload(row.storage_path,file);
       // A transport failure can mean the row was committed. Do not delete the file
