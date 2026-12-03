@@ -3,3 +3,36 @@
 .arrow{vertical-align:-.08em;flex:none}
 
 .demo-banner{background:#e8c67a;color:#201b11;padding:8px 14px;text-align:center;font-size:.85rem}.demo-ticket{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:19px;margin:12px 0}.demo-ticket h3{margin:8px 0}.demo-ticket .actions{flex-wrap:wrap}.demo-ticket label{display:block;max-width:18rem;margin-block:12px}.demo-ticket output{display:block;color:var(--accent);font-weight:650;margin-block:10px}#test-eingang a:not(.button){text-decoration:underline;color:var(--accent)}@media print{body{background:white;color:black}header,footer,.demo-banner,main>.section:not(#test-eingang),.hero,#test-eingang>p,.demo-ticket button{display:none!important}.demo-ticket{background:white;color:black;border:1px solid #444}}
+
+
+/* Company profile and production gallery. */
+.company-nav{flex-wrap:wrap;justify-content:flex-end;column-gap:clamp(10px,1.9vw,22px);row-gap:5px}
+.company-nav>a:not(.button){display:inline-flex;align-items:center;min-height:44px}
+.company-nav a:hover,.company-nav a:focus-visible{color:var(--ink)}
+.company-intro{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.22fr);gap:clamp(18px,4vw,48px);border-top:1px solid var(--line);margin-top:20px}
+.company-lead{font-size:clamp(1rem,2vw,1.27rem);color:var(--muted);max-width:57ch;margin-top:8px}
+.company-audiences,.company-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.company-audiences article{border-inline-start:2px solid var(--accent);padding:4px 12px}
+.company-audiences h3,.company-people h3,.company-gallery h3{line-height:1.2;font-size:1.05rem;margin:0 0 6px}
+.company-audiences p,.company-people p,.company-gallery p{color:var(--muted);margin:0;font-size:.94rem}
+.company-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.company-heading h2{margin-bottom:0}
+.company-label{display:inline-flex;align-items:center;font-size:.77rem;line-height:1.4;padding:5px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted);letter-spacing:.02em}
+.company-people article{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px}
+.company-people svg{width:46px;height:46px;flex:none;stroke:var(--accent);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.company-people svg rect{fill:#204238;stroke:#3d6c59}
+.company-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.company-gallery figure{margin:0;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.company-gallery svg{display:block;width:100%;height:auto;background:radial-gradient(ellipse at 50% 35%,#183b31,#10251f 75%)}
+.company-gallery figcaption{padding:16px}
+.company-gallery .machine-grid{fill:none;stroke:#2b574b;stroke-width:1;opacity:.65}
+.company-gallery .machine-dim{fill:none;stroke:#608578;stroke-width:1}
+.company-gallery .machine-face{fill:#244b3f;stroke:#8fc8ad;stroke-width:1.55;stroke-linejoin:round}
+.company-gallery .machine-top{fill:#2c6250;stroke:#a8eac7;stroke-width:1.55;stroke-linejoin:round}
+.company-gallery .machine-line{fill:none;stroke:#a8eac7;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.company-gallery .machine-dot{fill:#10251f;stroke:#a8eac7;stroke-width:1.2}
+@media(max-width:760px){.company-intro{grid-template-columns:1fr;gap:6px}.company-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){header .bar:has(.company-nav){display:block;padding-block:12px}.company-nav{justify-content:flex-start;gap:4px 12px;margin-top:9px}.company-nav>a:not(.button){display:inline-flex;padding-block:3px}}
+@media(max-width:540px){.company-gallery,.company-people{grid-template-columns:1fr}.company-audiences{grid-template-columns:1fr}.company-gallery svg{max-height:210px}.company-nav a{font-size:.77rem}}
+
+[hidden]{display:none!important}.fields small{display:block;color:var(--muted);font-weight:500;line-height:1.45;margin-top:5px}.demo-stock{display:block;font-weight:700;color:var(--accent);margin-bottom:8px}.demo-stock[data-stock=low],.demo-stock[data-stock=empty],.demo-stock[data-stock=new]{color:#ffe0a0}
