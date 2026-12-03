@@ -92,3 +92,5 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 .photo-credits p{margin:0 0 7px}
 @media(max-width:720px){.printer-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.model-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.printer-gallery{grid-template-columns:1fr}.printer-card .printer-photo{height:265px}.printer-gallery .printer-card>div{padding:14px}.model-links{grid-template-columns:1fr}}
+
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.check{display:flex;gap:8px;align-items:flex-start}.check input{width:auto;margin-top:3px}

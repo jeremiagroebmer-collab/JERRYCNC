@@ -69,7 +69,7 @@
       const card=el('article','','demo-ticket'), actions=el('div','','actions');
       card.setAttribute('tabindex','-1');card.id=order.id;
       card.append(el('div',order.id+' · '+order.stage,'eyebrow'),el('h3',order.title),
-        el('p',labels[order.service]+' · '+order.quantity+' Stück · '+(order.customerType==='business'?'Musterwerkstatt (Test)':'Max Muster · Privatperson (Test)')),el('p',order.desc));
+        el('p',labels[order.service]+' · '+order.quantity+' Stück · '+(order.company?order.company+' · ':'')+order.person+(order.customerType==='business'?'':' · Privatperson')),el('p',order.desc));
       if(order.service==='print'){
         const request=order.material;
         const stock=request.kind==='open'?{key:'pending',label:'Material noch offen'}:pm.status(request.material,order.need);
@@ -107,24 +107,38 @@
           actions.append(button('Demo-Auftrag drucken',()=>window.print()));
         }
       }
-      {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,customer:order.customerType==='business'?'Musterwerkstatt (Test)':'Max Muster (Test)',material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In CNC OS übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
+      {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,customer:order.company||order.person,material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In CNC OS übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
       card.append(actions);inbox.append(card);
     }
     if(focusId)id(focusId)?.focus();
   }
   form.addEventListener('submit',e=>{
     e.preventDefault();
-    const base=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];if(!base||!form.reportValidity())return;
+    const base0=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];if(!base0||!form.reportValidity())return;
+    const base={...base0,title:id('part').value.trim()||base0.title,desc:id('description').value.trim()};
     if(orders.length>=30){output.textContent='Demo voll. Lade die Seite für einen neuen Testlauf neu.';return;}
     const reference='TEST-'+String(orders.length+1).padStart(3,'0');
     const quantity=Number(id('quantity').value);
     const printing=select.value==='print';
     orders.push({...base,id:reference,stage:'Neue Anfrage',quantity,service:select.value,
-      file:id('file').value,customerType:id('customer-type').value,
+      file:id('file').value,customerType:id('customer-type').value,person:id('cname').value.trim(),company:id('customer-type').value==='business'?id('ccompany').value.trim():'',
       material:(printing||select.value==='cnc')?pm.resolve(supplies,match(),material.value.trim(),select.value==='cnc'?'metal':'printing'):null,need:printing?Math.round(quantity*60)/1000:null});
     const a=el('a','Im Demo-Eingang ansehen');a.className='button secondary';a.href='#'+reference; a.addEventListener('click',()=>{disclosure.open=true;});
-    output.replaceChildren(el('span','Eingang bestätigt: '+reference+'. Es wurde nichts versendet. '),a);
+    const mat=(printing||select.value==='cnc')?material.value.trim():'';
+    const payload={service:select.value,customer_type:id('customer-type').value,name:id('cname').value.trim(),company:id('customer-type').value==='business'?(id('ccompany').value.trim()||null):null,email:id('cemail').value.trim(),phone:id('cphone').value.trim()||null,part:base.title.slice(0,120),description:base.desc.slice(0,2000)||null,quantity,material:mat?mat.slice(0,120):null,consent:id('consent').checked};
     render();
+    if(id('website').value){output.textContent='Anfrage gesendet.';return;}
+    send(payload,a);
   });
+  const sendUrl='https://hhtarwvodqiszfmlrtiu.supabase.co/rest/v1/customer_inquiries',sendKey='sb_publishable_v7kFAJdFTvh2n7SiSEcRUQ_FxslVP87';
+  async function send(payload,link){
+    const btn=id('submit');btn.disabled=true;output.textContent='Wird gesendet …';
+    try{
+      const r=await fetch(sendUrl,{method:'POST',headers:{apikey:sendKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
+      if(r.ok){output.replaceChildren(el('span','Danke, deine Anfrage ist bei uns angekommen. Wir melden uns bei dir. '),link);}
+      else{const t=await r.text();output.textContent=/Zu viele/.test(t)?'Gerade sind zu viele Anfragen eingegangen. Bitte versuche es später noch einmal.':'Senden hat nicht geklappt (Fehler '+r.status+'). Bitte prüfe die Angaben oder melde dich telefonisch.';}
+    }catch(err){output.textContent='Senden hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.';}
+    btn.disabled=false;
+  }
   id('submit').disabled=false;
 })();
