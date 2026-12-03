@@ -62,3 +62,20 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 @media(max-width:740px){.hero-photo{aspect-ratio:1.37}.bar{flex-wrap:wrap;gap:9px;padding-block:10px}}
 @media(max-width:530px){.company-nav{justify-content:flex-start;column-gap:13px;row-gap:4px}.company-nav>a{font-size:.83rem}.company-nav .button{min-height:36px}.quick-links,.story{grid-template-columns:1fr}.quick-links a+a{border-left:0;border-top:1px solid var(--line)}.quick-links a{padding-block:11px}}
 @media(max-width:530px){.company-nav{column-gap:clamp(7px,2.1vw,12px)}.company-nav>a{font-size:.77rem}.company-nav .button{padding-inline:7px}}
+
+/* Consultation and illustrative machine inventory */
+.no-drawing h2{margin-bottom:5px}
+.advice-head{max-width:65ch;margin-bottom:18px}.advice-head>p:last-child{color:var(--muted)}
+.advice-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.advice-steps li{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:19px}
+.advice-steps li>span{display:inline-block;font-size:.81rem;font-weight:750;color:var(--green);background:var(--sage);padding:5px 8px;border-radius:6px;margin-bottom:13px}
+.advice-steps p{color:var(--muted);margin:0}.advice-guidance{margin:0 0 17px;padding:12px 14px;background:var(--sage);border-radius:9px;color:var(--green)}
+.printer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.printer-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.printer-card img{display:block;width:100%;height:auto;aspect-ratio:36/25;background:#fff}
+.printer-card>div{border-top:1px solid var(--line);padding:15px}
+.printer-card h2{font-size:clamp(1rem,2vw,1.3rem);margin-bottom:7px;letter-spacing:-.025em}
+.printer-card .eyebrow{margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;font-size:.7rem}
+.printer-card p:last-child{font-size:.91rem;line-height:1.45;color:var(--muted);margin:0}
+@media(max-width:890px){.printer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.printer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.printer-card>div{padding:10px}.printer-card p:last-child{font-size:.85rem}.advice-steps{grid-template-columns:1fr;gap:8px}.advice-steps li{padding:14px}.advice-steps li>span{margin-bottom:8px}}

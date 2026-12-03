@@ -5,6 +5,7 @@
     print:{title:'Sensorhalter aus PETG',desc:'Halter für einen Positionssensor, 45 × 30 mm, 2 Bohrungen.',unit:3.6,setup:15},
     cnc:{title:'Montageplatte aus Aluminium',desc:'Demoteil 80 × 50 × 8 mm mit vier Durchgangsbohrungen.',unit:18,setup:45}
   };
+  const adviceSample = {...tests.cad, title:'Ersatz für einen gebrochenen Möbelknopf', desc:'Keine Zeichnung vorhanden. Ich möchte das kaputte Teil nach Absprache vorbeibringen.'};
   const supplies=[
     {id:'pla',title:'PLA',qty:3,reserved:.2,cost:22},
     {id:'petg',title:'PETG',qty:.65,reserved:.2,cost:25},
@@ -29,13 +30,17 @@
   const refresh=()=>{
     id('material-field').hidden=select.value!=='print';
     material.disabled=select.value!=='print';
-    const service=tests[select.value];
+    const service=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];
     id('part').value=service.title; id('description').value=service.desc;
     if(id('file').value.endsWith('.step'))id('file').selectedOptions[0].value=select.value==='cnc'?'Muster-Montageplatte.step':'Muster-Sensorhalter.step';
   };
   for(const a of document.querySelectorAll('[data-service]'))a.addEventListener('click',()=>{select.value=a.dataset.service;refresh();});
-  const initialService = new URLSearchParams(location.search).get('leistung');
+  const params = new URLSearchParams(location.search);
+  const adviceRequested = params.get('hilfe') === '1';
+  const initialService = adviceRequested ? 'cad' : params.get('leistung');
+  document.getElementById('advice-request').hidden = !adviceRequested;
   if (Object.hasOwn(tests, initialService)) select.value = initialService;
+  if (adviceRequested) { id('file').value=''; id('quantity').value='1'; }
   refresh();
   toggleCompany();
   select.addEventListener('change',refresh);
@@ -90,7 +95,7 @@
   }
   form.addEventListener('submit',e=>{
     e.preventDefault();
-    const base=tests[select.value];if(!base||!form.reportValidity())return;
+    const base=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];if(!base||!form.reportValidity())return;
     if(orders.length>=30){output.textContent='Demo voll. Lade die Seite für einen neuen Testlauf neu.';return;}
     const reference='TEST-'+String(orders.length+1).padStart(3,'0');
     const quantity=Number(id('quantity').value);
