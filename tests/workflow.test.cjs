@@ -11,3 +11,13 @@ const split={...saw,pricingMode:'split',laborMin:30,laborRate:40};assert.equal(w
 assert.equal(w.actual(db,o).total,null);db.planning.forEach(p=>{p.status='Abgeschlossen';db.time.push({order:'O1',stepId:p.id,hours:1,costAmount:60})});Object.assign(o,{actualMaterial:50,actualTools:0,actualOther:10});assert.equal(w.actual(db,o).total,360);db.time.push({order:'O1',hours:1});assert.equal(w.actual(db,o).total,null);
 const urgent={...o,id:'u',number:'U',due:'2026-12-09'},easy={...o,id:'e',number:'E',due:'2026-12-02'};const schedules={planning:[{...step('long',180*60),orderId:'u',order:'U'},{...step('short',10),orderId:'e',order:'E'}]};assert.ok(w.priority(schedules,urgent,'2026-11-18').slack<w.priority(schedules,easy,'2026-11-18').slack,'Large unfinished later order outranks nearly completed earlier order');
 console.log('PASS: one plan, per-piece/setup/lot costs, split labor, parallel dependencies, NC gates, cycle rejection, actual cost completeness and remaining-work priority.');
+
+// Frühester Liefertermin
+{const o1={id:'a',number:'A',qty:1,status:'Angebot',productionReleased:false},o2={id:'b',number:'B',qty:1,status:'In Fertigung',productionReleased:true};
+const st=(id,oid,min)=>({id,orderId:oid,order:oid.toUpperCase(),setupMin:0,runMin:min,timeBasis:'lot',rateOverride:60,status:'Geplant',dependsOn:[]});
+const d={planning:[st('s1','a',480),st('s2','b',960*2)],orders:[o1,o2],machines:[],time:[],cam:[]};
+const e=w.earliest(d,o1,'2026-12-07',2);// Montag; 8 h eigene + 32 h davor = 40 h / (2*8*0.85) = 3 Tage
+assert.equal(e.days,3);assert.equal(e.date,'2026-12-10');
+assert.equal(w.earliest({...d,planning:[{...st('s1','a',null)}]},o1,'2026-12-07',2),null);
+assert.equal(w.earliest(d,o1,'2026-12-11',1).date>'2026-12-11',true);
+console.log('PASS: frühester Liefertermin.')}
