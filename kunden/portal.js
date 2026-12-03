@@ -18,8 +18,12 @@
     document.getElementById('company-field').hidden = !business;
     form.elements.company.disabled = !business; form.elements.company.required = business;
   };
-  const initialService = new URLSearchParams(location.search).get('leistung');
+  const params = new URLSearchParams(location.search);
+  const adviceRequested = params.get('hilfe') === '1';
+  const initialService = adviceRequested ? 'cad' : params.get('leistung');
+  document.getElementById('advice-request').hidden = !adviceRequested;
   if (['cad','print','cnc'].includes(initialService)) form.elements.service.value = initialService;
+  if (adviceRequested) form.elements.description.placeholder = 'Was möchtest du umsetzen? Hast du ein Muster, ein Foto oder ein kaputtes Teil?';
   form.elements.service.addEventListener('change',refresh);
   form.elements.customerType.addEventListener('change',refresh);
   refresh();
