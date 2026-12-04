@@ -14,6 +14,31 @@ Firmenname, Adresse, Bank und Steuern pflegst du an einer Stelle. Sie stehen dan
 
 **Hinweis:** Das Passwort schützt die Eingabe in der App. Wer die Datensicherung öffnen kann, sieht die Daten trotzdem. Das Passwort ändern oder zurücksetzen kann nur der Admin.
 
+## Maschinen planen: lohnt sich der Kauf?
+
+**Weg:** Menü → Geld & Firma → Maschinen planen (vor dem Kauf)
+
+Vor dem Kauf rechnest du, was eine Maschinenstunde kostet und wie viele Stunden ihr im Jahr verkaufen müsst, damit sie sich lohnt.
+
+1. Maschinen planen öffnen.
+2. Kaufpreis, Abschreibungsjahre und die geschätzten verkauften Stunden pro Jahr eintragen. Die anderen Felder verfeinern das Ergebnis.
+3. Optional einen Verkaufspreis pro Stunde eintragen. Dann zeigt die App Gewinn pro Stunde und die Gewinnschwelle in Stunden pro Jahr.
+4. Passt alles, legt Als Maschine anlegen die Maschine mit diesen Werten an. Danach wird sie wie jede andere Maschine in der Kalkulation genutzt.
+
+**Hinweis:** Die Zahlen sind Schätzungen und nur so gut wie eure Angaben. Schätzt die verkauften Stunden lieber zu niedrig als zu hoch.
+
+## Gründungs-Checkliste mit Fristen
+
+**Weg:** Menü → Geld & Firma → Firma: Zahlen & Plan → Checkliste
+
+Die Checkliste hält fest, was vor und nach der Gründung zu erledigen ist. Mit einer Frist erinnert euch die Startseite.
+
+1. Firma: Zahlen & Plan öffnen und die Checkliste aufklappen.
+2. Einen Punkt antippen, sobald er erledigt ist.
+3. Bei einem Punkt eine Frist eintragen. Ist die Frist in den nächsten 14 Tagen oder schon vorbei, steht der Punkt auf der Startseite.
+
+**Hinweis:** Das ist eine Beispielliste und kein Rechtsrat. Welche Punkte für euch gelten, klärt ihr mit dem Steuerberater.
+
 ## Erster Auftrag: der komplette Ablauf
 
 **Weg:** Aufträge
