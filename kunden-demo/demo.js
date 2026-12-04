@@ -18,7 +18,7 @@
     {id:'al6082',title:'Aluminium 6082',qty:120,reserved:10,cost:4.5},{id:'s355',title:'Stahl S355',qty:300,cost:1.6},
     {id:'v2a',title:'Edelstahl 1.4301',qty:0,cost:6.8},{id:'pom',title:'POM-C',qty:18,cost:9},{id:'ms',title:'Messing CuZn39',qty:8,cost:11}
   ].map(m=>({...m,unit:'kg',materialCategory:'metal'})));
-  // Auf dem Gerät mit CNC OS stehen hier die echten Materialien, sonst Beispieldaten. Nichts wird übertragen.
+  // Auf dem Gerät mit Rohling stehen hier die echten Materialien, sonst Beispieldaten. Nichts wird übertragen.
   const real=(()=>{try{let raw=localStorage.getItem('cncos_v03');if(!raw)return null;if(raw.startsWith('lz1:')){if(!window.CncPack)return null;raw=CncPack.unpack(raw)}const list=(JSON.parse(raw).materials||[]).slice(0,3000).filter(m=>m&&typeof m.id==='string'&&typeof m.title==='string').map(m=>({id:m.id,number:m.number,title:m.title,qty:m.qty,reserved:m.reserved,cost:m.cost,unit:m.unit,materialCategory:m.materialCategory}));return list.length?list:null}catch(e){return null}})();
   const supplies=real||sample;
   const pm=window.CncPrintMaterial;
@@ -93,7 +93,7 @@
         const stock=rq.kind==='open'?{key:'pending',label:'Material noch offen'}:!m?{key:'new',label:'Neues Material'}:free===null?{key:'unknown',label:'Bestand unbekannt'}:free>0?{key:'enough',label:'Auf Lager'}:{key:'empty',label:'Kein Material verfügbar'};
         const st=el('span',stock.label,'demo-stock');st.dataset.stock=stock.key;card.append(el('p','Werkstoff: '+(rq.label||'noch offen')),st);
         if(m)card.append(el('p','Frei: '+(free===null?'unbekannt':kg(free))+(Number.isFinite(Number(m.cost))?' · Einkaufspreis: '+euro(Number(m.cost))+'/kg':' · Preis unbekannt'),'minor'));
-        if(rq.kind==='new')card.append(el('p','Neues Material: bei Bedarf in CNC OS anlegen. Es wird nicht automatisch ins Lager gebucht.','minor'));
+        if(rq.kind==='new')card.append(el('p','Neues Material: bei Bedarf in Rohling anlegen. Es wird nicht automatisch ins Lager gebucht.','minor'));
       }
       if(order.file)card.append(el('p','Virtueller Anhang: '+order.file,'minor'));
       if(order.stage==='Neue Anfrage'){
@@ -113,11 +113,11 @@
         if(order.stage==='Angebot erstellt'){
           actions.append(button('Annahme simulieren',()=>{order.stage='Demo-Auftrag';render(order.id);},true),button('Absage simulieren',()=>{order.stage='Abgelehnt (Demo)';render(order.id);}));
         }else if(order.stage==='Demo-Auftrag'){
-          card.append(el('p','Nächster Schritt im echten CNC OS: Arbeitsplan freigeben. Diese Demo startet keine Fertigung.','minor'));
+          card.append(el('p','Nächster Schritt im echten Rohling: Arbeitsplan freigeben. Diese Demo startet keine Fertigung.','minor'));
           actions.append(button('Demo-Auftrag drucken',()=>window.print()));
         }
       }
-      {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,customer:order.company||order.person,material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In CNC OS übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
+      {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,customer:order.company||order.person,material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In Rohling übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
       card.append(actions);inbox.append(card);
     }
     if(focusId)id(focusId)?.focus();

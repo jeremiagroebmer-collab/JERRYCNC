@@ -1,4 +1,4 @@
-/* CNC OS: explicit catalogue-data rules. No inferred fit from names. */
+/* Rohling: explicit catalogue-data rules. No inferred fit from names. */
 (function(root){'use strict';
 const groups={P:'Stahl',M:'Edelstahl',K:'Guss',N:'Nichteisen / Aluminium',S:'Titan / Superlegierungen',H:'Hartstoffe'};
 const roles=['Maschinenanschluss','Aufnahme/Futter','Spannmittel','Verlängerung','Schneidwerkzeug','Plattenhalter','Wendeschneidplatte','Zubehör','Messmittel'];

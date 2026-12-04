@@ -1,4 +1,4 @@
-/* CNC OS automatische Tagessicherung: pro Tag eine Kopie im Browser (IndexedDB), die letzten 7 bleiben. */
+/* Rohling automatische Tagessicherung: pro Tag eine Kopie im Browser (IndexedDB), die letzten 7 bleiben. */
 (function(root){
 'use strict';
 const NAME='cncos_backups',STORE='snaps';

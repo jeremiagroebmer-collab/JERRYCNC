@@ -1,4 +1,4 @@
--- CNC OS · Stammdaten-Synchronisierung (zusätzlich zum bestehenden Schema)
+-- Rohling · Stammdaten-Synchronisierung (zusätzlich zum bestehenden Schema)
 -- Einmalig im Supabase SQL Editor ausführen. Keine vorhandenen Tabellen löschen.
 create table if not exists public.resource_records (
  id uuid primary key default gen_random_uuid(),

@@ -1,5 +1,5 @@
 (function(root){'use strict';
-/* CNC OS: Abbezahlung, Monatsprognose und Steuerberater-Übersicht.
+/* Rohling: Abbezahlung, Monatsprognose und Steuerberater-Übersicht.
    Reine Rechenfunktionen ohne Zugriff auf die Oberfläche. Es werden keine Zahlen erfunden:
    fehlt eine Angabe, steht das Ergebnis auf null und im PDF "offen". */
 const num=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null;
@@ -104,7 +104,7 @@ function steuer(db,F,ctx){
  const dl=F.deadlines(db,today,90);
  sections.push({title:'Fristen (nächste 90 Tage)',kind:'table',head:['Fällig','Frist','Stand'],widths:[30,110,40],rows:dl.length?dl.map(x=>[dDE(x.due),x.f.title||'Ohne Namen',x.diff<0?'überfällig ('+(-x.diff)+' Tage)':x.diff===0?'heute':'in '+x.diff+' Tagen']):[['','Keine Frist in den nächsten 90 Tagen','']]});
  return {title:'Übersicht für den Steuerberater',subtitle:ctx.company||'Firma',date:today,sections,gaps,
-  disclaimer:'Diese Übersicht stammt aus den Eingaben in CNC OS (Erfassungs- und Planwerte). Sie ist keine Buchhaltung, keine Steuererklärung und keine Steuerberatung. Alle Werte bitte vom Steuerberater prüfen.',
+  disclaimer:'Diese Übersicht stammt aus den Eingaben in Rohling (Erfassungs- und Planwerte). Sie ist keine Buchhaltung, keine Steuererklärung und keine Steuerberatung. Alle Werte bitte vom Steuerberater prüfen.',
   name:'Steuerberater_Uebersicht_'+today+'.pdf'};
 }
 
@@ -139,7 +139,7 @@ function render(m,options){
  gl.forEach(g=>{const l=pdf.splitTextToSize('- '+clean(g),180);need(l.length*4+2);font(8.5);pdf.text(l,15,y);y+=l.length*4+1});
  y+=4;need(20);font(8,false,[86,101,111]);const dl=pdf.splitTextToSize(clean(m.disclaimer),180);pdf.text(dl,15,y);
  const total=pdf.getNumberOfPages();for(let i=1;i<=total;i++){pdf.setPage(i);pdf.setDrawColor(214,225,226);pdf.line(15,284,195,284);font(7,false,[86,101,111]);pdf.text(clean(m.subtitle)+' · '+clean(m.title),15,289);pdf.text(i+' / '+total,195,289,{align:'right'})}
- pdf.setProperties({title:m.title+' '+dDE,subject:'Übersicht aus CNC OS',author:m.subtitle,creator:'CNC OS'});
+ pdf.setProperties({title:m.title+' '+dDE,subject:'Übersicht aus Rohling',author:m.subtitle,creator:'Rohling'});
  return {pdf,name:m.name};
 }
 const api={costOverview,payback,payDate,monthsText,steuer,render,addMonths,scenarios:SCEN};

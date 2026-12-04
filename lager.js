@@ -1,4 +1,4 @@
-/* CNC OS Einkaufsliste, Lieferantenvergleich und QR-Etiketten. Reine Funktionen. */
+/* Rohling Einkaufsliste, Lieferantenvergleich und QR-Etiketten. Reine Funktionen. */
 (function(root){
 'use strict';
 const list=v=>Array.isArray(v)?v:[];

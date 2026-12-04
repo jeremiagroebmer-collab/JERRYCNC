@@ -1,4 +1,4 @@
--- CNC OS: Kundenanfragen von der Kundenseite (bereits in Supabase ausgeführt).
+-- Rohling: Kundenanfragen von der Kundenseite (bereits in Supabase ausgeführt).
 -- Besucher dürfen nur einfügen (feste Spalten). Lesen, ändern, löschen dürfen nur admin und geschaeftsfuehrer.
 -- Schutz: höchstens 60 neue Anfragen pro Stunde insgesamt.
 -- Hinweis: Die Organisations-ID unten gehört zum Projekt Jerrycnc.

@@ -1,8 +1,8 @@
 (function(root){'use strict';
-/* CNC OS: Rundgang. Führt Schritt für Schritt durch die App, öffnet jede Seite und markiert die wichtige Stelle.
+/* Rohling: Rundgang. Führt Schritt für Schritt durch die App, öffnet jede Seite und markiert die wichtige Stelle.
    Ziel: entweder CSS-Selektor, {h2:'Überschrift'} (markiert den ganzen Abschnitt) oder {h1:true}. */
 const steps=[
- {id:'willkommen',nav:'',title:'Willkommen bei CNC OS',text:'Dieser Rundgang zeigt dir in etwa 5 Minuten alles Wichtige. Du kannst jederzeit mit Zurück einen Schritt zurückgehen oder mit Beenden aufhören. Am besten machst du ihn im Demo-Konto. Dort stehen erfundene Beispieldaten, und du kannst nichts kaputt machen.'},
+ {id:'willkommen',nav:'',title:'Willkommen bei Rohling',text:'Dieser Rundgang zeigt dir in etwa 5 Minuten alles Wichtige. Du kannst jederzeit mit Zurück einen Schritt zurückgehen oder mit Beenden aufhören. Am besten machst du ihn im Demo-Konto. Dort stehen erfundene Beispieldaten, und du kannst nichts kaputt machen.'},
  {id:'start',nav:'',title:'Start: Was ist heute zu tun?',text:'Die Startseite zeigt offene Aufträge, Termine und was als Nächstes dran ist. Jeden Morgen hier anfangen.',target:{h1:true}},
  {id:'auftraege',nav:'orders',title:'Aufträge',text:'Alles zu einem Kundenauftrag an einem Ort: Anfrage, Zeichnung, Arbeitsplan, Kalkulation, Angebot und Status. Mit Neue Anfrage legst du einen Auftrag an. Der Status zeigt, wo jeder Auftrag steht.',target:{h1:true}},
  {id:'lager',nav:'inventory',title:'Lager und Werkzeug',text:'Hier liegen Material, Werkzeuge, Halter und Lagerbewegungen. Jede Buchung (zu oder ab) wird festgehalten. So siehst du, was da ist und was nachbestellt werden muss.',target:{h1:true}},

@@ -1,4 +1,4 @@
-/* CNC OS Werkstattblätter: Rüstblatt, Messprotokoll, Angebot kopieren, Reststück, Lagerplatz-Codes. */
+/* Rohling Werkstattblätter: Rüstblatt, Messprotokoll, Angebot kopieren, Reststück, Lagerplatz-Codes. */
 (function(root){
 'use strict';
 const list=v=>Array.isArray(v)?v:[];

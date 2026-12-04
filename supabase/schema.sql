@@ -1,4 +1,4 @@
--- CNC OS: run in a new Supabase project SQL editor.
+-- Rohling: run in a new Supabase project SQL editor.
 -- No service-role key may be exposed in GitHub Pages.
 create extension if not exists pgcrypto;
 create table public.organizations (
