@@ -94,3 +94,5 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 @media(max-width:480px){.printer-gallery{grid-template-columns:1fr}.printer-card .printer-photo{height:265px}.printer-gallery .printer-card>div{padding:14px}.model-links{grid-template-columns:1fr}}
 
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.check{display:flex;gap:8px;align-items:flex-start}.check input{width:auto;margin-top:3px}
+
+.people{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.people li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 14px}.people strong{display:block}.people span{color:var(--muted);font-size:.9rem}
