@@ -15,3 +15,7 @@ const rep=B.monthReport(F.monthLines(db,'2026-11'),B.profile(db),'2026-11',[],{j
 for(const t of[t1,t2]){assert.ok(!/CNC\s*-?OS/i.test(t));assert.ok(/Rohling|Muster GmbH/.test(t))}
 assert.ok(t2.includes('Erstellt mit Rohling'));
 console.log('PASS: Name Rohling (Quelltext, alte Profile, PDFs).');
+{const B=require('../belege.js'),P=require('../pdf-engine.js'),St=require('../stammdaten.js');
+for(const n of['CNC OS · DEMO','CNC OS · ÜBUNG','cnc-os','CNC OS']){const db={settings:[{id:'cncos-document-profile',documentProfile:{appName:n,company:'X'}}]};for(const M of[B,P,St])assert.ok(M.profile(db).appName.startsWith('Rohling'),n)}
+assert.equal(St.profile({settings:[{id:'cncos-document-profile',documentProfile:{appName:'Meine Firma',company:'X'}}]}).appName,'Meine Firma');
+console.log('PASS: auch Demo- und Übungsnamen werden zu Rohling.')}
