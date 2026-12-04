@@ -1,4 +1,4 @@
-/* CNC OS Werkzeug 3D: technische Zeichnung mit Maßen, drehbares 3D und STL aus den Maßen (ohne Fremdbibliothek).
+/* Rohling Werkzeug 3D: technische Zeichnung mit Maßen, drehbares 3D und STL aus den Maßen (ohne Fremdbibliothek).
    Alle Teile sind Drehkörper: aus Durchmessern und Längen wird ein Profil, daraus Zeichnung, 3D und STL. */
 (function(root){
 'use strict';
@@ -175,7 +175,7 @@ function stl(m,N=64){
  const q=mesh(m,N),tris=[];
  const cr=(P,Q,R)=>{const u=[Q[0]-P[0],Q[1]-P[1],Q[2]-P[2]],v=[R[0]-P[0],R[1]-P[1],R[2]-P[2]];return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])};
  for(const k of q){const [A,B,C,D]=k.v;if(cr(A,B,C)>1e-9)tris.push([A,B,C]);if(cr(A,C,D)>1e-9)tris.push([A,C,D])}
- const buf=new ArrayBuffer(84+tris.length*50),dv=new DataView(buf),head='CNC OS Werkzeug STL mm';for(let i=0;i<head.length;i++)dv.setUint8(i,head.charCodeAt(i));dv.setUint32(80,tris.length,true);
+ const buf=new ArrayBuffer(84+tris.length*50),dv=new DataView(buf),head='Rohling Werkzeug STL mm';for(let i=0;i<head.length;i++)dv.setUint8(i,head.charCodeAt(i));dv.setUint32(80,tris.length,true);
  tris.forEach((t,i)=>{const o=84+i*50,u=[t[1][0]-t[0][0],t[1][1]-t[0][1],t[1][2]-t[0][2]],v=[t[2][0]-t[0][0],t[2][1]-t[0][1],t[2][2]-t[0][2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);[...n,...t[0],...t[1],...t[2]].forEach((x,j)=>dv.setFloat32(o+j*4,x,true));dv.setUint16(o+48,0,true)});
  return {bytes:new Uint8Array(buf),triangles:tris.length};
 }

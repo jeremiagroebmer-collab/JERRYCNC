@@ -1,4 +1,4 @@
-/* CNC OS Werkzeugzeichnung im Stil technischer Hersteller-Illustrationen:
+/* Rohling Werkzeugzeichnung im Stil technischer Hersteller-Illustrationen:
    Werkzeug senkrecht, helle Fläche, dünne Linien, Maße mit Pfeilen und ISO-13399-Kürzeln (DC, DCONMS, LF, APMX ...).
    Nicht maßstäblich. Hintergrund und Linienfarbe folgen dem App-Design. */
 (function(root){

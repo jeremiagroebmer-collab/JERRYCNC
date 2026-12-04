@@ -1,4 +1,4 @@
-# CNC OS
+# Rohling
 
 Persönliche Werkstattverwaltung für Anfrage, Kalkulation, Arbeitsvorbereitung, Fertigung und Auslieferung. Statische Web-App für GitHub Pages, ohne Build-Schritt.
 

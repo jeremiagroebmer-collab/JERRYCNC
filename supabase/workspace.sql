@@ -1,4 +1,4 @@
--- CNC OS: one workspace snapshot per organization; run once in Supabase SQL Editor.
+-- Rohling: one workspace snapshot per organization; run once in Supabase SQL Editor.
 -- Existing data is not deleted or overwritten by this migration.
 create table if not exists public.workspace_snapshots (
  organization_id uuid primary key references public.organizations(id) on delete cascade,

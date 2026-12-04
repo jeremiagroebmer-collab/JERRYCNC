@@ -3,7 +3,7 @@
    Aufruf im Projektordner:  node tools/handbuch.cjs   (nach  python3 tools/anleitung-bilder.py ) */
 const fs=require('node:fs'),path=require('node:path'),G=require('../app-guide.js');
 const root=path.join(__dirname,'..');
-const out=['# CNC OS · Benutzerhandbuch','','Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.',''];
+const out=['# Rohling · Benutzerhandbuch','','Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.',''];
 const missing=[];
 const order=[...G.articles.filter(a=>a.id!=='practice'),...G.articles.filter(a=>a.id==='practice')];
 for(const a of order){

@@ -1,4 +1,4 @@
-/* CNC OS Kalkulationsblatt: internes PDF mit Kostenaufbau, Preis, Gewinn und Soll/Ist. Reines Modell + PDF-Ausgabe. */
+/* Rohling Kalkulationsblatt: internes PDF mit Kostenaufbau, Preis, Gewinn und Soll/Ist. Reines Modell + PDF-Ausgabe. */
 (function(root){
 'use strict';
 const list=v=>Array.isArray(v)?v:[];
@@ -74,8 +74,8 @@ function render(m,options){
   for(const [k,v] of m.compare){need(7);font(10);pdf.text(clean(k),17,y);font(10,true,v===null?[179,38,30]:[36,51,58]);pdf.text(val(v),150,y,{align:'right'});y+=6}}
  if(m.warnings.length){y+=3;head('Hinweise');for(const w of m.warnings){const t=wrap(w,175,10);need(t.length*5+2);font(10);pdf.text(t,17,y);y+=t.length*5+2}}
  font(8,false,[86,101,111]);const pages=pdf.getNumberOfPages();
- for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setDrawColor(214,225,226);pdf.line(15,278,195,278);pdf.text('Internes Dokument, erstellt mit CNC OS',15,283);pdf.text('Seite '+i+' von '+pages,195,283,{align:'right'})}
- pdf.setProperties({title:m.title+' '+m.number,author:m.company,creator:'CNC OS'});
+ for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setDrawColor(214,225,226);pdf.line(15,278,195,278);pdf.text('Internes Dokument, erstellt mit Rohling',15,283);pdf.text('Seite '+i+' von '+pages,195,283,{align:'right'})}
+ pdf.setProperties({title:m.title+' '+m.number,author:m.company,creator:'Rohling'});
  return {pdf,name:(m.title+'_'+m.number).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g,'_').slice(0,120)+'.pdf'};
 }
 

@@ -1,4 +1,4 @@
-/* CNC OS Geschäftsbelege: Angebot, Auftragsbestätigung, Lieferschein, Rechnung, Mahnung. Reine Modelle + PDF-Ausgabe. */
+/* Rohling Geschäftsbelege: Angebot, Auftragsbestätigung, Lieferschein, Rechnung, Mahnung. Reine Modelle + PDF-Ausgabe. */
 (function(root){
 'use strict';
 const list=v=>Array.isArray(v)?v:[];
@@ -14,6 +14,7 @@ const kinds={angebot:'Angebot',bestaetigung:'Auftragsbestätigung',lieferschein:
 function profile(db){
  const p={company:'Rohling',contact:'',taxId:'',iban:'',bank:'',payDays:'30',smallBiz:'Nein',skontoPct:'0',skontoDays:'7',vatStd:'22',lateRate:'10.4',...list(db.settings).find(x=>x.id==='cncos-document-profile')?.documentProfile};
  if(!String(p.company||'').trim()||p.company==='Eigene Firma noch nicht eingetragen')p.company='Rohling';
+ if(/^\s*CNC[ -]?OS\s*$/i.test(String(p.appName||'')))p.appName='Rohling';
  const d=Math.round(Number(p.payDays));p.payDays=Number.isFinite(d)&&d>=0&&d<=365?d:14;const sp=Number(String(p.skontoPct).replace(',','.')),sd=Math.round(Number(p.skontoDays));p.skontoPct=Number.isFinite(sp)&&sp>0&&sp<=20?sp:0;p.skontoDays=Number.isFinite(sd)&&sd>0&&sd<=90?sd:7;
  return p;
 }
@@ -154,7 +155,7 @@ function render(m,options){
  const foot=[];if(p.taxId)foot.push('P.IVA / Steuernr.: '+p.taxId);if(p.iban)foot.push('IBAN: '+p.iban+(p.bank?' · '+p.bank:''));const mg=String(p.managers||'').split('\n').map(x=>x.trim()).filter(Boolean);if(mg.length)foot.push('Geschäftsführung: '+mg.join(', '));
  font(8,false,[86,101,111]);const pages=pdf.getNumberOfPages();
  for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setDrawColor(214,225,226);pdf.line(15,278,195,278);pdf.text(clean(foot.join('   ·   ')),15,283);pdf.text('Seite '+i+' von '+pages,195,283,{align:'right'})}
- pdf.setProperties({title:m.title+' '+m.number,author:p.company,creator:'CNC OS'});
+ pdf.setProperties({title:m.title+' '+m.number,author:p.company,creator:'Rohling'});
  return {pdf,name:(m.title+'_'+m.number).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g,'_').slice(0,120)+'.pdf'};
 }
 // Monatsübersicht-PDF: lines aus CncFirma.monthLines, open = offene Rechnungen
@@ -176,8 +177,8 @@ function monthReport(lines,p,key,open,options){
  y+=4;font(9,true);pdf.text('Offene Rechnungen an Kunden',15,y);y+=6;font(8);
  if(!open.length){pdf.text('Keine offenen Rechnungen.',15,y);y+=5}
  for(const o of open){if(y>275)nextPage();pdf.text(clean((o.number||'')+' '+(o.title||'')).slice(0,70),15,y);pdf.text('fällig '+dateDE(o.dueDate||o.date),135,y);pdf.text(eur(o.gross),195,y,{align:'right'});y+=5}
- font(7,false,[86,101,111]);pdf.text('Erstellt mit CNC OS. Zusammenstellung der erfassten Buchungen, keine Steuererklärung.',15,287);
- pdf.setProperties({title:'Monatsübersicht '+key,author:p.company,creator:'CNC OS'});
+ font(7,false,[86,101,111]);pdf.text('Erstellt mit Rohling. Zusammenstellung der erfassten Buchungen, keine Steuererklärung.',15,287);
+ pdf.setProperties({title:'Monatsübersicht '+key,author:p.company,creator:'Rohling'});
  return {pdf,name:'Monatsuebersicht_'+key+'.pdf'};
 }
 function einvoiceData(m,db){

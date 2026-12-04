@@ -1,4 +1,4 @@
-/* CNC OS: Dateien aus dem CAM-Ordner zuordnen und Werkzeuglisten (CSV/XML) lesen. Reine Funktionen. */
+/* Rohling: Dateien aus dem CAM-Ordner zuordnen und Werkzeuglisten (CSV/XML) lesen. Reine Funktionen. */
 (function(root){
 'use strict';
 const EXT=['nc','tap','mpf','h','i','ngc','step','stp','stl','iges','igs','pdf','csv','xml','html','htm','txt','dxf','dwg','x_t','sldprt','f3d'];
@@ -53,7 +53,7 @@ function renderToolSheet(m,options){
  for(const t of m.tools){const name=pdf.splitTextToSize(clean(t.name||'-'),60),note=pdf.splitTextToSize(clean(t.note||''),34),h=Math.max(name.length,note.length,1)*4.4+2;if(y+h>274){pdf.addPage();head(false);th()}
   font(9,true);pdf.text(clean(t.no||'-'),cols[0],y);font(9);pdf.text(name,cols[1],y);pdf.text(clean(t.diameter||''),cols[2],y);pdf.text(clean(t.length||''),cols[3],y);pdf.text(clean(t.holder||'').slice(0,16),cols[4],y);pdf.text(note,cols[5],y);y+=h;pdf.setDrawColor(230,236,237);pdf.line(15,y-3,195,y-3)}
  font(7,false,[86,101,111]);const n=pdf.getNumberOfPages();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.text('Aus der CAM-Werkzeugliste übernommen. Vor Einsatz am Werkzeug prüfen. Seite '+i+' von '+n,15,288)}
- pdf.setProperties({title:'Werkzeugblatt '+(o.number||''),author:p.company||'',creator:'CNC OS'});
+ pdf.setProperties({title:'Werkzeugblatt '+(o.number||''),author:p.company||'',creator:'Rohling'});
  return {pdf,name:('Werkzeugblatt_'+(o.number||'Auftrag')).replace(/[^A-Za-z0-9._-]+/g,'_')+'.pdf'};
 }
 const api={EXT,matchFiles,parseToolList,sheetModel,renderToolSheet};

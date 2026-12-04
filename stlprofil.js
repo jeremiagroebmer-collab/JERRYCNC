@@ -1,4 +1,4 @@
-/* CNC OS: eigene STL-Datei in ein Drehprofil umwandeln.
+/* Rohling: eigene STL-Datei in ein Drehprofil umwandeln.
    Aus der STL-Datei wird die Außenform entlang der Werkzeugachse gelesen: Radius je Position (größter Abstand von der Achse).
    Daraus entstehen Zeichnung, 3D und Zusammenbau wie bei den eingegebenen Maßen. Nicht-runde Merkmale (Flächen, Nuten) werden nicht übernommen. */
 (function(root){

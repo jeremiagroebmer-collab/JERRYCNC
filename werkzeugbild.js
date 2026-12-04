@@ -1,4 +1,4 @@
-/* CNC OS Werkzeugbilder: Zeichnungen der Teile und des Zusammenbaus (SVG, ohne Fremdbilder). */
+/* Rohling Werkzeugbilder: Zeichnungen der Teile und des Zusammenbaus (SVG, ohne Fremdbilder). */
 (function(root){
 'use strict';
 const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');
