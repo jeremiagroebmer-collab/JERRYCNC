@@ -685,6 +685,19 @@ Das Demo-Konto hat erfundene Beispieldaten zum Ausprobieren. Deine echten Daten 
 
 **Hinweis:** Fotos und PDFs im Demo-Konto bleiben nur bis zum Neuladen. Cloud-Abgleich und Import sind dort ausgeschaltet.
 
+## Sofortpreis für 3D-Druck auf der Kundenseite
+
+**Weg:** Kundenseite → Anfrage → 3D-Druck
+
+Kunden laden eine STL-Datei und sehen sofort eine grobe Preisspanne. Die Datei bleibt im Browser.
+
+1. Auf der Kundenseite bei der Anfrage 3D-Druck wählen.
+2. Eine STL-Datei auswählen. Menge und Material werden aus dem Formular genommen.
+3. Die Preisspanne erscheint sofort. Sie wird mit der Anfrage in die Beschreibung geschrieben, damit ihr sie im Eingang seht.
+4. Den festen Preis nennt ihr nach Prüfung wie bisher im Angebot.
+
+**Hinweis:** Die Preise sind Richtwerte, die ich angenommen habe (Materialpreis, Druckzeit, Maschinenstunde). Vor dem Start mit euren echten Kosten abgleichen: Konstanten stehen oben in kunden-demo/sofortpreis.js. Die Datei wird nicht hochgeladen.
+
 ## Laufende Kosten und Nebenkosten im Überblick
 
 **Weg:** Geld & Firma → Zahlen & Plan
@@ -756,6 +769,7 @@ Ein PDF mit den wichtigsten Zahlen der Firma zum Weitergeben an den Steuerberate
 3. Das PDF enthält Einnahmen und Ausgaben des Jahres pro Monat, Umsatzsteuer, Konto, Forderungen, Schulden, Kredite, Maschinen mit Abschreibung, laufende Kosten nach Kategorie, Prognose und Fristen.
 4. Am Ende steht, was in den Daten fehlt, zum Beispiel Kontostand oder Kaufpreis. Das vor dem Versand ergänzen.
 5. Für nur einen Monat gibt es unter Geld & Firma die Monatsübersicht als PDF.
+6. Unter Geld & Firma gibt es dazu Paket mit Rechnungen (ZIP): Monat wählen, Paket erstellen, ZIP herunterladen. Darin liegen die Monatsübersicht, die Buchungsliste für Excel und alle Rechnungen des Monats als PDF. Was nicht erstellt werden konnte, steht im Fenster und in der Datei LIESMICH.txt.
 
 ![Der Knopf oben rechts in der Karte](docs/anleitung/prognose.png)
 
