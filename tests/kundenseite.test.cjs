@@ -7,3 +7,5 @@ console.log('PASS: Kundenseite Materialvorschläge (Metall und Druck getrennt, N
 const fs=require('node:fs');
 for(const f of['anfrage','ueber-uns']){const h=fs.readFileSync(__dirname+'/../kunden-demo/'+f+'.html','utf8');assert.ok(h.includes('Jeremia Gröbmer')&&h.includes('Tobias Plattner')&&h.includes('mailto:tobias@')&&h.includes('tel:+39'),f+': Ansprechpartner fehlen');}
 console.log('PASS: Kundenseite Ansprechpartner auf Kontakt und Über uns.');
+for(const f of fs.readdirSync(__dirname+'/../kunden-demo').filter(x=>x.endsWith('.html'))){const h=fs.readFileSync(__dirname+'/../kunden-demo/'+f,'utf8');assert.ok(!/Beim Hersteller|anycubic\.com|snapmaker\.com/.test(h),f+': Herstellerlink');}
+console.log('PASS: Kundenseite ohne Herstellerlinks.');
