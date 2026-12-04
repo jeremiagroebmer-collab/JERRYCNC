@@ -53,7 +53,7 @@ function render(m,options){
  const val=v=>v===null?'offen':eur(v);
  let y=18;
  pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');
- font(15,true);pdf.text(clean(m.company||'Firma'),15,y);y+=7;
+ if(root.CncLogo)CncLogo.drawPdf(pdf,15,y-7.5,10);font(15,true);pdf.text(clean(m.company||'Firma'),root.CncLogo?28:15,y);y+=7;
  font(17,true,[22,108,101]);pdf.text(clean(m.title+'  '+m.number),15,y);y+=6;
  font(9,true,[179,38,30]);pdf.text('INTERN - nicht an Kunden weitergeben',15,y);y+=8;
  font(10);

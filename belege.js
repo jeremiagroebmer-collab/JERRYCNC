@@ -12,8 +12,8 @@ const titleIt={Angebot:'Offerta',Auftragsbestätigung:'Conferma d\'ordine',Liefe
 const kinds={angebot:'Angebot',bestaetigung:'Auftragsbestätigung',lieferschein:'Lieferschein',rechnung:'Rechnung',mahnung:'Mahnung'};
 
 function profile(db){
- const p={company:'',contact:'',taxId:'',iban:'',bank:'',payDays:'30',smallBiz:'Nein',skontoPct:'0',skontoDays:'7',vatStd:'22',lateRate:'10.4',...list(db.settings).find(x=>x.id==='cncos-document-profile')?.documentProfile};
- if(p.company==='Eigene Firma noch nicht eingetragen')p.company='';
+ const p={company:'Rohling',contact:'',taxId:'',iban:'',bank:'',payDays:'30',smallBiz:'Nein',skontoPct:'0',skontoDays:'7',vatStd:'22',lateRate:'10.4',...list(db.settings).find(x=>x.id==='cncos-document-profile')?.documentProfile};
+ if(!String(p.company||'').trim()||p.company==='Eigene Firma noch nicht eingetragen')p.company='Rohling';
  const d=Math.round(Number(p.payDays));p.payDays=Number.isFinite(d)&&d>=0&&d<=365?d:14;const sp=Number(String(p.skontoPct).replace(',','.')),sd=Math.round(Number(p.skontoDays));p.skontoPct=Number.isFinite(sp)&&sp>0&&sp<=20?sp:0;p.skontoDays=Number.isFinite(sd)&&sd>0&&sd<=90?sd:7;
  return p;
 }
@@ -123,7 +123,7 @@ function render(m,options){
  const wrap=(s,w,size=10,bold=false)=>{font(size,bold);return pdf.splitTextToSize(clean(s),w)};
  const p=m.profile;let y=18;
  pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');
- font(15,true);pdf.text(clean(p.company||'Firma'),15,y);y+=6;
+ if(root.CncLogo)CncLogo.drawPdf(pdf,15,y-7.5,10);font(15,true);pdf.text(clean(p.company||'Firma'),root.CncLogo?28:15,y);y+=6;
  font(8,false,[86,101,111]);const own=wrap([p.contact||'',[p.phone,p.email].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),90,8);pdf.text(own,15,y);
  // Absenderzeile + Empfänger
  let ry=54;font(7,false,[86,101,111]);pdf.text(clean([p.company,String(p.contact||'').split('\n').join(' · ')].join(' · ')).slice(0,95),15,ry-7);
@@ -162,7 +162,7 @@ function monthReport(lines,p,key,open,options){
  const {jsPDF,fonts}=options,pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
  if(fonts){pdf.addFileToVFS('CncRegular.ttf',fonts.regular);pdf.addFont('CncRegular.ttf','Cnc','normal');pdf.addFileToVFS('CncBold.ttf',fonts.bold);pdf.addFont('CncBold.ttf','Cnc','bold')}
  const face=fonts?'Cnc':'helvetica',clean=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[\u2010-\u2015]/g,'-'),font=(sz=9,bold=false,c=[36,51,58])=>{pdf.setFont(face,bold?'bold':'normal');pdf.setFontSize(sz);pdf.setTextColor(...c)};
- let y=18;const head=()=>{pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');font(14,true);pdf.text(clean(p.company||'Firma'),15,y);y+=7;font(12,true,[22,108,101]);const mn=new Date(key+'-15T12:00:00Z').toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'});pdf.text('Monatsübersicht '+mn,15,y);y+=8};
+ let y=18;const head=()=>{pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');if(root.CncLogo)CncLogo.drawPdf(pdf,15,y-7.5,10);font(14,true);pdf.text(clean(p.company||'Firma'),root.CncLogo?28:15,y);y+=7;font(12,true,[22,108,101]);const mn=new Date(key+'-15T12:00:00Z').toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'});pdf.text('Monatsübersicht '+mn,15,y);y+=8};
  head();
  const cols=[15,33,100,135,157,178];const th=()=>{pdf.setFillColor(237,244,244);pdf.rect(15,y-4,180,6,'F');font(8,true);['Datum','Text','Art','Netto','USt','Brutto'].forEach((t,i)=>pdf.text(t,i>=3?cols[i]+16:cols[i],y,i>=3?{align:'right'}:undefined));y+=6};
  const nextPage=()=>{pdf.addPage();y=18;head();th()};

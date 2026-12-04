@@ -25,7 +25,7 @@ function render(m,options){
  const wrap=(s,w,size=10,bold=false)=>{font(size,bold);return pdf.splitTextToSize(clean(s),w)};
  const o=m.order;let y=18;
  pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');
- font(15,true);pdf.text(clean(m.company||'Firma'),15,y);
+ if(root.CncLogo)CncLogo.drawPdf(pdf,15,y-7.5,10);font(15,true);pdf.text(clean(m.company||'Firma'),root.CncLogo?28:15,y);
  font(17,true,[22,108,101]);pdf.text(clean(m.title)+'  '+clean(o.number||''),195,y,{align:'right'});y+=9;
  font(9,false,[86,101,111]);pdf.text('Stand '+dateDE(m.today),195,y-3,{align:'right'});
  const meta=[['Bezeichnung',o.title],['Kunde',o.customer],['Zeichnung',[o.partNumber,o.revision?'Rev. '+o.revision:''].filter(Boolean).join(' ')],['Stückzahl',o.qty!==undefined&&o.qty!==''?String(o.qty):''],['Termin',dateDE(o.due||o.dueDate)],['Maschine',o.machine],['Material',o.material]];

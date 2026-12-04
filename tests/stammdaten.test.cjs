@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),S=require('../stammdaten.js'),B=requi
 (async()=>{
 const db={settings:[],orders:[{id:'o1',number:'A-1',title:'T',qty:2,price:10}],customers:[]};
 // Speichern wirkt auf Belege
-assert.deepEqual(S.missing(db),['Firmenname','Adresse','Partita IVA','IBAN','E-Mail','Telefon']);
+assert.deepEqual(S.missing(db),['Adresse','Partita IVA','IBAN','E-Mail','Telefon']);assert.equal(S.profile(db).company,'Rohling');assert.equal(S.profile(db).appName,'Rohling');assert.equal(B.profile(db).company,'Rohling');
 S.save(db,{appName:'CNC OS',company:'Muster GmbH',contact:'Weg 1\n39049 Sterzing',phone:'+39 000',email:'info@muster.example',taxId:'IT123',iban:'IT00X',managers:'Jeremia Gröbmer\nTobias Plattner',payDays:'14'});
 assert.deepEqual(S.missing(db),[]);assert.equal(B.profile(db).company,'Muster GmbH');assert.equal(B.profile(db).payDays,14);
 const m=B.model(db,'angebot','o1',{today:'2026-12-04'});assert.equal(m.profile.phone,'+39 000');
