@@ -57,6 +57,7 @@
   for(const a of document.querySelectorAll('[data-service]'))a.addEventListener('click',()=>{select.value=a.dataset.service;refresh();});
   const params = new URLSearchParams(location.search);
   const adviceRequested = params.get('hilfe') === '1';
+  const kinds={einzelteil:'Einzelteil',prototyp:'Prototyp',kleinserie:'Kleinserie'};if(kinds[params.get('art')])id('kind').value=params.get('art');
   const initialService = adviceRequested ? 'cad' : params.get('leistung');
   document.getElementById('advice-request').hidden = !adviceRequested;
   if (Object.hasOwn(tests, initialService)) select.value = initialService;
@@ -128,6 +129,7 @@
     e.preventDefault();
     const base0=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];if(!base0||!form.reportValidity())return;
     const base={...base0,title:id('part').value.trim()||base0.title,desc:id('description').value.trim()};
+    if(kinds[id('kind').value])base.desc=('Art: '+kinds[id('kind').value]+'.'+(base.desc?' ':'')+base.desc);
     if(stl&&select.value==='print')base.desc=base.desc.slice(0,Math.max(0,1900-stl.est.text.length))+'\n\n'+stl.est.text+' Datei: '+String(stl.file).slice(0,60);
     if(!live()&&orders.length>=30){output.textContent='Demo voll. Lade die Seite für einen neuen Testlauf neu.';return;}
     const reference='TEST-'+String(orders.length+1).padStart(3,'0');
