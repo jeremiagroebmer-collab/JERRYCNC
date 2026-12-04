@@ -13,7 +13,7 @@ const groups=[
 ];
 const fieldNames=groups.flatMap(g=>g[1].map(f=>f[0]));
 const extra=['vatMode','smallBiz'];
-function profile(db){const row=list(db.settings).find(x=>x.id===PROFILE_ID);const p={...(row&&row.documentProfile)};if(!String(p.company||'').trim()||p.company==='Eigene Firma noch nicht eingetragen')p.company='Rohling';if(!String(p.appName||'').trim())p.appName='Rohling';if(/^\s*CNC[ -]?OS\s*$/i.test(String(p.appName||'')))p.appName='Rohling';return p}
+function profile(db){const row=list(db.settings).find(x=>x.id===PROFILE_ID);const p={...(row&&row.documentProfile)};if(!String(p.company||'').trim()||p.company==='Eigene Firma noch nicht eingetragen')p.company='Rohling';if(!String(p.appName||'').trim())p.appName='Rohling';p.appName=String(p.appName||'').replace(/^\s*CNC[ -]?OS\b/i,'Rohling');return p}
 function normalize(values){
  const out={};for(const k of [...fieldNames,...extra])if(values[k]!==undefined&&values[k]!==null)out[k]=String(values[k]).trim();
  if(!out.appName)throw Error('App-Name ausfüllen.');if(!out.company)throw Error('Firmenname ausfüllen.');

@@ -14,7 +14,7 @@ const kinds={angebot:'Angebot',bestaetigung:'Auftragsbestätigung',lieferschein:
 function profile(db){
  const p={company:'Rohling',contact:'',taxId:'',iban:'',bank:'',payDays:'30',smallBiz:'Nein',skontoPct:'0',skontoDays:'7',vatStd:'22',lateRate:'10.4',...list(db.settings).find(x=>x.id==='cncos-document-profile')?.documentProfile};
  if(!String(p.company||'').trim()||p.company==='Eigene Firma noch nicht eingetragen')p.company='Rohling';
- if(/^\s*CNC[ -]?OS\s*$/i.test(String(p.appName||'')))p.appName='Rohling';
+ p.appName=String(p.appName||'').replace(/^\s*CNC[ -]?OS\b/i,'Rohling');
  const d=Math.round(Number(p.payDays));p.payDays=Number.isFinite(d)&&d>=0&&d<=365?d:14;const sp=Number(String(p.skontoPct).replace(',','.')),sd=Math.round(Number(p.skontoDays));p.skontoPct=Number.isFinite(sp)&&sp>0&&sp<=20?sp:0;p.skontoDays=Number.isFinite(sd)&&sd>0&&sd<=90?sd:7;
  return p;
 }
