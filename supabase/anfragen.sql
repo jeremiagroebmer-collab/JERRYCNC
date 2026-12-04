@@ -28,3 +28,24 @@ grant insert (service,customer_type,name,company,email,phone,part,description,qu
 grant select, delete on public.customer_inquiries to authenticated;
 grant update (status,handled_at,handled_by) on public.customer_inquiries to authenticated;
 -- Policies und Trigger: siehe Migration "customer_inquiries" im Supabase-Projekt (inquiry_public_insert, inquiry_admin_read/update/delete, customer_inquiries_limit).
+
+-- Paket 87 (bereits in Supabase ausgeführt, Migration "inquiry_customer_status"): Auftragsstatus für Kunden.
+-- Die Kundenseite erzeugt die Anfragenummer selbst (WEB- plus 8 Zeichen A-Z/0-9). Mit Nummer und E-Mail darf man NUR Stand und Notiz abfragen.
+alter table public.customer_inquiries
+ add column if not exists customer_stage text check (customer_stage is null or customer_stage in ('geprueft','angebot','fertigung','versandbereit','abgeschlossen')),
+ add column if not exists customer_note text check (customer_note is null or char_length(customer_note)<=200);
+alter table public.customer_inquiries drop constraint if exists customer_inquiries_reference_format;
+alter table public.customer_inquiries add constraint customer_inquiries_reference_format check (reference ~ '^WEB-[A-Z0-9]{8}$');
+create unique index if not exists customer_inquiries_reference_key on public.customer_inquiries(reference);
+grant insert (reference) on public.customer_inquiries to anon;
+grant update (customer_stage,customer_note) on public.customer_inquiries to authenticated;
+create or replace function public.inquiry_status(p_ref text, p_email text)
+returns table(status text, stage text, note text, created_at timestamptz)
+language sql security definer set search_path='' stable as $$
+ select i.status, i.customer_stage, i.customer_note, i.created_at
+ from public.customer_inquiries i
+ where i.reference = upper(trim(p_ref)) and lower(i.email) = lower(trim(p_email))
+ limit 1
+$$;
+revoke all on function public.inquiry_status(text,text) from public;
+grant execute on function public.inquiry_status(text,text) to anon, authenticated;

@@ -146,8 +146,9 @@
   async function send(payload){
     const btn=id('submit');btn.disabled=true;output.textContent='Wird gesendet …';
     try{
+      const a=new Uint8Array(8);crypto.getRandomValues(a);const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ref='WEB-'+Array.from(a,x=>chars[x%chars.length]).join('');payload.reference=ref;
       const r=await fetch(sendUrl,{method:'POST',headers:{apikey:sendKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
-      if(r.ok){output.replaceChildren(el('span','Danke, deine Anfrage ist bei uns angekommen. Wir melden uns bei dir.'));}
+      if(r.ok){const l=el('a','Stand ansehen');l.href='status.html';output.replaceChildren(el('span','Danke, deine Anfrage ist bei uns angekommen. Deine Anfragenummer: '+ref+'. Notiere sie, damit kannst du hier den Stand ansehen: '),l);}
       else{const t=await r.text();output.textContent=/Zu viele/.test(t)?'Gerade sind zu viele Anfragen eingegangen. Bitte versuche es später noch einmal.':'Senden hat nicht geklappt (Fehler '+r.status+'). Bitte prüfe die Angaben oder melde dich telefonisch.';}
     }catch(err){output.textContent='Senden hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.';}
     btn.disabled=false;
