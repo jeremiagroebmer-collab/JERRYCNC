@@ -96,3 +96,7 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.check{display:flex;gap:8px;align-items:flex-start}.check input{width:auto;margin-top:3px}
 
 .people{list-style:none;margin:14px 0 8px;padding:0;display:grid;gap:12px}.people li{display:flex;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.people .avatar{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--green);color:#fff;font-weight:760;letter-spacing:.02em}.people div{min-width:0}.people strong{display:block;font-size:1.05rem}.people .role{display:block;color:var(--muted);font-size:.86rem;margin-bottom:6px}.people a{display:block;color:var(--green);font-weight:640;overflow-wrap:anywhere;padding-block:3px}.people a:hover{text-decoration:underline}
+
+fieldset.mode{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0;min-width:0}fieldset.mode legend{font-weight:700;padding-inline:6px}fieldset.mode .check{display:flex;gap:8px;align-items:center;padding-block:5px}fieldset.mode .minor{margin:6px 0 0}
+fieldset.mode input{width:auto;min-height:0;margin:0;padding:0;flex:none}
+.check input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin-top:1px}
