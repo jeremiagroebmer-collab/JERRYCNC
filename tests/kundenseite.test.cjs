@@ -5,5 +5,5 @@ assert.deepEqual(pm.choices(mats).map(x=>x.label),['PETG']);
 assert.equal(pm.resolve(mats,'a','Aluminium 6082','metal').kind,'known');assert.equal(pm.resolve(mats,'','Titan Gr5','metal').kind,'new');
 console.log('PASS: Kundenseite Materialvorschläge (Metall und Druck getrennt, Neu erkannt).');
 const fs=require('node:fs');
-for(const f of['anfrage','ueber-uns']){const h=fs.readFileSync(__dirname+'/../kunden-demo/'+f+'.html','utf8');assert.ok(h.includes('Jeremia Gröbmer')&&h.includes('Tobias Plattner'),f+': Ansprechpartner fehlen');}
+for(const f of['anfrage','ueber-uns']){const h=fs.readFileSync(__dirname+'/../kunden-demo/'+f+'.html','utf8');assert.ok(h.includes('Jeremia Gröbmer')&&h.includes('Tobias Plattner')&&h.includes('mailto:tobias@')&&h.includes('tel:+39'),f+': Ansprechpartner fehlen');}
 console.log('PASS: Kundenseite Ansprechpartner auf Kontakt und Über uns.');
