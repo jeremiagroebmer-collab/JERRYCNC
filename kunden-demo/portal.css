@@ -10,7 +10,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}[hidden]{display
 .frame{width:min(calc(100% - 44px),1120px);margin-inline:auto}
 .bar,.brand,.company-nav,.actions{display:flex;align-items:center;gap:15px}.bar{justify-content:space-between;min-height:72px}
 header{border-bottom:1px solid var(--line);background:var(--paper)}.brand{font-weight:780;gap:9px;white-space:nowrap}.brand small{font-weight:570;color:var(--muted)}
-.mark{display:block;width:34px;height:34px;border-radius:9px;flex:none}
+.mark{display:block;width:34px;height:34px;flex:none}
 .company-nav{flex-wrap:wrap;font-size:.90rem;font-weight:650}.company-nav>a:not(.button){padding:.55rem .1rem}.company-nav>a:hover,.text-link:hover,.footer-links a:hover{text-decoration:underline;text-underline-offset:.2em}
 .hero{display:grid;grid-template-columns:1fr .95fr;align-items:center;gap:clamp(22px,6vw,80px);padding-block:clamp(40px,7vw,84px) clamp(27px,6vw,61px)}
 .eyebrow{font-size:.77rem;letter-spacing:.14em;color:var(--green);font-weight:760;margin:0 0 12px}.eyebrow span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c37051;margin-right:6px;vertical-align:1px}
