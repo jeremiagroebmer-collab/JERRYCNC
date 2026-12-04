@@ -44,7 +44,7 @@ function renderToolSheet(m,options){
  if(fonts){pdf.addFileToVFS('CncRegular.ttf',fonts.regular);pdf.addFont('CncRegular.ttf','Cnc','normal');pdf.addFileToVFS('CncBold.ttf',fonts.bold);pdf.addFont('CncBold.ttf','Cnc','bold')}
  const face=fonts?'Cnc':'helvetica',clean=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[‐-―]/g,'-'),font=(sz=9,bold=false,c=[36,51,58])=>{pdf.setFont(face,bold?'bold':'normal');pdf.setFontSize(sz);pdf.setTextColor(...c)};
  const o=m.order||{},p=m.profile||{};let y=0;
- const head=first=>{pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');y=15;font(16,true);pdf.text(clean(p.appName||'CNC OS'),15,y);y+=7;font(10,true);pdf.text(clean(p.company||''),15,y);y+=9;font(19,true,[22,108,101]);pdf.text('Werkzeugblatt',15,y);y+=8;
+ const head=first=>{pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');y=15;if(root.CncLogo)CncLogo.drawPdf(pdf,15,y-8,10);font(16,true);pdf.text(clean(p.appName||'Rohling'),root.CncLogo?28:15,y);y+=7;font(10,true);pdf.text(clean(p.company||''),15,y);y+=9;font(19,true,[22,108,101]);pdf.text('Werkzeugblatt',15,y);y+=8;
   if(first){font(11,true);pdf.text(clean((o.number?o.number+' · ':'')+(o.title||'')),15,y);y+=6;font(9,false,[86,101,111]);pdf.text(clean(['Kunde: '+(o.customer||'-'),'Zeichnung: '+(o.partNumber||'-'),'Stand: '+(m.today||'')].join('   ·   ')),15,y);y+=7}
   pdf.setDrawColor(214,225,226);pdf.line(15,y,195,y);y+=7};
  const cols=[15,29,92,112,132,160],th=()=>{pdf.setFillColor(237,244,244);pdf.rect(15,y-4,180,6,'F');font(8,true);['T-Nr.','Bezeichnung','Ø mm','Länge mm','Halter','Hinweis'].forEach((t,i)=>pdf.text(t,cols[i],y));y+=6};
