@@ -698,6 +698,19 @@ Kunden laden eine STL-Datei und sehen sofort eine grobe Preisspanne. Die Datei b
 
 **Hinweis:** Die Preise sind Richtwerte, die ich angenommen habe (Materialpreis, Druckzeit, Maschinenstunde). Vor dem Start mit euren echten Kosten abgleichen: Konstanten stehen oben in kunden-demo/sofortpreis.js. Die Datei wird nicht hochgeladen.
 
+## Neue Anfragen melden und Auftragsstatus für Kunden
+
+**Weg:** Aufträge → Neue Anfragen; Auftrag → Belege für den Kunden → Kundenstatus setzen
+
+Die App meldet neue Kundenanfragen und Kunden sehen den Stand ihrer Anfrage auf der Kundenseite.
+
+1. Neue Anfragen: Die App sieht alle 2 Minuten nach, solange sie offen und angemeldet ist, und zeigt einen Hinweis. In Neue Anfragen kannst du Hinweise erlauben, dann kommt er auch bei einem anderen Tab im Vordergrund.
+2. Der Kunde bekommt nach dem Absenden eine Anfragenummer (WEB- und 8 Zeichen).
+3. Auf der Kundenseite unter Anfrage-Status gibt der Kunde Nummer und E-Mail ein und sieht den Stand.
+4. Im Auftrag (aus einer Anfrage übernommen) setzt du unter Belege für den Kunden den Kundenstatus und eine kurze Notiz.
+
+**Hinweis:** Es gibt keine E-Mail und keine Mitteilung bei geschlossener App: dafür braucht es einen Mail-Dienst oder einen Push-Server, der nicht eingerichtet ist. Bis dahin: App offen lassen oder öfter nachsehen. Der Status zeigt nur Stand und Notiz, nie Preise oder Dateien.
+
 ## Laufende Kosten und Nebenkosten im Überblick
 
 **Weg:** Geld & Firma → Zahlen & Plan
