@@ -38,9 +38,15 @@
   id('customer-type').addEventListener('change',toggleCompany);
   const auto={};
   const keep=(field,key,value)=>{if(auto[key]===undefined||!field.value||field.value===auto[key])field.value=value;auto[key]=value;};
+  let stl=null;
+  const clearStl=()=>{stl=null;const f=id('stl-file');if(f)f.value='';const r=id('stl-result');if(r){r.textContent='';r.dataset.error=''}};
+  const showStl=async()=>{const r=id('stl-result'),f=id('stl-file').files[0];stl=null;r.dataset.error='';if(!f){r.textContent='';return}
+    try{if(!window.CncPreis)throw Error('Die Preisschätzung ist gerade nicht verfügbar.');const buf=await f.arrayBuffer(),e=CncPreis.fromBuffer(buf,id('quantity').value,material.value);stl={file:f.name,est:e};
+      r.textContent='Grobe Schätzung: '+e.min+' bis '+e.max+' € netto für '+e.quantity+' Stück ('+e.material+', ca. '+e.size.join(' × ')+' mm). Richtwert, nicht verbindlich. Den festen Preis nennen wir nach Prüfung.'+(e.warnings.length?' '+e.warnings.join(' '):'')}
+    catch(er){r.dataset.error='true';r.textContent=er.message}};
   const refresh=()=>{
     const withMat=select.value==='print'||select.value==='cnc';
-    id('material-field').hidden=!withMat;
+    id('material-field').hidden=!withMat;id('stl-field').hidden=select.value!=='print';if(select.value!=='print')clearStl();
     material.disabled=!withMat;
     if(withMat){id('material-label').textContent=select.value==='cnc'?'Werkstoff':'Druckmaterial';bindMaterial();const first=pm.choices(supplies,select.value==='cnc'?'metal':'printing')[0];keep(material,'mat',select.value==='cnc'?((pm.choices(supplies,'metal').find(o=>/6082/.test(o.label))||first||{}).label||''):((pm.choices(supplies,'printing').find(o=>o.label==='PETG')||first||{}).label||''));material.placeholder=select.value==='cnc'?'z. B. Aluminium 6082':'z. B. PETG';matNote();}
     const service=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];
@@ -56,7 +62,7 @@
   if (adviceRequested) { id('file').value=''; id('quantity').value='1'; }
   refresh();
   toggleCompany();
-  select.addEventListener('change',refresh);
+  select.addEventListener('change',refresh);id('stl-file').addEventListener('change',showStl);id('quantity').addEventListener('change',()=>{if(stl)showStl()});material.addEventListener('change',()=>{if(stl)showStl()});
   const disclosure = id('inbox-disclosure');
   const openInbox = () => { if (/^#(?:test-eingang|TEST-\d+)$/.test(location.hash)) disclosure.open = true; };
   window.addEventListener('hashchange', openInbox);
@@ -121,6 +127,7 @@
     e.preventDefault();
     const base0=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];if(!base0||!form.reportValidity())return;
     const base={...base0,title:id('part').value.trim()||base0.title,desc:id('description').value.trim()};
+    if(stl&&select.value==='print')base.desc=base.desc.slice(0,Math.max(0,1900-stl.est.text.length))+'\n\n'+stl.est.text+' Datei: '+String(stl.file).slice(0,60);
     if(!live()&&orders.length>=30){output.textContent='Demo voll. Lade die Seite für einen neuen Testlauf neu.';return;}
     const reference='TEST-'+String(orders.length+1).padStart(3,'0');
     const quantity=Number(id('quantity').value);
