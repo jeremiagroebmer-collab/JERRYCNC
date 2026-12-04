@@ -50,6 +50,7 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 .page-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--sage)}
 .page-cta h2,.contact h2,.faq h2,.story h2{font-size:clamp(1.48rem,3vw,2.1rem);letter-spacing:-.04em}
 .page-cta p,.story-panel p:last-child{margin:0;color:var(--muted)}
+.detail-list{display:grid;gap:15px}.detail-list .story-panel p{margin:0 0 .8em;color:var(--ink)}.detail-list .story-panel .case{margin:1.1em 0 0;padding:10px 13px;background:var(--sage);border-left:3px solid var(--green);border-radius:3px;color:var(--ink)}.details .advice-head{margin-bottom:16px}
 .story{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .faq details{border-top:1px solid var(--line);padding:10px 0}
 .faq summary,.inbox-disclosure summary{cursor:pointer;font-weight:720;color:var(--green)}

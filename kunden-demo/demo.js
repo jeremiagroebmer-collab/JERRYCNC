@@ -32,12 +32,13 @@
   const material=id('print-material');
   let match=()=>'';
   const bindMaterial=()=>{match=pm.bindInput(material,id('print-materials'),pm.choices(supplies,select.value==='cnc'?'metal':'printing'));};
-  const matNote=()=>{const v=material.value.trim(),n=id('material-note'),kind=!v?'open':pm.resolve(supplies,match(),v,select.value==='cnc'?'metal':'printing').kind;n.textContent=kind==='new'?'Neues Material: nicht in der Liste. Einfach fertig eintippen und absenden, wir prüfen es.':kind==='known'?'Material ist bei uns bekannt.'+(real?' (Echte Lagerdaten dieses Geräts)':' (Beispieldaten)'):'Zum Suchen tippen. Nicht gefunden? Einfach selbst eingeben.'+(real?'':' Die Liste enthält Beispieldaten.');};
+  const matNote=()=>{const v=material.value.trim(),n=id('material-note'),kind=!v?'open':pm.resolve(supplies,match(),v,select.value==='cnc'?'metal':'printing').kind;n.textContent=kind==='new'?'Neues Material: nicht in der Liste. Einfach fertig eintippen und absenden, wir prüfen es.':kind==='known'?'Material ist bei uns bekannt.'+(real?' (Echte Lagerdaten dieses Geräts)':' (Beispieldaten)'):'Freiwillig. Weißt du es nicht, lass das Feld leer, wir beraten dich. Du kannst auch tippen und suchen.'+(real?'':' Die Liste enthält Beispieldaten.');};
   material.addEventListener('input',matNote);
   const toggleCompany=()=>{id('company-field').hidden=id('customer-type').value!=='business';};
   id('customer-type').addEventListener('change',toggleCompany);
   const auto={};
-  const keep=(field,key,value)=>{if(auto[key]===undefined||!field.value||field.value===auto[key])field.value=value;auto[key]=value;};
+  const live=()=>form.elements.mode.value==='real';
+  const keep=(field,key,value)=>{if(live())value='';if(auto[key]===undefined||!field.value||field.value===auto[key])field.value=value;auto[key]=value;};
   let stl=null;
   const clearStl=()=>{stl=null;const f=id('stl-file');if(f)f.value='';const r=id('stl-result');if(r){r.textContent='';r.dataset.error=''}};
   const showStl=async()=>{const r=id('stl-result'),f=id('stl-file').files[0];stl=null;r.dataset.error='';if(!f){r.textContent='';return}
@@ -48,7 +49,7 @@
     const withMat=select.value==='print'||select.value==='cnc';
     id('material-field').hidden=!withMat;id('stl-field').hidden=select.value!=='print';if(select.value!=='print')clearStl();
     material.disabled=!withMat;
-    if(withMat){id('material-label').textContent=select.value==='cnc'?'Werkstoff':'Druckmaterial';bindMaterial();const first=pm.choices(supplies,select.value==='cnc'?'metal':'printing')[0];keep(material,'mat',select.value==='cnc'?((pm.choices(supplies,'metal').find(o=>/6082/.test(o.label))||first||{}).label||''):((pm.choices(supplies,'printing').find(o=>o.label==='PETG')||first||{}).label||''));material.placeholder=select.value==='cnc'?'z. B. Aluminium 6082':'z. B. PETG';matNote();}
+    if(withMat){id('material-label').textContent=select.value==='cnc'?'Werkstoff (freiwillig)':'Druckmaterial (freiwillig)';bindMaterial();const first=pm.choices(supplies,select.value==='cnc'?'metal':'printing')[0];keep(material,'mat',select.value==='cnc'?((pm.choices(supplies,'metal').find(o=>/6082/.test(o.label))||first||{}).label||''):((pm.choices(supplies,'printing').find(o=>o.label==='PETG')||first||{}).label||''));material.placeholder=select.value==='cnc'?'z. B. Aluminium 6082':'z. B. PETG';matNote();}
     const service=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];
     keep(id('part'),'part',service.title);keep(id('description'),'desc',service.desc);
     if(id('file').value.endsWith('.step'))id('file').selectedOptions[0].value=select.value==='cnc'?'Muster-Montageplatte.step':'Muster-Sensorhalter.step';
@@ -120,9 +121,9 @@
     }
     if(focusId)id(focusId)?.focus();
   }
-  const live=()=>form.elements.mode.value==='real';
   const setMode=()=>{const on=live();id('consent').required=on;id('submit').textContent=on?'Anfrage senden':'Testanfrage erstellen';id('mode-note').textContent=on?'Deine Angaben gehen wirklich an uns.':'Es wird nichts gesendet. Du siehst nur, wie es aussehen würde.';};
-  for(const r of form.elements.mode)r.addEventListener('change',setMode);setMode();
+  const modeChanged=()=>{const on=live(),q=id('quantity');if(on&&q.value==='12')q.value='';if(!on&&!q.value)q.value='12';setMode();refresh()};
+  for(const r of form.elements.mode)r.addEventListener('change',modeChanged);setMode();
   form.addEventListener('submit',e=>{
     e.preventDefault();
     const base0=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];if(!base0||!form.reportValidity())return;
