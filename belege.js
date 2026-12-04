@@ -72,7 +72,7 @@ function model(db,kind,orderId,opts={}){
  if(!pos.length)throw Error('Stückzahl und Preis im Auftrag fehlen. Zuerst kalkulieren oder den Preis eintragen.');
  let net=r2(pos.reduce((s,x)=>s+x.total,0)),vat=r2(net*rate/100),gross=r2(net+vat);
  const m={kind,title:kinds[kind],profile:p,customer:cu,order:o,positions:pos,rate,net,vat,gross,date:today,number:'',intro:'',outro:[],meta:[],showPrices:true};
- const lieferung=o.due?dateDE(o.due):'nach Absprache';
+ const early=o.offerSnapshot&&/^\d{4}-\d{2}-\d{2}$/.test(String(o.offerSnapshot.earliest||''))?o.offerSnapshot.earliest:'';const lieferung=o.due?dateDE(early&&early>o.due?early:o.due):early?dateDE(early):'nach Absprache';
  if(kind==='angebot'){m.number='AN-'+(o.number||o.id);m.intro='vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen wie folgt an:';m.outro=['Dieses Angebot gilt bis '+dateDE(addDays(today,30))+'.','Voraussichtlicher Liefertermin: '+lieferung+'.','Zahlungsziel: '+p.payDays+' Tage netto.'];m.meta=[['Angebot Nr.',m.number],['Datum',dateDE(today)],['Gültig bis',dateDE(addDays(today,30))]]}
  if(kind==='bestaetigung'){m.number='AB-'+(o.number||o.id);m.intro='vielen Dank für Ihren Auftrag. Wir bestätigen ihn wie folgt:';m.outro=['Liefertermin: '+lieferung+'.','Zahlungsziel: '+p.payDays+' Tage netto.'];m.meta=[['Auftragsbestätigung Nr.',m.number],['Datum',dateDE(today)],['Liefertermin',lieferung]]}
  if(kind==='lieferschein'){m.number='LS-'+(o.number||o.id);m.showPrices=false;m.intro='wir liefern Ihnen folgende Ware:';m.outro=['Bitte prüfen Sie die Lieferung sofort auf Menge und Schäden und melden Sie Abweichungen umgehend.'];m.meta=[['Lieferschein Nr.',m.number],['Lieferdatum',dateDE(today)]]}
