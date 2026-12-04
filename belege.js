@@ -124,7 +124,7 @@ function render(m,options){
  const p=m.profile;let y=18;
  pdf.setFillColor(22,108,101);pdf.rect(0,0,210,4,'F');
  font(15,true);pdf.text(clean(p.company||'Firma'),15,y);y+=6;
- font(8,false,[86,101,111]);const own=wrap(p.contact||'',90,8);pdf.text(own,15,y);
+ font(8,false,[86,101,111]);const own=wrap([p.contact||'',[p.phone,p.email].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),90,8);pdf.text(own,15,y);
  // Absenderzeile + Empfänger
  let ry=54;font(7,false,[86,101,111]);pdf.text(clean([p.company,String(p.contact||'').split('\n').join(' · ')].join(' · ')).slice(0,95),15,ry-7);
  font(11,true);pdf.text(wrap(m.customer.name||'Kunde',85,11,true),15,ry);ry+=wrap(m.customer.name||'Kunde',85,11,true).length*5;
@@ -151,7 +151,7 @@ function render(m,options){
  for(const line of m.outro){const t=wrap(line,180,10);need(t.length*5+2);font(10);pdf.text(t,15,y);y+=t.length*5+2}
  need(14);font(10);pdf.text('Mit freundlichen Grüßen',15,y+4);pdf.text(clean(p.company),15,y+10);
  // Fußzeile
- const foot=[];if(p.taxId)foot.push('P.IVA / Steuernr.: '+p.taxId);if(p.iban)foot.push('IBAN: '+p.iban+(p.bank?' · '+p.bank:''));
+ const foot=[];if(p.taxId)foot.push('P.IVA / Steuernr.: '+p.taxId);if(p.iban)foot.push('IBAN: '+p.iban+(p.bank?' · '+p.bank:''));const mg=String(p.managers||'').split('\n').map(x=>x.trim()).filter(Boolean);if(mg.length)foot.push('Geschäftsführung: '+mg.join(', '));
  font(8,false,[86,101,111]);const pages=pdf.getNumberOfPages();
  for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setDrawColor(214,225,226);pdf.line(15,278,195,278);pdf.text(clean(foot.join('   ·   ')),15,283);pdf.text('Seite '+i+' von '+pages,195,283,{align:'right'})}
  pdf.setProperties({title:m.title+' '+m.number,author:p.company,creator:'CNC OS'});

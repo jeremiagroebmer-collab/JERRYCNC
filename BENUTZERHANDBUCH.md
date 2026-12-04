@@ -2,6 +2,18 @@
 
 Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
+## Stammdaten: Firmendaten einmal eintragen
+
+**Weg:** Menü → Einstellungen & Daten → Stammdaten (Firma)
+
+Firmenname, Adresse, Bank und Steuern pflegst du an einer Stelle. Sie stehen danach auf allen Belegen und PDFs.
+
+1. Stammdaten (Firma) öffnen und Stammdaten bearbeiten wählen.
+2. Firmenname, Adresse, Telefon, E-Mail, Partita IVA und IBAN eintragen und speichern.
+3. Wenn nur der Admin Firmendaten ändern soll: unter Passwortschutz ein Passwort festlegen. Danach fragt die App bei jeder Änderung danach.
+
+**Hinweis:** Das Passwort schützt die Eingabe in der App. Wer die Datensicherung öffnen kann, sieht die Daten trotzdem. Das Passwort ändern oder zurücksetzen kann nur der Admin.
+
 ## Erster Auftrag: der komplette Ablauf
 
 **Weg:** Aufträge
