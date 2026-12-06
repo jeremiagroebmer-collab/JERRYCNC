@@ -1,0 +1,61 @@
+/* Rohling Kundenseite: Bewegung. Leitgedanke "Schicht für Schicht" wie beim 3D-Druck.
+   Nur CSS, kein Skript. Alles steht in no-preference; wer weniger Bewegung eingestellt hat, sieht die ruhige Seite. */
+@media (prefers-reduced-motion:no-preference){
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+
+/* Seitenwechsel: weiches Überblenden, Kopfzeile bleibt stehen (Browser ohne Unterstützung ignorieren das) */
+@view-transition{navigation:auto}
+header{view-transition-name:site-header}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
+
+/* Der eine große Moment: Startseite baut sich auf wie ein gedrucktes Teil */
+@keyframes layer-up{from{clip-path:inset(0 0 100% 0);transform:translateY(.28em)}to{clip-path:inset(-8% -4% -8% -4%);transform:none}}
+@keyframes soft-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes print-wipe{from{clip-path:inset(100% 0 0 0 round 24px)}to{clip-path:inset(0 0 0 0 round 24px)}}
+@keyframes print-settle{from{transform:scale(1.07)}to{transform:none}}
+@keyframes print-line{0%{bottom:0;opacity:1}88%{opacity:1}100%{bottom:100%;opacity:0}}
+.home-hero .eyebrow{animation:soft-up .6s var(--ease) both}
+.home-hero h1{animation:layer-up 1s var(--ease) .1s both}
+.home-hero .lead{animation:soft-up .7s var(--ease) .38s both}
+.home-hero .actions{animation:soft-up .7s var(--ease) .5s both}
+.home-hero .hero-copy .minor{animation:soft-up .7s var(--ease) .62s both}
+.home-hero .hero-photo{position:relative;animation:print-wipe 1.25s var(--ease) .2s both}
+.home-hero .hero-photo img{animation:print-settle 1.9s var(--ease) .2s both}
+.home-hero .hero-photo::after{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#c37051 20%,#c37051 80%,transparent);box-shadow:0 0 14px 1px rgba(195,112,81,.55);pointer-events:none;animation:print-line 1.25s var(--ease) .2s both}
+
+/* Unterseiten: Überschrift ohne Verzögerung, ruhig */
+.hero:not(.home-hero) .hero-copy>*,.page-intro>*{animation:soft-up .6s var(--ease) both}
+.hero:not(.home-hero) .hero-copy>*:nth-child(2),.page-intro>*:nth-child(2){animation-delay:.08s}
+.hero:not(.home-hero) .hero-copy>*:nth-child(3),.page-intro>*:nth-child(3){animation-delay:.16s}
+
+/* Beim Scrollen: Karten und Textblöcke kommen sanft herein (nur wo der Browser Scroll-Animationen kann) */
+@supports (animation-timeline:view()){
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.cards article,.machine-photos figure,.story-panel,.faq details,.info-panel>div,.section-head{animation:rise linear backwards;animation-timeline:view();animation-range:entry 4% entry 38%}
+/* dünner Fortschrittsbalken oben */
+@keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:3px;background:var(--green);transform-origin:left;transform:scaleX(0);z-index:50;pointer-events:none;animation:progress linear both;animation-timeline:scroll(root)}
+}
+
+/* Hover und Druck: Rückmeldung, die man spürt, aber kaum sieht */
+.button,.cards article,.machine-photos figure,.story-panel,.mark{transition:transform .25s var(--ease),box-shadow .25s var(--ease),background-color .2s,border-color .2s,color .2s}
+.button span[aria-hidden],.text-link span[aria-hidden]{display:inline-block;transition:transform .25s var(--ease)}
+.button:active{transform:scale(.98)}
+@media (hover:hover){
+.button:hover span[aria-hidden],.text-link:hover span[aria-hidden]{transform:translateX(4px)}
+.button.primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(36,85,65,.7)}
+.cards article:hover,.machine-photos figure:hover,.story-panel:hover{transform:translateY(-3px);box-shadow:0 14px 28px -20px rgba(36,85,65,.55);border-color:#b9c8b6}
+.brand:hover .mark{transform:rotate(-8deg) scale(1.06)}
+}
+
+/* Ergebnis- und Hinweisfelder erscheinen, statt plötzlich da zu sein */
+@keyframes pop-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.result:not(:empty){animation:pop-in .35s var(--ease) both}
+
+/* Aufklappbare Fragen gleiten auf (neuere Browser) */
+@supports (interpolate-size:allow-keywords){
+:root{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:clip;transition:block-size .3s var(--ease),content-visibility .3s allow-discrete}
+details[open]::details-content{block-size:auto}
+}
+}
