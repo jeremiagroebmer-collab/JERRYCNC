@@ -52,7 +52,8 @@
     if(withMat){id('material-label').textContent=select.value==='cnc'?'Werkstoff (freiwillig)':'Druckmaterial (freiwillig)';bindMaterial();const first=pm.choices(supplies,select.value==='cnc'?'metal':'printing')[0];keep(material,'mat',select.value==='cnc'?((pm.choices(supplies,'metal').find(o=>/6082/.test(o.label))||first||{}).label||''):((pm.choices(supplies,'printing').find(o=>o.label==='PETG')||first||{}).label||''));material.placeholder=select.value==='cnc'?'z. B. Aluminium 6082':'z. B. PETG';matNote();}
     const service=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];
     keep(id('part'),'part',service.title);keep(id('description'),'desc',service.desc);
-    if(id('file').value.endsWith('.step'))id('file').selectedOptions[0].value=select.value==='cnc'?'Muster-Montageplatte.step':'Muster-Sensorhalter.step';
+    const step=id('file').querySelector('[value$=".step"]');
+    step.value=select.value==='cnc'?'Muster-Montageplatte.step':'Muster-Sensorhalter.step';
   };
   for(const a of document.querySelectorAll('[data-service]'))a.addEventListener('click',()=>{select.value=a.dataset.service;refresh();});
   const params = new URLSearchParams(location.search);
@@ -123,8 +124,25 @@
     if(focusId)id(focusId)?.focus();
   }
   const setMode=()=>{const on=live();id('consent').required=on;id('submit').textContent=on?'Anfrage senden':'Testanfrage erstellen';id('mode-note').textContent=on?'Deine Angaben gehen wirklich an uns.':'Es wird nichts gesendet. Du siehst nur, wie es aussehen würde.';};
-  const modeChanged=()=>{const on=live(),q=id('quantity');if(on&&q.value==='12')q.value='';if(!on&&!q.value)q.value='12';setMode();refresh()};
-  for(const r of form.elements.mode)r.addEventListener('change',modeChanged);setMode();
+  // Nur automatisch eingesetzte Beispiele entfernen, nie Kundeneingaben.
+  const examples=['cname','cemail','ccompany','quantity'].map(key=>{
+    const field=id(key),sample=field.value;
+    let automatic=Boolean(sample);
+    field.addEventListener('input',()=>{automatic=false});
+    return on=>{
+      if(on&&automatic&&field.value===sample)field.value='';
+      if(!on&&!field.value){field.value=sample;automatic=true}
+    };
+  });
+  const modeChanged=()=>{
+    const on=live();
+    examples.forEach(update=>update(on));
+    id('sample-file-field').hidden=on;id('file').disabled=on;
+    if(!on)id('consent').checked=false;
+    setMode();refresh();
+  };
+  for(const r of form.elements.mode)r.addEventListener('change',modeChanged);
+  modeChanged();
   form.addEventListener('submit',e=>{
     e.preventDefault();
     const base0=adviceRequested && select.value==='cad' ? adviceSample : tests[select.value];if(!base0||!form.reportValidity())return;

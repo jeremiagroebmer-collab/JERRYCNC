@@ -17,6 +17,7 @@ assert.ok(js.includes('prefers-reduced-motion: reduce')&&js.indexOf('prefers-red
 assert.ok(!/innerHTML|cssText|setAttribute\(\s*['"]style|eval\(|new Function|document\.write/.test(js),'passt zur Sicherheitsregel der Seiten (style-src self)');
 for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.html'))){const h=fs.readFileSync(path.join(dir,f),'utf8');assert.ok(h.includes('motion.js'),f);assert.ok(!/<script>/.test(h)&&!/\sstyle="/.test(h),f+' ohne Inline-Skript/Stil')}
 assert.ok(!fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('marquee'));
-assert.ok(/\.rh-wi/.test(css)&&/\.rh-fade/.test(css)&&/\.rh-rv/.test(css)&&!/@view-transition/.test(css));
+assert.ok(/\.rh-cube polygon/.test(css)&&/\.rh-arrived/.test(css));
+assert.ok(!/preventDefault|location\.href|rh-overlay|rh-cover|overflow:hidden/.test(js+' '+css),'Navigation und Scrollen bleiben nativ');
 assert.ok(!/pointermove|rh-ring|perspective\(/.test(js),'keine Mauseffekte mehr');
-console.log('PASS: ruhige Bewegung (Skript sicher, Vorhang, Wörter, Erscheinen beim Scrollen).')}
+console.log('PASS: ruhige Bewegung (Skript sicher, Würfel ohne Vorhang, Erscheinen beim Scrollen).')}
