@@ -101,3 +101,5 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 fieldset.mode{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0;min-width:0}fieldset.mode legend{font-weight:700;padding-inline:6px}fieldset.mode .check{display:flex;gap:8px;align-items:center;padding-block:5px}fieldset.mode .minor{margin:6px 0 0}
 fieldset.mode input{width:auto;min-height:0;margin:0;padding:0;flex:none}
 .check input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin-top:1px}
+
+.lead .text-link,.advice-head .text-link{font:inherit;font-weight:700}
