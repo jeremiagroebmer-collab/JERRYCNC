@@ -1,55 +1,59 @@
-/* Der Rohling-Würfel baut sich im Kopf der Seite auf, ohne die Navigation aufzuhalten. */
+/* Gleicher Rohling-Übergang auf jeder Kundenseite. Die Seite bleibt bedienbar. */
 (function(){
 'use strict';
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
 if(preference.matches)return;
-const root=document.documentElement;
-const nativeState=e=>{
-  root.classList.toggle('rh-native',Boolean(e.viewTransition));
-  e.viewTransition?.ready.catch(()=>root.classList.remove('rh-native'));
+const stage=document.querySelector('.rh-stage');
+if(!stage)return;
+const folder=new URL('./',location.href);
+const pages=new Set(['','index.html','leistungen.html','maschinen.html','ueber-uns.html','anfrage.html','status.html','datenschutz.html']);
+const canonical=url=>url.pathname.endsWith('/index.html')?url.pathname.slice(0,-10):url.pathname;
+let pending=null,leaveTimer,resetTimer;
+const reset=()=>{
+  clearTimeout(leaveTimer);clearTimeout(resetTimer);
+  pending=null;stage.classList.remove('rh-leave');
 };
-window.addEventListener('pagereveal',nativeState);
-window.addEventListener('pagehide',()=>root.classList.remove('rh-return'));
+window.addEventListener('pagehide',reset);
 window.addEventListener('pageshow',e=>{
-  if(!e.persisted || preference.matches)return;
-  root.classList.add('rh-return');
-  buildLogo();
+  if(!e.persisted||preference.matches)return;
+  reset();
+  stage.classList.remove('rh-enter');
+  void stage.offsetWidth;
+  stage.classList.add('rh-enter');
 });
-const NS='http://www.w3.org/2000/svg';
-const FACES=[['32,4 56.2,18 44.1,25 32,18 19.9,25 7.8,18','#4fb8a8'],['7.8,18 19.9,25 19.9,39 32,46 32,60 7.8,46','#126b62'],['56.2,18 44.1,25 44.1,39 32,46 32,60 56.2,46','#0b4d47'],['19.9,25 32,18 32,32 19.9,39','#0a4540'],['44.1,25 32,18 32,32 44.1,39','#0e5a53'],['32,46 19.9,39 32,32 44.1,39','#8fdccf']];
-function buildLogo(){
-  const logo=document.querySelector('.brand img.mark');
-  if(!logo || document.hidden || logo.classList.contains('rh-building'))return;
-  const cube=document.createElementNS(NS,'svg');
-  cube.setAttribute('viewBox','0 0 64 64');
-  cube.setAttribute('class','mark rh-cube');
-  cube.setAttribute('aria-hidden','true');
-  cube.setAttribute('focusable','false');
-  FACES.forEach(([points,fill])=>{
-    const p=document.createElementNS(NS,'polygon');
-    p.setAttribute('points',points);
-    p.setAttribute('fill',fill);
-    cube.append(p);
-  });
-  let timer;
-  const restore=()=>{
-    clearTimeout(timer);
-    cube.remove();
-    logo.classList.remove('rh-building');
-    preference.removeEventListener?.('change',restore);
-    window.removeEventListener('pagehide',restore);
-  };
-  logo.after(cube);
-  logo.classList.add('rh-building');
-  cube.addEventListener('animationend',e=>{if(e.target===cube.lastElementChild)restore()});
-  preference.addEventListener?.('change',restore,{once:true});
-  window.addEventListener('pagehide',restore,{once:true});
-  timer=setTimeout(restore,650);
-}
-buildLogo();
+preference.addEventListener?.('change',()=>{
+  const next=pending;
+  reset();
+  if(next)location.assign(next);
+});
+document.addEventListener('click',e=>{
+  if(preference.matches||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const a=e.target.closest?.('a[href]');
+  if(!a||a.hasAttribute('download')||a.hasAttribute('ping')||(a.target&&a.target.toLowerCase()!=='_self'))return;
+  const url=new URL(a.href,location.href);
+  if(url.origin!==location.origin||!url.pathname.startsWith(folder.pathname)||!pages.has(url.pathname.slice(folder.pathname.length)))return;
+  const here=new URL(location.href);
+  if(canonical(url)===canonical(here)&&url.search===here.search){
+    // Anker oder aktuelles Menü: nativ, und keinen alten Klick nachträglich ausführen.
+    reset();
+    return;
+  }
+  e.preventDefault();
+  if(pending){pending=url.href;return}
+  clearTimeout(resetTimer);
+  pending=url.href;
+  stage.classList.remove('rh-enter');
+  stage.classList.add('rh-leave');
+  leaveTimer=setTimeout(()=>{
+    const next=pending;pending=null;
+    location.assign(next);
+    // Bei langsamem Laden bleibt die bestehende Seite nutzbar und sichtbar.
+    resetTimer=setTimeout(reset,850);
+  },165);
+});
 
+// Kurzes, einmaliges Hochgleiten. Nichts ist vor dem ersten Schnittpunkt unsichtbar.
 if(!('IntersectionObserver' in window))return;
-const els=document.querySelectorAll('.cards article,.machine-photos figure,.story-panel,.faq details,.info-panel>div');
 const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
     if(!entry.isIntersecting)continue;
@@ -60,8 +64,7 @@ const observer=new IntersectionObserver(entries=>{
     }
   }
 },{rootMargin:'0px 0px -24px'});
-// Inhalte im ersten Bildschirm und Ankerziele bleiben sofort sichtbar.
-for(const el of els){
+for(const el of document.querySelectorAll('.cards article,.machine-photos figure,.printer-card,.story-panel,.page-cta,.advice-steps li')){
   if(el.getBoundingClientRect().top>=window.innerHeight)observer.observe(el);
 }
 })();
