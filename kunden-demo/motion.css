@@ -1,6 +1,21 @@
-/* Rohling: kurze Bewegung für Orientierung und Rückmeldung, ohne Ladevorhang. */
+/* Rohling: nahtlose Seitenwechsel und kurze Bewegung ohne Ladevorhang. */
+/* Die alte Seite bleibt unter der neuen stehen. */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 @media (prefers-reduced-motion:no-preference){
 :root{--rh-ease:cubic-bezier(.22,1,.36,1)}
+::view-transition{pointer-events:none}
+::view-transition-group(root){animation-duration:360ms;animation-timing-function:var(--rh-ease)}
+::view-transition-old(root){animation:none;opacity:1;mix-blend-mode:normal}
+::view-transition-new(root){animation:rh-crossfade 360ms var(--rh-ease) both;mix-blend-mode:normal}
+@keyframes rh-crossfade{from{opacity:0;transform:scale(1.008)}to{opacity:1;transform:none}}
+
+/* Erster Aufruf und Browser ohne Seitenüberblendung: sichtbar bleiben und weich einrücken. */
+@keyframes rh-page-in{from{opacity:.82;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rh-page-return{from{opacity:.82;transform:translateY(8px)}to{opacity:1;transform:none}}
+html:not(.rh-native) main:not(:focus-within){animation:rh-page-in 370ms var(--rh-ease) both}
+html.rh-return:not(.rh-native) main:not(:focus-within){animation-name:rh-page-return}
+
 @keyframes rh-soft-in{from{opacity:.78;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes rh-photo-in{from{transform:scale(1.025)}to{transform:none}}
 @keyframes rh-face-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
@@ -15,8 +30,6 @@
 .rh-cube polygon:nth-child(5){animation-delay:192ms}
 .rh-cube polygon:nth-child(6){animation-delay:240ms}
 
-.hero h1,.page-intro h1{animation:rh-soft-in 280ms var(--rh-ease) both}
-.hero .lead,.page-intro .lead{animation:rh-soft-in 320ms var(--rh-ease) 35ms both}
 .home-hero .hero-photo img{animation:rh-photo-in 480ms var(--rh-ease) both}
 .rh-arrived:not(:focus-within){animation:rh-soft-in 290ms var(--rh-ease) both}
 
