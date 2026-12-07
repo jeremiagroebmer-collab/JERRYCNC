@@ -13,13 +13,16 @@ let ov=null,cleared=false;const waiting=[];
 const release=()=>{if(cleared)return;cleared=true;de.classList.remove('rh-cover','rh-light');waiting.splice(0).forEach(f=>f())};
 const whenClear=f=>cleared?f():waiting.push(f);
 const drop=()=>{if(ov){ov.remove();ov=null}release()};
-const veil=c=>{const o=mk('rh-overlay rh-fade '+c);o.setAttribute('aria-hidden','true');const i=mk('rh-cube','img');i.src='logo.svg';i.alt='';i.width=64;i.height=64;o.append(i);document.body.append(o);return o};
+const NS='http://www.w3.org/2000/svg',FACES=[['32,4 56.2,18 44.1,25 32,18 19.9,25 7.8,18','#4fb8a8'],['7.8,18 19.9,25 19.9,39 32,46 32,60 7.8,46','#126b62'],['56.2,18 44.1,25 44.1,39 32,46 32,60 56.2,46','#0b4d47'],['19.9,25 32,18 32,32 19.9,39','#0a4540'],['44.1,25 32,18 32,32 44.1,39','#0e5a53'],['32,46 19.9,39 32,32 44.1,39','#8fdccf']];
+const cube=()=>{const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 64 64');s.setAttribute('class','rh-cube');
+ FACES.forEach((f,i)=>{const p=document.createElementNS(NS,'polygon');p.setAttribute('points',f[0]);p.setAttribute('fill',f[1]);p.setAttribute('class','rh-f');p.style.setProperty('--i',i);s.append(p)});return s};
+const veil=c=>{const o=mk('rh-overlay rh-fade '+c);o.setAttribute('aria-hidden','true');o.append(cube());document.body.append(o);return o};
 function arrive(){
  ov=veil('rh-covered');release();
- setTimeout(()=>{if(ov){ov.classList.add('rh-open');setTimeout(drop,600)}},450);
+ setTimeout(()=>{if(ov){ov.classList.add('rh-open');setTimeout(drop,600)}},1000);
 }
 function leave(url){
- if(ov)return;ov=veil('');void ov.offsetWidth;ov.classList.add('rh-close');setTimeout(()=>{location.href=url},320);
+ if(ov)return;ov=veil('');void ov.offsetWidth;ov.classList.add('rh-close');setTimeout(()=>{location.href=url},560);
 }
 // Überschriften: jedes Wort steigt aus einer Maske auf
 function words(h){

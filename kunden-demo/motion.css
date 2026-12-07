@@ -65,11 +65,12 @@ html.rh-cover{overflow:hidden}
 html.rh-cover::before{content:"";position:fixed;inset:0;background:#faf7ef;z-index:9998}
 html.rh-cover .home-hero *,html.rh-cover .home-hero *::after,html.rh-cover .rh-wi,html.rh-cover .page-intro>*,html.rh-cover .hero:not(.home-hero) .hero-copy>*{animation-play-state:paused!important}
 .rh-overlay{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#faf7ef}
-.rh-cube{width:64px;height:64px}
-.rh-fade{opacity:0;transition:opacity .3s ease}
-.rh-fade .rh-cube{opacity:0;transform:scale(.9);transition:opacity .3s ease,transform .4s var(--ease)}
-.rh-fade.rh-close{opacity:1}.rh-fade.rh-close .rh-cube{opacity:1;transform:none}
+.rh-cube{width:72px;height:72px;overflow:visible}
+.rh-f{opacity:0;transform:translateY(10px);animation:face-in .5s var(--ease) calc(var(--i)*80ms + 60ms) forwards}
+@keyframes face-in{to{opacity:1;transform:none}}
+.rh-fade{opacity:0;transition:opacity .25s ease}
+.rh-fade.rh-close{opacity:1}
 .rh-fade.rh-covered{opacity:1;transition:opacity .5s ease}
-.rh-fade.rh-covered .rh-cube{opacity:1;transform:none}
-.rh-fade.rh-covered.rh-open{opacity:0}.rh-fade.rh-covered.rh-open .rh-cube{opacity:0;transform:scale(1.08);transition:opacity .35s ease,transform .5s ease}
+.rh-fade.rh-covered.rh-open{opacity:0}
+.rh-fade.rh-covered.rh-open .rh-cube{transform:scale(1.06);transition:transform .6s ease}
 }
