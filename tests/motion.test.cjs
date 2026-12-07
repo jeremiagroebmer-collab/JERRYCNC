@@ -10,7 +10,14 @@ let d=0,top=0;for(const c of code){if(c==='{'){if(d===0)top++;d++}if(c==='}')d--
 // Scroll-Karten behalten ihren Hover (kein 'both', das die Endposition festhält)
 assert.ok(/animation:rise linear backwards/.test(css));assert.ok(!/animation:rise[^;]*both/.test(css));assert.ok(/--spring/.test(css)&&/parallax/.test(css));
 // Kein Skript nötig und keine unendlichen Animationen
-assert.ok((css.match(/infinite/g)||[]).length<=4,'höchstens vier ruhige Dauerbewegungen');
+assert.ok((css.match(/infinite/g)||[]).length<=6,'höchstens sechs Dauerbewegungen');
 // Auf jeder Seite eingebunden
 for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.html')))assert.ok(fs.readFileSync(path.join(dir,f),'utf8').includes('motion.css'),f);
 console.log('PASS: Bewegung (nur bei erlaubter Bewegung, ausgeglichen, auf allen Seiten, ohne Dauerschleife).');
+{const js=fs.readFileSync(path.join(dir,'motion.js'),'utf8');
+assert.ok(js.includes('prefers-reduced-motion: reduce')&&js.indexOf('prefers-reduced-motion')<js.indexOf('classList.add'),'Bewegung reduzieren beendet das Skript zuerst');
+assert.ok(!/innerHTML|cssText|setAttribute\(\s*['"]style|eval\(|new Function|document\.write/.test(js),'passt zur Sicherheitsregel der Seiten (style-src self)');
+for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.html'))){const h=fs.readFileSync(path.join(dir,f),'utf8');assert.ok(h.includes('motion.js'),f);assert.ok(!/<script>/.test(h)&&!/\sstyle="/.test(h),f+' ohne Inline-Skript/Stil')}
+assert.ok(fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('class="marquee" aria-hidden="true"'));
+assert.ok(/rh-w|rh-c/.test(css)&&/\.rh-col/.test(css)&&!/@view-transition/.test(css));
+console.log('PASS: große Bewegung (Skript sicher, Vorhang, Buchstaben, Laufband).')}
