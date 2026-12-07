@@ -16,3 +16,11 @@ mem[A.KEY]='kaputt{';assert.deepEqual(A.readSeen(st),[]);
 // Obergrenze
 const many=Array.from({length:400},(_,i)=>({id:'i'+i}));assert.equal(A.remember([],many).length,300);assert.equal(A.remember([],many).at(-1),'i399');
 console.log('PASS: Anfrage-Hinweise (neu erkennen, merken, Text, kaputter Speicher, Obergrenze).');
+
+{
+ const I=require('../anfragen.js');
+ const text='Nur eine Beschreibung';
+ assert.deepEqual(I.readDetails(I.encodeDetails(text,{qtyOpen:true,serviceOpen:true})),{qtyOpen:true,serviceOpen:true,desc:text});
+ assert.deepEqual(I.readDetails(text),{qtyOpen:false,serviceOpen:false,desc:text});
+ assert.equal(I.encodeDetails('x'.repeat(2000),{qtyOpen:true,serviceOpen:true}).length,2000);
+}

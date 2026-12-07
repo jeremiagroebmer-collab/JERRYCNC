@@ -6,7 +6,7 @@ if(preference.matches)return;
 const stage=document.querySelector('.rh-stage');
 if(!stage)return;
 const folder=new URL('./',location.href);
-const release='studio2';
+const release='projekt1';
 const pages=new Set(['','index.html','leistungen.html','maschinen.html','ueber-uns.html','anfrage.html','status.html','datenschutz.html']);
 const canonical=url=>url.pathname.endsWith('/index.html')?url.pathname.slice(0,-10):url.pathname;
 const paramsWithoutRelease=url=>{

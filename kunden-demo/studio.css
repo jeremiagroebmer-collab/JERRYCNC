@@ -1,0 +1,54 @@
+/* Gemeinsamer Feinschliff: weniger Text am Einstieg, klare Linien und großzügigere Details. */
+.demo-banner{display:flex;justify-content:center;align-items:center;gap:7px 12px;flex-wrap:wrap;font-size:.73rem;line-height:1.35;padding:7px 12px}
+.demo-banner b{font-size:.66rem;letter-spacing:.11em}
+.demo-banner .text-link{font-size:inherit;white-space:nowrap}
+header .bar{column-gap:24px}
+.company-nav>a:not(.button){padding-inline:.25em}
+.home-hero h1{font-size:clamp(3.1rem,6.35vw,5.75rem);letter-spacing:-.07em}
+.home-hero .hero-copy .lead{max-width:37ch}
+.home-hero .actions{gap:9px}
+.home-hero .hero-copy .minor{margin-top:13px;font-size:.82rem}
+.home-hero .minor .text-link{font-size:inherit;text-decoration:underline;text-underline-offset:.2em}
+.hero-photo{box-shadow:0 25px 48px -29px #253c3299}
+.section-head{max-width:65ch}
+.cards,.story{gap:clamp(12px,2vw,24px)}
+.home-examples article{padding:clamp(17px,2.4vw,27px)}
+.home-examples p{line-height:1.55}
+.form-heading h2{margin-bottom:5px}
+.form-heading p:last-child{color:var(--muted);margin:0 0 18px;font-size:.91rem}
+.contact-intro{padding-top:clamp(29px,4.2vw,59px)}
+.contact-intro h1{max-width:23ch;font-size:clamp(2.35rem,5.3vw,4.55rem)}
+.contact-intro .lead{max-width:60ch}
+.contact-quick{grid-template-columns:minmax(0,1.44fr) minmax(0,1fr);align-items:start;gap:clamp(18px,4vw,46px)}
+.contact-quick form{padding:clamp(17px,3vw,34px)}
+.contact-quick .fields textarea{min-height:110px}
+.contact-quick .check span,.contact-quick .check .text-link{font-size:.84rem}
+.contact-process{padding:clamp(19px,3vw,34px);background:#e2ebe2;border:1px solid #c8d6ca;border-radius:16px}
+.contact-process .eyebrow{margin-bottom:10px}
+.process-list{list-style:none;padding:0;margin:20px 0 24px;counter-reset:process}
+.process-list li{display:grid;grid-template-columns:30px 1fr;gap:10px;border-top:1px solid #bdcfc2;padding:13px 0;counter-increment:process}
+.process-list li::before{content:counter(process,decimal-leading-zero);color:var(--green);font-weight:750;font-size:.75rem;line-height:1.9}
+.process-list strong{font-size:.95rem}
+.process-list p{font-size:.89rem;line-height:1.45;margin:4px 0 0;color:var(--muted)}
+.contact-line{font-size:.85rem;color:var(--muted)}
+.optional-details{border:1px solid var(--line);border-radius:11px;background:#f2f4ee;padding:0 13px}
+.optional-details summary{display:flex;align-items:center;gap:9px;min-height:47px;font-weight:720;color:var(--green);cursor:pointer;list-style:none}
+.optional-details summary::-webkit-details-marker{display:none}
+.optional-details summary::after{content:"+";margin-left:auto;font-size:1.2em;line-height:1}
+.optional-details[open] summary::after{content:"−"}
+.optional-details summary small{color:var(--muted);font-weight:500;font-size:.79rem}
+.optional-details>.fields{padding:6px 0 15px}
+.contact-quick fieldset.mode{display:flex;flex-wrap:wrap;gap:3px 20px}
+.contact-quick fieldset.mode .minor{flex-basis:100%}
+.form-actions{margin-top:18px;display:flex;align-items:center;gap:10px 15px;flex-wrap:wrap}
+.form-actions small{color:var(--muted);font-size:.81rem}
+footer .footer-links a{line-height:1.5}
+@media(max-width:740px){.contact-quick{grid-template-columns:1fr}.home-hero h1{font-size:clamp(2.95rem,11vw,4.3rem)}}
+@media(max-width:530px){
+.demo-banner{gap:4px 9px;padding-inline:9px;font-size:.67rem}
+header .bar{column-gap:9px}
+.company-nav>a:not(.button){padding-inline:.08em}
+.home-hero .actions .button{padding-inline:10px;font-size:.89rem}
+.contact-intro .lead{font-size:1rem}
+.optional-details summary{gap:7px}
+}
