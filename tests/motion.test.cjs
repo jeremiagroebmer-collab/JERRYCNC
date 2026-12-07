@@ -12,6 +12,10 @@ assert.match(css,/\.rh-stage\{position:fixed;inset:0;z-index:100;pointer-events:
 assert.match(css,/100%\{clip-path:inset\(0 0 100%\);visibility:hidden/);
 assert.match(js,/if\(pending\)\{pending=url.href;return\}/,'schneller zweiter Klick ersetzt erstes Ziel');
 assert.match(js,/pageshow/);
+assert.match(css,/rh-reveal 930ms/);
+assert.match(css,/0%,64%\{clip-path:inset\(0\)/,'fertiger Würfel bleibt sichtbar');
+assert.match(js,/requestAnimationFrame\(/,'Animation beginnt an einem sichtbaren Frame');
+assert.match(js,/url\.searchParams\.set\('auftritt',release\)/,'Unterseiten verwenden die aktuelle Version');
 assert.ok(!/innerHTML|cssText|setAttribute\(\s*['"]style|eval\(|new Function|document\.write/.test(js),'kompatibel mit der Content Security Policy');
 const pages=fs.readdirSync(dir).filter(x=>x.endsWith('.html'));
 const logo=fs.readFileSync(path.join(dir,'logo.svg'),'utf8').match(/<polygon[^>]+>/g);
