@@ -1,7 +1,7 @@
 /* Rohling Kundenseite: Bewegung. Leitgedanke "Schicht für Schicht" wie beim 3D-Druck.
    Nur CSS, kein Skript. Alles steht in no-preference; wer weniger Bewegung eingestellt hat, sieht die ruhige Seite. */
 @media (prefers-reduced-motion:no-preference){
-:root{--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--ease:cubic-bezier(.2,.7,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 
 /* Seitenwechsel: weiches Überblenden, Kopfzeile bleibt stehen (Browser ohne Unterstützung ignorieren das) */
 @view-transition{navigation:auto}
@@ -9,18 +9,27 @@ header{view-transition-name:site-header}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
 
 /* Der eine große Moment: Startseite baut sich auf wie ein gedrucktes Teil */
-@keyframes layer-up{from{clip-path:inset(0 0 100% 0);transform:translateY(.28em)}to{clip-path:inset(-8% -4% -8% -4%);transform:none}}
-@keyframes soft-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes layer-up{from{clip-path:inset(0 0 100% 0);transform:translateY(.55em) skewY(3deg)}to{clip-path:inset(-8% -4% -8% -4%);transform:none}}
+@keyframes soft-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes underline-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(195,112,81,.55)}70%,100%{box-shadow:0 0 0 9px rgba(195,112,81,0)}}
+@keyframes cta-glow{0%,100%{box-shadow:0 0 0 0 rgba(36,85,65,.0)}50%{box-shadow:0 0 0 7px rgba(36,85,65,.16)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
 @keyframes print-wipe{from{clip-path:inset(100% 0 0 0 round 24px)}to{clip-path:inset(0 0 0 0 round 24px)}}
-@keyframes print-settle{from{transform:scale(1.07)}to{transform:none}}
+@keyframes print-settle{from{transform:scale(1.18)}to{transform:none}}
 @keyframes print-line{0%{bottom:0;opacity:1}88%{opacity:1}100%{bottom:100%;opacity:0}}
 .home-hero .eyebrow{animation:soft-up .6s var(--ease) both}
-.home-hero h1{animation:layer-up 1s var(--ease) .1s both}
+.home-hero h1{animation:layer-up 1.15s var(--spring) .1s both}
+.home-hero h1 em{position:relative;display:inline-block}
+.home-hero h1 em::after{content:"";position:absolute;left:.04em;right:.04em;bottom:.02em;height:.09em;background:#c37051;border-radius:4px;transform-origin:left;animation:underline-draw .9s var(--ease) 1.15s both}
+.home-hero .eyebrow span{animation:pop .7s var(--spring) .25s both,pulse-ring 2.4s ease-out 1.2s infinite}
 .home-hero .lead{animation:soft-up .7s var(--ease) .38s both}
-.home-hero .actions{animation:soft-up .7s var(--ease) .5s both}
+.home-hero .actions{animation:soft-up .8s var(--spring) .5s both}
+.home-hero .button.primary{animation:cta-glow 3.2s ease-in-out 2.4s infinite}
 .home-hero .hero-copy .minor{animation:soft-up .7s var(--ease) .62s both}
 .home-hero .hero-photo{position:relative;animation:print-wipe 1.25s var(--ease) .2s both}
-.home-hero .hero-photo img{animation:print-settle 1.9s var(--ease) .2s both}
+.home-hero .hero-photo img{animation:print-settle 2.2s var(--ease) .2s both}
 .home-hero .hero-photo::after{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#c37051 20%,#c37051 80%,transparent);box-shadow:0 0 14px 1px rgba(195,112,81,.55);pointer-events:none;animation:print-line 1.25s var(--ease) .2s both}
 
 /* Unterseiten: Überschrift ohne Verzögerung, ruhig */
@@ -30,8 +39,17 @@ header{view-transition-name:site-header}
 
 /* Beim Scrollen: Karten und Textblöcke kommen sanft herein (nur wo der Browser Scroll-Animationen kann) */
 @supports (animation-timeline:view()){
-@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.cards article,.machine-photos figure,.story-panel,.faq details,.info-panel>div,.section-head{animation:rise linear backwards;animation-timeline:view();animation-range:entry 4% entry 38%}
+@keyframes rise{from{opacity:0;transform:translateY(54px) scale(.94) rotate(.8deg)}to{opacity:1;transform:none}}
+@keyframes heading-in{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes icon-pop{from{opacity:0;transform:scale(.3) rotate(-25deg)}to{opacity:1;transform:none}}
+@keyframes parallax{from{transform:translateY(-5%) scale(1.1)}to{transform:translateY(7%) scale(1.1)}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-84px)}}
+.cards article,.machine-photos figure,.story-panel,.faq details,.info-panel>div,.section-head{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 52%}
+.section-head h2,.page-intro h1{animation:heading-in linear backwards;animation-timeline:view();animation-range:entry 0% entry 45%}
+.service-icon{animation:icon-pop linear backwards;animation-timeline:view();animation-range:entry 10% entry 62%}
+.home-hero .hero-photo img{animation:print-settle 2.2s var(--ease) .2s both,parallax linear both;animation-timeline:auto,scroll(root);animation-range:normal,0 70vh;animation-composition:replace,add}
+.home-hero::before{content:"";position:absolute;inset:-90px 0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(36,85,65,.06) 0 1px,transparent 1px 14px);animation:drift linear both;animation-timeline:scroll(root);animation-range:0 100vh;mask-image:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent)}
+.home-hero{position:relative}
 /* dünner Fortschrittsbalken oben */
 @keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 body::before{content:"";position:fixed;inset:0 0 auto 0;height:3px;background:var(--green);transform-origin:left;transform:scaleX(0);z-index:50;pointer-events:none;animation:progress linear both;animation-timeline:scroll(root)}
@@ -40,12 +58,17 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:3px;background:va
 /* Hover und Druck: Rückmeldung, die man spürt, aber kaum sieht */
 .button,.cards article,.machine-photos figure,.story-panel,.mark{transition:transform .25s var(--ease),box-shadow .25s var(--ease),background-color .2s,border-color .2s,color .2s}
 .button span[aria-hidden],.text-link span[aria-hidden]{display:inline-block;transition:transform .25s var(--ease)}
-.button:active{transform:scale(.98)}
+.button:active{transform:scale(.94)}
 @media (hover:hover){
 .button:hover span[aria-hidden],.text-link:hover span[aria-hidden]{transform:translateX(4px)}
-.button.primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(36,85,65,.7)}
-.cards article:hover,.machine-photos figure:hover,.story-panel:hover{transform:translateY(-3px);box-shadow:0 14px 28px -20px rgba(36,85,65,.55);border-color:#b9c8b6}
-.brand:hover .mark{transform:rotate(-8deg) scale(1.06)}
+.button.primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 14px 24px -10px rgba(36,85,65,.75)}
+.button.primary{background-image:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:250% 100%;background-position:130% 0;transition:background-position .7s var(--ease),transform .3s var(--spring),box-shadow .25s}
+.button.primary:hover{background-image:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-position:-30% 0}
+.cards article:hover,.machine-photos figure:hover,.story-panel:hover{transform:translateY(-8px) rotate(-.4deg);box-shadow:0 26px 36px -24px rgba(36,85,65,.7);border-color:#8fa88c}
+.cards article:hover .service-icon{transform:rotate(-10deg) scale(1.18)}
+.service-icon{transition:transform .35s var(--spring)}
+.brand:hover .mark{transform:rotate(-18deg) scale(1.15)}
+.brand .mark{animation:float 5s ease-in-out 2s infinite}
 }
 
 /* Ergebnis- und Hinweisfelder erscheinen, statt plötzlich da zu sein */
