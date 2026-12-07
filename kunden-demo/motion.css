@@ -48,8 +48,12 @@ footer strong{color:#f8f2e7}
 .rh-stamp svg{width:clamp(72px,14vw,112px);filter:drop-shadow(0 12px 19px #061b16b8)}
 .rh-stamp span{font-size:.7rem;letter-spacing:.37em;font-weight:720;padding-left:.37em}
 .rh-stamp::after{content:"";height:1px;width:66px;background:linear-gradient(90deg,transparent,#e0bd88,transparent)}
-.rh-stage:is(.rh-enter,.rh-leave){display:grid}
-.rh-enter{animation:rh-reveal 580ms cubic-bezier(.62,0,.24,1) both}
+.rh-stage:is(.rh-enter,.rh-ready,.rh-leave){display:grid}
+.rh-enter{animation:rh-reveal 930ms cubic-bezier(.62,0,.24,1) both}
+/* Beim ersten Bild bleibt die Bühne stehen. Der Start wartet nicht auf Fotos. */
+.rh-ready{animation:rh-ready-limit 1ms linear 1400ms forwards}
+.rh-ready .rh-stamp{opacity:0}
+@keyframes rh-ready-limit{to{visibility:hidden}}
 .rh-enter svg polygon{animation:rh-assemble 300ms var(--rh-ease) both}
 .rh-enter polygon:nth-child(2){animation-delay:28ms}
 .rh-enter polygon:nth-child(3){animation-delay:56ms}
@@ -59,13 +63,13 @@ footer strong{color:#f8f2e7}
 .rh-enter .rh-stamp span,.rh-enter .rh-stamp::after{animation:rh-text 260ms var(--rh-ease) 55ms both}
 .rh-leave{animation:rh-cover 165ms cubic-bezier(.52,.08,.28,.98) both}
 @keyframes rh-cover{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
-@keyframes rh-reveal{0%,44%{clip-path:inset(0);visibility:visible}99%{clip-path:inset(0 0 100%);visibility:visible}100%{clip-path:inset(0 0 100%);visibility:hidden}}
+@keyframes rh-reveal{0%,64%{clip-path:inset(0);visibility:visible}99%{clip-path:inset(0 0 100%);visibility:visible}100%{clip-path:inset(0 0 100%);visibility:hidden}}
 @keyframes rh-assemble{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes rh-text{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes rh-content{from{opacity:.82;transform:translateY(13px)}to{opacity:1;transform:none}}
 @keyframes rh-photo{from{transform:scale(1.045)}to{transform:none}}
-.hero-copy,.page-intro{animation:rh-content 490ms var(--rh-ease) 260ms both}
-.hero-photo img{animation:rh-photo 860ms var(--rh-ease) 215ms both}
+.hero-copy,.page-intro{animation:rh-content 490ms var(--rh-ease) 530ms both}
+.hero-photo img{animation:rh-photo 860ms var(--rh-ease) 440ms both}
 .rh-arrived:not(:focus-within){animation:rh-content 430ms var(--rh-ease) both}
 .button,.cards article,.printer-card,.story-panel{transition:transform 230ms var(--rh-ease),box-shadow 230ms var(--rh-ease),background-color 170ms,border-color 170ms}
 .button:active{transform:scale(.985)}

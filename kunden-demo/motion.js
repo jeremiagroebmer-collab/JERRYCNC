@@ -6,23 +6,38 @@ if(preference.matches)return;
 const stage=document.querySelector('.rh-stage');
 if(!stage)return;
 const folder=new URL('./',location.href);
+const release='studio2';
 const pages=new Set(['','index.html','leistungen.html','maschinen.html','ueber-uns.html','anfrage.html','status.html','datenschutz.html']);
 const canonical=url=>url.pathname.endsWith('/index.html')?url.pathname.slice(0,-10):url.pathname;
-let pending=null,leaveTimer,resetTimer;
+const paramsWithoutRelease=url=>{
+  const params=new URLSearchParams(url.search);params.delete('auftritt');params.sort();return params.toString();
+};
+let pending=null,leaveTimer,resetTimer,revealFrame;
+const arm=()=>{
+  cancelAnimationFrame(revealFrame);
+  stage.classList.remove('rh-enter','rh-leave');
+  stage.classList.add('rh-ready');
+  revealFrame=requestAnimationFrame(()=>{
+    revealFrame=requestAnimationFrame(()=>{
+      if(!preference.matches)stage.classList.replace('rh-ready','rh-enter');
+    });
+  });
+};
 const reset=()=>{
   clearTimeout(leaveTimer);clearTimeout(resetTimer);
   pending=null;stage.classList.remove('rh-leave');
 };
-window.addEventListener('pagehide',reset);
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(revealFrame);reset()});
 window.addEventListener('pageshow',e=>{
   if(!e.persisted||preference.matches)return;
   reset();
-  stage.classList.remove('rh-enter');
-  void stage.offsetWidth;
-  stage.classList.add('rh-enter');
+  arm();
 });
+arm();
 preference.addEventListener?.('change',()=>{
   const next=pending;
+  cancelAnimationFrame(revealFrame);
+  stage.classList.remove('rh-ready','rh-enter');
   reset();
   if(next)location.assign(next);
 });
@@ -33,16 +48,19 @@ document.addEventListener('click',e=>{
   const url=new URL(a.href,location.href);
   if(url.origin!==location.origin||!url.pathname.startsWith(folder.pathname)||!pages.has(url.pathname.slice(folder.pathname.length)))return;
   const here=new URL(location.href);
-  if(canonical(url)===canonical(here)&&url.search===here.search){
+  if(canonical(url)===canonical(here)&&paramsWithoutRelease(url)===paramsWithoutRelease(here)){
     // Anker oder aktuelles Menü: nativ, und keinen alten Klick nachträglich ausführen.
     reset();
     return;
   }
+  // GitHub Pages kann altes HTML noch mehrere Minuten aus dem Cache ausliefern.
+  url.searchParams.set('auftritt',release);
   e.preventDefault();
   if(pending){pending=url.href;return}
   clearTimeout(resetTimer);
   pending=url.href;
-  stage.classList.remove('rh-enter');
+  cancelAnimationFrame(revealFrame);
+  stage.classList.remove('rh-ready','rh-enter');
   stage.classList.add('rh-leave');
   leaveTimer=setTimeout(()=>{
     const next=pending;pending=null;
