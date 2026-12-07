@@ -25,3 +25,12 @@ assert.throws(()=>P.estimate({volumeMm3:1,size:[1,1,1]},1,''),/klein|geschlossen
 assert.ok(P.estimate({volumeMm3:50000,size:[400,10,10]},1,'').warnings.some(w=>w.includes('größer')));
 assert.throws(()=>P.fromBuffer({byteLength:26*1024*1024},1,''),/25 MB/);
 console.log('PASS: Sofortpreis (STL binär und ASCII, Volumen, Preisspanne, Warnungen).');
+{
+ const fs=require('node:fs'),path=require('node:path');
+ const read=name=>fs.readFileSync(path.join(__dirname,'..','kunden-demo',name),'utf8');
+ for(const page of ['index.html','leistungen.html','anfrage.html']){
+   assert.match(read(page),/anfrage\.html\?leistung=print&amp;sofortpreis=1#stl-field/);
+ }
+ assert.match(read('anfrage.html'),/id="stl-field"/);
+ assert.match(read('demo.js'),/if\(priceRequested\)\{id\('quantity'\)\.value='';details\.open=true/);
+}
