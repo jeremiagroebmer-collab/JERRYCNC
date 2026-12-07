@@ -60,20 +60,16 @@ details::details-content{block-size:0;overflow:clip;transition:block-size .3s va
 details[open]::details-content{block-size:auto}
 }
 
-/* Einstieg (einmal pro Sitzung) und Seitenwechsel: nur weiches Ein- und Ausblenden */
+/* Jeder Seitenwechsel und jedes Öffnen: Logo blendet kurz ein und aus */
 html.rh-cover{overflow:hidden}
-html.rh-cover::before{content:"";position:fixed;inset:0;background:#0a2f2c;z-index:9998}
-html.rh-cover.rh-light::before{background:#faf7ef}
+html.rh-cover::before{content:"";position:fixed;inset:0;background:#faf7ef;z-index:9998}
 html.rh-cover .home-hero *,html.rh-cover .home-hero *::after,html.rh-cover .rh-wi,html.rh-cover .page-intro>*,html.rh-cover .hero:not(.home-hero) .hero-copy>*{animation-play-state:paused!important}
-.rh-overlay{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0a2f2c;opacity:1;transition:opacity .7s ease}
-.rh-intro{pointer-events:auto;cursor:pointer}
-.rh-intro.rh-open{opacity:0;pointer-events:none}
-.rh-cube{width:64px;height:64px;opacity:0;transform:scale(.92);animation:cube-in .8s var(--ease) .1s forwards}
-.rh-word{width:168px;height:21.5px;background:#fff;opacity:0;-webkit-mask:url(wortmarke.svg) center/contain no-repeat;mask:url(wortmarke.svg) center/contain no-repeat;animation:fade-in .8s ease .45s forwards}
-.rh-fade{background:#faf7ef;opacity:0;transition:opacity .22s ease}
-.rh-fade.rh-close{opacity:1}
-.rh-fade.rh-covered{opacity:1;transition:opacity .4s ease}
-.rh-fade.rh-covered.rh-open{opacity:0}
-@keyframes cube-in{to{opacity:1;transform:none}}
-@keyframes fade-in{to{opacity:.92}}
+.rh-overlay{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#faf7ef}
+.rh-cube{width:64px;height:64px}
+.rh-fade{opacity:0;transition:opacity .3s ease}
+.rh-fade .rh-cube{opacity:0;transform:scale(.9);transition:opacity .3s ease,transform .4s var(--ease)}
+.rh-fade.rh-close{opacity:1}.rh-fade.rh-close .rh-cube{opacity:1;transform:none}
+.rh-fade.rh-covered{opacity:1;transition:opacity .5s ease}
+.rh-fade.rh-covered .rh-cube{opacity:1;transform:none}
+.rh-fade.rh-covered.rh-open{opacity:0}.rh-fade.rh-covered.rh-open .rh-cube{opacity:0;transform:scale(1.08);transition:opacity .35s ease,transform .5s ease}
 }

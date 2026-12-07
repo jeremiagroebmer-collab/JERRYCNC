@@ -1,6 +1,5 @@
 /* Rohling Kundenseite: Bewegung, ruhig und überall gleich.
-   1. Einstieg: einmal pro Sitzung blendet das Logo weich ein und aus.
-   2. Seitenwechsel: die Seite blendet kurz weich über.
+   1. Jeder Seitenwechsel und jedes Öffnen: Logo blendet kurz ein und wieder aus.
    3. Überschriften: Wort für Wort, von unten nach oben.
    4. Inhalte: erscheinen beim Scrollen, immer auf dieselbe Art.
    Bei "Bewegung reduzieren" macht dieses Skript nichts. */
@@ -8,28 +7,19 @@
 'use strict';
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const de=document.documentElement,mk=(c,t)=>{const e=document.createElement(t||'div');e.className=c;return e};
-let S=null;try{S=window.sessionStorage}catch(e){}
-const get=k=>{try{return S&&S.getItem(k)}catch(e){return null}},set=(k,v)=>{try{S&&S.setItem(k,v)}catch(e){}},del=k=>{try{S&&S.removeItem(k)}catch(e){}};
-let mode=null;
-if(!get('rohling-intro')){mode='intro';set('rohling-intro','1')}else if(get('rohling-wipe')){mode='wipe';del('rohling-wipe')}
-if(mode)de.classList.add('rh-cover');if(mode==='wipe')de.classList.add('rh-light');
-let ov=null,cleared=!mode;const waiting=[];
+const mode='arrive';
+de.classList.add('rh-cover','rh-light');
+let ov=null,cleared=false;const waiting=[];
 const release=()=>{if(cleared)return;cleared=true;de.classList.remove('rh-cover','rh-light');waiting.splice(0).forEach(f=>f())};
 const whenClear=f=>cleared?f():waiting.push(f);
 const drop=()=>{if(ov){ov.remove();ov=null}release()};
-function intro(){
- ov=mk('rh-overlay rh-intro');ov.setAttribute('aria-hidden','true');
- const i=mk('rh-cube','img');i.src='logo.svg';i.alt='';i.width=64;i.height=64;ov.append(i,mk('rh-word'));document.body.append(ov);
- let done=false;const open=()=>{if(done)return;done=true;ov.classList.add('rh-open');release();setTimeout(drop,800)};
- const t=setTimeout(open,1700);ov.addEventListener('pointerdown',()=>{clearTimeout(t);open()});addEventListener('keydown',()=>{clearTimeout(t);open()},{once:true});
-}
+const veil=c=>{const o=mk('rh-overlay rh-fade '+c);o.setAttribute('aria-hidden','true');const i=mk('rh-cube','img');i.src='logo.svg';i.alt='';i.width=64;i.height=64;o.append(i);document.body.append(o);return o};
 function arrive(){
- ov=mk('rh-overlay rh-fade rh-covered');ov.setAttribute('aria-hidden','true');document.body.append(ov);
- release();requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.classList.add('rh-open');setTimeout(drop,500)}));
+ ov=veil('rh-covered');release();
+ setTimeout(()=>{if(ov){ov.classList.add('rh-open');setTimeout(drop,600)}},450);
 }
 function leave(url){
- if(ov)return;ov=mk('rh-overlay rh-fade');ov.setAttribute('aria-hidden','true');document.body.append(ov);
- void ov.offsetWidth;ov.classList.add('rh-close');set('rohling-wipe','1');setTimeout(()=>{location.href=url},240);
+ if(ov)return;ov=veil('');void ov.offsetWidth;ov.classList.add('rh-close');setTimeout(()=>{location.href=url},320);
 }
 // Überschriften: jedes Wort steigt aus einer Maske auf
 function words(h){
@@ -59,10 +49,11 @@ function links(){
   e.preventDefault();leave(u.href)});
 }
 function start(){
- if(mode==='intro')intro();else if(mode==='wipe')arrive();
+ arrive();
  words(document.querySelector('h1'));whenClear(reveal);links();
  setTimeout(()=>{if(de.classList.contains('rh-cover'))drop()},4500);
 }
 addEventListener('pageshow',e=>{if(e.persisted)drop()});
+setTimeout(()=>{if(de.classList.contains('rh-cover'))drop()},3000);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
