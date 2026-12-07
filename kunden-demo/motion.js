@@ -1,6 +1,6 @@
 /* Rohling Kundenseite: Bewegung, ruhig und überall gleich.
-   1. Einstieg: einmal pro Sitzung öffnet sich ein Vorhang mit dem Logo.
-   2. Seitenwechsel: ein Vorhang fährt hoch und wieder weg.
+   1. Einstieg: einmal pro Sitzung blendet das Logo weich ein und aus.
+   2. Seitenwechsel: die Seite blendet kurz weich über.
    3. Überschriften: Wort für Wort, von unten nach oben.
    4. Inhalte: erscheinen beim Scrollen, immer auf dieselbe Art.
    Bei "Bewegung reduzieren" macht dieses Skript nichts. */
@@ -12,25 +12,24 @@ let S=null;try{S=window.sessionStorage}catch(e){}
 const get=k=>{try{return S&&S.getItem(k)}catch(e){return null}},set=(k,v)=>{try{S&&S.setItem(k,v)}catch(e){}},del=k=>{try{S&&S.removeItem(k)}catch(e){}};
 let mode=null;
 if(!get('rohling-intro')){mode='intro';set('rohling-intro','1')}else if(get('rohling-wipe')){mode='wipe';del('rohling-wipe')}
-if(mode)de.classList.add('rh-cover');
-const cube=()=>{const i=mk('rh-cube','img');i.src='logo.svg';i.alt='';i.width=76;i.height=76;return i};
+if(mode)de.classList.add('rh-cover');if(mode==='wipe')de.classList.add('rh-light');
 let ov=null,cleared=!mode;const waiting=[];
-const release=()=>{if(cleared)return;cleared=true;de.classList.remove('rh-cover');waiting.splice(0).forEach(f=>f())};
+const release=()=>{if(cleared)return;cleared=true;de.classList.remove('rh-cover','rh-light');waiting.splice(0).forEach(f=>f())};
 const whenClear=f=>cleared?f():waiting.push(f);
 const drop=()=>{if(ov){ov.remove();ov=null}release()};
 function intro(){
  ov=mk('rh-overlay rh-intro');ov.setAttribute('aria-hidden','true');
- const c=mk('rh-center');c.append(cube(),mk('rh-word'),mk('rh-bar'));ov.append(mk('rh-half rh-top'),mk('rh-half rh-bot'),c);document.body.append(ov);
- let done=false;const open=()=>{if(done)return;done=true;ov.classList.add('rh-open');release();setTimeout(drop,1100)};
- const t=setTimeout(open,2100);ov.addEventListener('pointerdown',()=>{clearTimeout(t);open()});addEventListener('keydown',()=>{clearTimeout(t);open()},{once:true});
+ const i=mk('rh-cube','img');i.src='logo.svg';i.alt='';i.width=64;i.height=64;ov.append(i,mk('rh-word'));document.body.append(ov);
+ let done=false;const open=()=>{if(done)return;done=true;ov.classList.add('rh-open');release();setTimeout(drop,800)};
+ const t=setTimeout(open,1700);ov.addEventListener('pointerdown',()=>{clearTimeout(t);open()});addEventListener('keydown',()=>{clearTimeout(t);open()},{once:true});
 }
 function arrive(){
- ov=mk('rh-overlay rh-wipe rh-covered');ov.setAttribute('aria-hidden','true');const c=mk('rh-center');c.append(cube());ov.append(mk('rh-sheet'),c);document.body.append(ov);
- release();requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.classList.add('rh-open');setTimeout(drop,900)}));
+ ov=mk('rh-overlay rh-fade rh-covered');ov.setAttribute('aria-hidden','true');document.body.append(ov);
+ release();requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.classList.add('rh-open');setTimeout(drop,500)}));
 }
 function leave(url){
- if(ov)return;ov=mk('rh-overlay rh-wipe');ov.setAttribute('aria-hidden','true');const c=mk('rh-center');c.append(cube());ov.append(mk('rh-sheet'),c);document.body.append(ov);
- void ov.offsetWidth;ov.classList.add('rh-close');set('rohling-wipe','1');setTimeout(()=>{location.href=url},620);
+ if(ov)return;ov=mk('rh-overlay rh-fade');ov.setAttribute('aria-hidden','true');document.body.append(ov);
+ void ov.offsetWidth;ov.classList.add('rh-close');set('rohling-wipe','1');setTimeout(()=>{location.href=url},240);
 }
 // Überschriften: jedes Wort steigt aus einer Maske auf
 function words(h){
