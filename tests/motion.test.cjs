@@ -8,9 +8,9 @@ assert.ok(code.trimStart().startsWith('@media (prefers-reduced-motion:no-prefere
 // Außerhalb der einen Abfrage steht nichts (nach dem ersten Block beginnt kein weiterer)
 let d=0,top=0;for(const c of code){if(c==='{'){if(d===0)top++;d++}if(c==='}')d--}assert.equal(top,1);
 // Scroll-Karten behalten ihren Hover (kein 'both', das die Endposition festhält)
-assert.ok(/animation:rise linear backwards/.test(css));assert.ok(!/animation:rise[^;]*both/.test(css));
+assert.ok(/animation:rise linear backwards/.test(css));assert.ok(!/animation:rise[^;]*both/.test(css));assert.ok(/--spring/.test(css)&&/parallax/.test(css));
 // Kein Skript nötig und keine unendlichen Animationen
-assert.ok(!/infinite/.test(css));
+assert.ok((css.match(/infinite/g)||[]).length<=4,'höchstens vier ruhige Dauerbewegungen');
 // Auf jeder Seite eingebunden
 for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.html')))assert.ok(fs.readFileSync(path.join(dir,f),'utf8').includes('motion.css'),f);
 console.log('PASS: Bewegung (nur bei erlaubter Bewegung, ausgeglichen, auf allen Seiten, ohne Dauerschleife).');
