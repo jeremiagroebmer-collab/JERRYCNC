@@ -43,7 +43,7 @@
   let stl=null;
   const clearStl=()=>{stl=null;const f=id('stl-file');if(f)f.value='';const r=id('stl-result');if(r){r.textContent='';r.dataset.error=''}};
   const showStl=async()=>{const r=id('stl-result'),f=id('stl-file').files[0];stl=null;r.dataset.error='';if(!f){r.textContent='';return}
-    try{if(!window.CncPreis)throw Error('Die Preisschätzung ist gerade nicht verfügbar.');const buf=await f.arrayBuffer(),e=CncPreis.fromBuffer(buf,id('quantity').value,material.value);stl={file:f.name,est:e};
+    try{if(!window.CncPreis)throw Error('Die Preisschätzung ist gerade nicht verfügbar.');const buf=await f.arrayBuffer();if(select.value!=='print'||id('stl-file').files[0]!==f)return;const e=CncPreis.fromBuffer(buf,id('quantity').value,material.value);stl={file:f.name,est:e};
       r.textContent='Grobe Schätzung: '+e.min+' bis '+e.max+' € netto für '+e.quantity+' Stück ('+e.material+', ca. '+e.size.join(' × ')+' mm). Richtwert, nicht verbindlich. Den festen Preis nennen wir nach Prüfung.'+(e.warnings.length?' '+e.warnings.join(' '):'')}
     catch(er){r.dataset.error='true';r.textContent=er.message}};
   const refresh=()=>{
@@ -59,14 +59,17 @@
   for(const a of document.querySelectorAll('[data-service]'))a.addEventListener('click',()=>{select.value=a.dataset.service;refresh();});
   const params = new URLSearchParams(location.search);
   const adviceRequested = params.get('hilfe') === '1';
+  const priceRequested = params.get('sofortpreis') === '1';
   const kinds={einzelteil:'Einzelteil',prototyp:'Prototyp',kleinserie:'Kleinserie'};if(kinds[params.get('art')])id('kind').value=params.get('art');
-  const initialService = adviceRequested ? '' : params.get('leistung');
+  const initialService = priceRequested ? 'print' : adviceRequested ? '' : params.get('leistung');
   const explicitService=Object.hasOwn(tests,initialService);
-  let editedService=false;
+  let editedService=false,editedQty=false;
+  id('quantity').addEventListener('input',()=>{editedQty=true});
   document.getElementById('advice-request').hidden = !adviceRequested;
   if (explicitService) select.value = initialService;
   else if(adviceRequested)select.value='';
   if (adviceRequested) { id('file').value=''; id('quantity').value='1'; }
+  if(priceRequested){id('quantity').value='';details.open=true;}
   refresh();
   toggleCompany();
   select.addEventListener('change',()=>{editedService=true;refresh()});id('stl-file').addEventListener('change',showStl);id('quantity').addEventListener('change',()=>{if(stl)showStl()});material.addEventListener('change',()=>{if(stl)showStl()});
@@ -148,6 +151,20 @@
   };
   for(const r of form.elements.mode)r.addEventListener('change',modeChanged);
   modeChanged();
+  const bringPriceIntoView=()=>{
+    details.open=true;
+    id('stl-field').scrollIntoView({block:'center',behavior:'instant'});
+  };
+  if(priceRequested && location.hash==='#stl-field')requestAnimationFrame(bringPriceIntoView);
+  id('open-instant-price').addEventListener('click',e=>{
+    if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    e.preventDefault();
+    select.value='print';editedService=true;
+    if(!live()&&!editedQty&&id('quantity').value==='12')id('quantity').value='';
+    refresh();bringPriceIntoView();
+    id('stl-field').focus({preventScroll:true});
+    if(stl)showStl();
+  });
   form.addEventListener('invalid',e=>{if(details.contains(e.target))details.open=true},true);
   for(const key of ['cname','description'])id(key).addEventListener('input',()=>id(key).setCustomValidity(''));
   form.addEventListener('submit',e=>{
