@@ -617,13 +617,13 @@ Ein Programm bleibt mit seinem Arbeitsschritt und dessen Nachfolgern verbunden.
 
 **Weg:** Arbeit & Termine → Arbeitsgänge & Termine
 
-Kritische Arbeit zuerst sehen und direkt erkennen, was fehlt.
+Im Arbeitsvorrat siehst du die Vorgänge je Arbeitsplatz, wie in einer SAP-Arbeitsliste.
 
 1. Arbeit & Termine → Arbeitsgänge & Termine öffnen. Oben stehen Knöpfe für Alle und jeden Arbeitsplatz mit Ampelpunkt und Zahl der offenen Arbeitsgänge.
-2. Einen Arbeitsplatz wählen. Du siehst die Ampel mit den Gründen, den Fortschritt und viele Kennzahlen wie Auslastung, Plan offen und gebuchte Zeit.
+2. Einen Arbeitsplatz wählen. Mit Offen, Start fällig, Läuft oder Fertig wechselst du den Status. Die Suche findet Auftrag, Zeichnungsnummer, Kunde und Vorgang.
 3. Die Tabelle darunter hat für jeden Bereich eigene Spalten: Fräsen zeigt Werkzeuge hergerichtet, Material zugeschnitten, Programm gemacht und Programm neu (!). Säge, Programmierung, Prüfen, Verpacken und Versand haben ihre eigenen Spalten.
 4. Spätestens starten wird vom Liefertermin rückwärts gerechnet. Säge und Programm liegen vor der Fräse und müssen früher beginnen. Feiertage, Betriebsurlaub und Wartezeiten sind eingerechnet.
-5. Tippe auf Kritisch, Prüfen oder Bereit zum Filtern. Am Handy steht der Grund direkt auf der Karte. Unter Alle Prüfschritte als Tabelle siehst du jede Prüfung. In der Tabelle kannst du sortieren und Spalten wählen.
+5. Tippe auf Kritisch, Prüfen oder Bereit zum Filtern. Am Handy steht der Grund direkt auf der Karte. Einzelprüfungen zeigen getrennt, was bei Material, Werkzeug, Zeichnung, Programm und Termin los ist. In der Tabelle kannst du sortieren und Spalten wählen.
 6. Kapazität einstellen setzt Stunden pro Tag und Arbeitstage pro Woche je Arbeitsplatz. Betriebsurlaub & Feiertage in der Ansicht Alle trägt Stillstandstage ein.
 
 **Hinweis:** Rot mit ! heißt kritisch, Gelb mit ~ heißt prüfen, Grün mit Haken heißt bereit. Grau steht für nicht eingeplant oder nicht nötig. Der wichtigste Grund steht direkt an der Ampel. Auf der Startseite zeigt Heute muss starten alle Arbeitsgänge, die heute oder früher beginnen müssen.

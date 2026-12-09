@@ -212,6 +212,20 @@ function analyze(db,today,wf){
   const order=(a,b)=>RANK[b.light]-RANK[a.light]||a.name.localeCompare(b.name,'de');
   return {places:places.sort(order),today};
 }
-const api={analyze,hoursOf,placeName,classify,latestStarts,workBack,easter,isHoliday,closedSet,calendar};
+const queueText=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss');
+function queueRows(rows,{query='',lane='open',today=''}={}){
+  const words=queueText(query).trim().split(/\s+/).filter(Boolean);
+  return list(rows).filter(r=>{
+    const running=!r.done&&(r.p.status==='Läuft'||/^Läuft/.test(r.state));
+    if(lane==='done'?!r.done:r.done)return false;
+    if(lane==='running'&&!running)return false;
+    if(lane==='start'&&(running||!today||![r.ls,r.due].some(d=>d&&d<=today)))return false;
+    if(!words.length)return true;
+    const o=r.order||{},p=r.p;
+    const line=queueText([o.number,p.order,o.customer,o.title,o.partNumber,p.number,p.title,r.place].join(' '));
+    return words.every(w=>line.includes(w));
+  });
+}
+const api={analyze,queueRows,hoursOf,placeName,classify,latestStarts,workBack,easter,isHoliday,closedSet,calendar};
 if(typeof module!=='undefined')module.exports=api;root.CncWorkplace=api;
 })(typeof window!=='undefined'?window:globalThis);

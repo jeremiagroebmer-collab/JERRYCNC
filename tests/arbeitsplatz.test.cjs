@@ -101,3 +101,17 @@ if(r){assert.ok(Array.isArray(r.hints));assert.ok(!r.reasons.includes('Zeit nich
  const bad={...base,machines:[{...base.machines[0],status:'Störung'}]};
  eq(get(bad).reasons[0],'Maschine gestört');
 }
+
+// Arbeitsvorrat: Status und Suche sind unabhängig von der Farbe.
+{
+ const q=(p,extra={})=>({p:{status:'Geplant',title:p},checks:{},place:'Fräse',order:{number:'QA-006',partNumber:'100-ABC',customer:'Müller'},...extra});
+ const all=[q('Bohren',{ls:today,light:'red'}),q('Fräsen',{ls:today,state:'Läuft gerade',light:'red'}),q('Prüfen',{due:'2026-11-24',light:'yellow'}),q('Reinigen',{ls:'2026-11-26',light:'green'}),q('Verpacken',{done:true,light:'done',ls:today})];
+ const v=(lane,query='')=>W.queueRows(all,{lane,query,today}).map(r=>r.p.title);
+ assert.deepEqual(v('open'),['Bohren','Fräsen','Prüfen','Reinigen']);
+ assert.deepEqual(v('start'),['Bohren','Prüfen']);
+ assert.deepEqual(v('running'),['Fräsen']);
+ assert.deepEqual(v('done'),['Verpacken']);
+ assert.deepEqual(v('open','muller 100-abc FRASEN'),['Fräsen']);
+ assert.deepEqual(v('open','unbekannt'),[]);
+ assert.deepEqual(v('start','Reinigen'),[]);
+}
