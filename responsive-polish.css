@@ -55,3 +55,19 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 .wp-due>span{display:grid;justify-items:start;gap:4px}.wp-due>span small{color:var(--muted)}
 @media(hover:hover){.wp-card:hover{background:var(--surface-2);border-color:var(--signal,var(--accent))}}
 @media(max-width:699px){.wp-chips{max-height:154px;overflow:auto}.wp-table-detail .wp-table-wrap{margin:8px 0}.wp-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Arbeitsvorrat: Arbeitsplatz, Vorgangsstatus und Ampel sind getrennte Filter. */
+.wp-worklist-tools{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);margin:14px 0;min-width:0}
+.wp-worklist-tools label{font-weight:730;font-size:.81rem;margin-bottom:5px}
+.wp-search{display:flex;align-items:center;gap:7px;max-width:680px}.wp-search input{width:100%;min-width:0;min-height:44px;background:var(--surface);color:var(--ink)}.wp-search button{min-height:44px;flex-shrink:0}
+.wp-lanes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.wp-lanes button{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-weight:700;font-size:.82rem}
+.wp-lanes button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.wp-lanes button[aria-pressed=true] .wp-count{background:var(--surface);color:var(--ink)}
+.wp-results{margin:8px 0 0}.wp-worklist-tools .wp-filter{margin:8px 0 0}.wp-worklist-tools .wp-filter button{background:var(--surface)}.wp-worklist-tools .wp-filter button[aria-pressed=true]{background:var(--accent-soft)}
+.wp-place-details{margin:16px 0}.wp-place-details>summary{cursor:pointer;font-size:.91rem;font-weight:650;padding:7px 0}.wp-place-details .wp-cards{margin-top:8px}
+.wp-issues:empty{display:none}.wp-issues{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-width:240px}.wp-issue{border:1px solid var(--line);border-radius:6px;padding:2px 4px;line-height:1}.wp-issue .wp-pill{font-size:.72rem;gap:3px}.wp-issue .wp-signal{width:1rem;height:1rem;font-size:.68rem}
+.wp-check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:5px;padding:0;list-style:none;margin:5px 0}
+.wp-check-grid li{border:1px solid var(--line);border-radius:7px;padding:6px;min-width:0;overflow-wrap:anywhere}
+.wp-check-grid small{margin-top:4px;font-size:.74rem;line-height:1.35}
+@media(max-width:699px){.wp-worklist-tools{padding:10px}.wp-lanes button{flex:1 1 43%;justify-content:space-between}.wp-search input{font-size:16px}}
