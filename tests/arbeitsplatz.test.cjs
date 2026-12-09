@@ -79,3 +79,25 @@ console.log('PASS: Ampel Werkzeugbestand und Materialmenge.')}
 // Ampel: fehlende Zeitplanung ist nur ein Hinweis und färbt den Arbeitsgang nicht gelb
 {const A=require('../arbeitsplatz.js'),r=A.analyze({machines:[{id:'m',title:'M1',status:'Bereit'}],orders:[{id:'o',number:'A1',due:'2099-01-01',status:'In Arbeit'}],planning:[{id:'p',orderId:'o',order:'A1',title:'Fräsen',machine:'M1',status:'Offen'}]},'2026-12-02',null).places.flatMap(x=>x.steps)[0];
 if(r){assert.ok(Array.isArray(r.hints));assert.ok(!r.reasons.includes('Zeit nicht geplant'));console.log('PASS: Ampel Hinweise getrennt.')}}
+
+// Ampel: Reservierungen anderer Aufträge zählen nicht; eigene und Entnahmen schon.
+{
+ const {strictEqual: eq,match}=assert;
+ const base={...ok, orders:[{...o,quoteMaterialQty:5,quoteScrap:20}], materials:[{id:'m1',title:'Alu',qty:10,reserved:6,unit:'kg'}]};
+ const get=d=>W.analyze(d,today,wf).places[0].steps[0];
+ eq(get(base).checks.material.light,'yellow');match(get(base).checks.material.text,/2 kg fehlen/);
+ const own={...base,orders:[{...base.orders[0],reservations:[{materialId:'m1',qty:3}]}]};
+ eq(get(own).checks.material.light,'green');
+ eq(get({...base,materials:[{id:'m1',title:'Alu',qty:''}]}).checks.material.light,'yellow');
+ match(get({...base,materials:[]}).checks.material.text,/fehlt im Lager/);
+ const used={...base,materials:[{id:'m1',title:'Alu',qty:0}],inventory:[{order:'A1',type:'Entnahme',materialId:'m1',qty:6}]};
+ eq(get(used).checks.material.light,'green');match(get(used).checks.material.text,/bereits entnommen/);
+ const noMat={...base,orders:[{...base.orders[0],noMaterial:true}]};
+ eq(get(noMat).checks.material.light,'na');
+ const urgent={...base,planning:[{...base.planning[0],date:today}]};
+ eq(get(urgent).checks.material.light,'red');
+ const hint={...own,planning:[{...base.planning[0],date:''}]};
+ const r=get(hint);eq(r.light,'green');assert.ok(r.hints.includes('Kein Termin'));assert.ok(!r.waiting.includes('Kein Termin'));
+ const bad={...base,machines:[{...base.machines[0],status:'Störung'}]};
+ eq(get(bad).reasons[0],'Maschine gestört');
+}

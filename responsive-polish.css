@@ -28,3 +28,30 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 @media(max-width:380px){header{padding-inline:12px;gap:8px}.header-tools{gap:4px}.header-search,.header-tools .icon-button{width:40px;min-width:40px}.brand{font-size:1.1rem}.cloud-status>button{padding-inline:10px}.overview-numbers{grid-template-columns:1fr}.overview-numbers button{min-height:80px}.tool-tile b{font-size:.8125rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{header,#sidebar,.bottom{display:none!important}.shell{display:block}main{padding:0}.card{box-shadow:none}.section-visual{break-inside:avoid}}
+
+/* Rohling · Werkstattampel: Symbol, Text und Farbe funktionieren zusammen. */
+:root{--signal-red:#9e272c;--signal-red-bg:#fae8e8;--signal-yellow:#774b00;--signal-yellow-bg:#fff0d2;--signal-green:#176249;--signal-green-bg:#dff3ea;--signal-na:#485a66;--signal-na-bg:#e9eff2}
+:root[data-theme=dark]{--signal-red:#ffb5b5;--signal-red-bg:#502e33;--signal-yellow:#ffda91;--signal-yellow-bg:#45331e;--signal-green:#a6e7c7;--signal-green-bg:#234338;--signal-na:#c4d2da;--signal-na-bg:#2c3d48}
+.wp-signal-red,.wp-b-red{--signal:var(--signal-red);--signal-bg:var(--signal-red-bg)}
+.wp-signal-yellow,.wp-b-yellow{--signal:var(--signal-yellow);--signal-bg:var(--signal-yellow-bg)}
+.wp-signal-green,.wp-b-green,.wp-signal-done,.wp-b-done{--signal:var(--signal-green);--signal-bg:var(--signal-green-bg)}
+.wp-signal-idle,.wp-signal-na,.wp-b-idle{--signal:var(--signal-na);--signal-bg:var(--signal-na-bg)}
+.wp-signal{display:inline-grid;place-items:center;vertical-align:middle;flex:none;width:1.42rem;height:1.42rem;border-radius:.45rem;color:var(--signal);background:var(--signal-bg);font-size:.92rem;font-weight:800;line-height:1}
+.wp-pill{display:inline-flex;align-items:center;gap:.45rem;color:var(--ink);font-weight:730;font-size:.81rem;line-height:1.2;vertical-align:middle}
+.wp-signal-red{border-radius:50%}.wp-signal-yellow{border-radius:.3rem}.wp-signal-na{background:transparent}
+.wp-sum{gap:7px;margin:12px 0}.wp-sum .wp-pill{padding:5px 9px 5px 5px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.wp-filter{gap:7px;margin:12px 0}.wp-filter button,.wp-chips button{display:inline-flex;align-items:center;gap:6px;min-height:44px;border-radius:10px}
+.wp-filter button[aria-pressed=true],.wp-chips button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wp-count{padding:2px 6px;border-radius:6px;background:var(--surface);font-size:.72rem;color:var(--ink)}
+.wp-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin-bottom:20px}
+.wp-card,.wp-step,.wp-banner{border-left:4px solid var(--signal,var(--line))!important}
+.wp-card{width:100%;min-width:0;gap:11px;padding:13px 15px;box-shadow:0 2px 6px #0000000a}.wp-card .wp-head,.wp-step .wp-head{width:100%;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px}.wp-card .wp-head b,.wp-step b{overflow-wrap:anywhere;min-width:0}
+.wp-card .wp-bar{width:100%;height:5px}.wp-card small{color:var(--muted)}
+.wp-card-reason{font-size:.84rem;line-height:1.45;overflow-wrap:anywhere;color:var(--ink)}
+.wp-banner{background:var(--surface)}.wp-banner>div{min-width:0}.wp-reasons{overflow-wrap:anywhere}.wp-reasons .wp-signal{margin-right:6px}
+.wp-step-reason,.wp-step-start{font-size:.85rem;margin:6px 0;overflow-wrap:anywhere}.wp-step-reason{font-weight:650}.wp-step .actions{gap:6px;margin-top:8px}.wp-step button{min-height:44px}
+.wp-state{min-width:145px}.wp-state small{display:block;white-space:normal;max-width:215px;color:var(--muted);font-size:.76rem;overflow-wrap:anywhere;margin-top:4px}
+.wp-explain,.wp-table-detail,.wp-mobile-list details{font-size:.83rem;margin:8px 0}.wp-explain summary,.wp-table-detail summary,.wp-mobile-list summary{cursor:pointer;padding:7px 0}
+.wp-due>span{display:grid;justify-items:start;gap:4px}.wp-due>span small{color:var(--muted)}
+@media(hover:hover){.wp-card:hover{background:var(--surface-2);border-color:var(--signal,var(--accent))}}
+@media(max-width:699px){.wp-chips{max-height:154px;overflow:auto}.wp-table-detail .wp-table-wrap{margin:8px 0}.wp-info{grid-template-columns:repeat(2,minmax(0,1fr))}}

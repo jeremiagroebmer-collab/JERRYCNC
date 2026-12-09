@@ -77,7 +77,7 @@ function analyze(db,today,wf){
       let reasons=[],hints=[],light='green',nextText='';
       if(done){light='done'}
       else{
-        const urgent=!!due&&due<=today,all=o?orderSteps(o):[];
+        const urgent=(!!due&&due<=today)||(!!ls&&ls<=today),all=o?orderSteps(o):[];
         const stepWhen=q=>{const s=sched.get(q.id);return s?' (muss bis '+dde(s)+' starten)':''};
         const late=(due&&due<today)||(o&&o.due&&o.due<today&&!['Ausgeliefert','Bezahlt'].includes(o.status));
         if(late)C('date','red','Termin überschritten');else if(!due)C('date','yellow','Kein Termin');else C('date','green','Termin ok');
@@ -88,12 +88,28 @@ function analyze(db,today,wf){
         else if(ls===today)C('start','yellow','Muss heute starten');
         else C('start','green','Start spätestens '+dde(ls));
         // Material
-        const mats=list(p.materialIds).map(id=>list(db.materials).find(m=>m.id===id)).filter(Boolean);
-        const empty=mats.filter(m=>known(m.qty)&&Number(m.qty)<=0);
-        if(empty.length)C('material','red','Material leer: '+empty.map(m=>m.title).join(', '));
-        else if(type==='saege'&&o&&o.quoteMaterialId&&known(o.quoteMaterialQty)&&(()=>{const m=list(db.materials).find(x=>x.id===o.quoteMaterialId);return m&&known(m.qty)&&Number(m.qty)<Number(o.quoteMaterialQty)*(1+(Number(o.quoteScrap)||0)/100)})())C('material',urgent?'red':'yellow','Material reicht nicht für den Auftrag');
-        else if(mats.length||(o&&o.quoteMaterialId))C('material','green','Material zugeordnet');
-        else C('material',urgent?'red':'yellow','Material nicht zugeordnet');
+        const ids=[...new Set([...list(p.materialIds),...(o&&!o.noMaterial&&o.quoteMaterialId?[o.quoteMaterialId]:[])])];
+        const mats=ids.map(id=>list(db.materials).find(m=>m.id===id)).filter(Boolean);
+        const materialStatus=m=>{
+          const own=list(o&&o.reservations).filter(r=>r.materialId===m.id).reduce((n,r)=>n+Math.max(0,Number(r.qty)||0),0);
+          const booked=list(db.inventory).filter(x=>o&&o.number&&x.order===o.number&&x.type==='Entnahme'&&(x.materialId===m.id||(!x.materialId&&x.article===(m.number||m.title)))).reduce((n,x)=>n+(Number(x.qty)||0),0);
+          const need=o&&!o.noMaterial&&m.id===o.quoteMaterialId&&known(o.quoteMaterialQty)?Math.max(0,Number(o.quoteMaterialQty)*(1+(Number(o.quoteScrap)||0)/100)-booked):null;
+          const name=m.title||m.number||'Material';
+          if(need===0&&booked>0)return ['green','Material bereits entnommen: '+name];
+          if(!known(m.qty))return ['yellow','Bestand unbekannt: '+name];
+          const stock=Number(m.qty),free=Math.max(0,Math.min(stock,stock-(Number(m.reserved)||0)+own));
+          if(stock<=0)return ['red','Material leer: '+name];
+          if(free<=0)return [urgent?'red':'yellow','Kein freier Bestand: '+name];
+          if(need!==null&&Math.round((need-free)*10000)>0)return [urgent?'red':'yellow','Material reicht nicht: '+name+' · '+((need-free).toFixed(4)*1).toLocaleString('de-DE',{maximumFractionDigits:4})+' '+(m.unit||'Stk.')+' fehlen'];
+          return ['green','Material verfügbar: '+name];
+        };
+        if(!ids.length)C('material',o&&o.noMaterial?'na':urgent?'red':'yellow',o&&o.noMaterial?'Kein Material nötig':'Material nicht zugeordnet');
+        else{
+          const states=mats.map(materialStatus);
+          if(mats.length<ids.length)states.push([urgent?'red':'yellow','Verknüpftes Material fehlt im Lager']);
+          states.sort((a,b)=>RANK[b[0]]-RANK[a[0]]);
+          C('material',states[0][0],states.filter(c=>c[0]!=='green').map(c=>c[1]).join(' · ')||states[0][1]);
+        }
         // Zeichnung
         const hasDrawing=list(p.drawingIds).length>0||(o&&o.partNumber&&list(db.pdm).some(x=>Rp?Rp.norm(x.number)===Rp.norm(o.partNumber):x.number===o.partNumber));
         C('drawing',hasDrawing?'green':(urgent?'red':'yellow'),hasDrawing?'Zeichnung zugeordnet':'Zeichnung fehlt');
@@ -115,7 +131,7 @@ function analyze(db,today,wf){
         // Material zugeschnitten (Säge)
         const saw=all.filter(q=>q.id!==p.id&&classify(q.kind||q.title)==='saege');
         if(!['fraesen','drehen','schleifen'].includes(type))C('cut','na','Kein Zuschnitt nötig');
-        else if(!saw.length)C('cut',(checks.material.light==='green'?'green':'yellow'),checks.material.light==='green'?'Kein Zuschnitt geplant, Material zugeordnet':'Weder Zuschnitt noch Material geplant');
+        else if(!saw.length)C('cut',(['green','na'].includes(checks.material.light)?'green':'yellow'),['green','na'].includes(checks.material.light)?'Kein Zuschnitt geplant':'Weder Zuschnitt noch Material geplant');
         else{const open=saw.filter(q=>q.status!=='Abgeschlossen');
           if(!open.length)C('cut','green','Material zugeschnitten');
           else{const q=open[0],s=sched.get(q.id);C('cut',q.status==='Läuft'?'yellow':(s&&s<today)?'red':'yellow',(q.status==='Läuft'?'Zuschnitt läuft':'Zuschnitt offen')+stepWhen(q))}}
@@ -161,9 +177,10 @@ function analyze(db,today,wf){
         // Nachfolger (für Säge / Programmierung: bis wann muss der nächste Bereich starten)
         const nx=all.filter(q=>list(q.dependsOn).includes(p.id)&&q.status!=='Abgeschlossen');
         nextText=nx.map(q=>placeName(db,q)+(sched.get(q.id)?' ab '+dde(sched.get(q.id)):'')).join(', ');
-        Object.entries(checks).forEach(([k,c])=>{if(c.light!=='na'){if(c.light==='yellow'&&HINT_ONLY.includes(k)){hints.push(c.text);return}light=worst(light,c.light);if(c.light!=='green')reasons.push(c.text)}});
+        const ranked=Object.entries(checks).filter(([,c])=>['red','yellow'].includes(c.light)).sort((a,b)=>RANK[b[1].light]-RANK[a[1].light]);
+        for(const [k,c] of ranked){if(c.light==='yellow'&&HINT_ONLY.includes(k)){hints.push(c.text);continue}light=worst(light,c.light);reasons.push(c.text)}
       }
-      const waiting=Object.values(checks).filter(c=>c.light==='yellow'||c.light==='red').map(c=>c.text);
+      const waiting=[...reasons];
       rows.push({place:name,type,repeat:Rp&&o?previousOf(o).length:0,p,order:o,state,hours:h,booked,due,ls,done,light,reasons,hints,checks,info,nextText,waiting,missing:done?[]:Object.entries(checks).filter(([k,c])=>['material','drawing','tool'].includes(k)&&(c.light==='yellow'||c.light==='red')).map(([k])=>({material:'Material',drawing:'Zeichnung',tool:'Werkzeug'}[k]))});
     });
     const open=rows.filter(r=>!r.done).sort((a,b)=>(a.ls||a.due||'9999').localeCompare(b.ls||b.due||'9999')||(Number(a.p.sequence)||0)-(Number(b.p.sequence)||0));
@@ -180,7 +197,7 @@ function analyze(db,today,wf){
     if(nYel)reasons.push(nYel+(nYel===1?' Arbeitsgang wartet':' Arbeitsgänge warten')+' oder '+(nYel===1?'ist':'sind')+' unvollständig');
     if(machine&&machine.status==='Störung'){light='red';reasons.unshift('Maschine gestört')}
     else if(machine&&machine.status==='Wartung'){light=worst(light==='idle'?'green':light,'yellow');reasons.unshift('Maschine in Wartung')}
-    if(maint.length&&maint[0].due<today){light='red';reasons.push('Wartung überfällig: '+maint[0].title)}
+    if(maint.length&&maint[0].due<today){light='red';reasons.splice(machine&&machine.status==='Störung'?1:0,0,'Wartung überfällig: '+maint[0].title)}
     else if(maint.length&&maint[0].due<=horizon){light=worst(light==='idle'?'green':light,'yellow');reasons.push('Wartung bald fällig: '+maint[0].title)}
     if(weekH>cap.week){light=worst(light,'yellow');reasons.push('Woche überbucht ('+Math.round(weekH)+' h von '+cap.week+' h)')}
     if(!reasons.length)reasons.push(open.length?'Alles bereit':'Nichts eingeplant');
@@ -189,7 +206,7 @@ function analyze(db,today,wf){
       hours:{planOpen,planDone,booked,today:todayH,week:weekH},cap:{dayHours:cap.dayHours,weekDays:cap.weekDays,week:cap.week},
       progress:rows.length?doneRows.length/rows.length:0,
       hourProgress:planOpen+planDone>0?planDone/(planOpen+planDone):0,
-      maintenance:maint,next:open[0]||null,
+      maintenance:maint,next:open[0]||null,attention:[...open].sort((a,b)=>RANK[b.light]-RANK[a.light]).find(r=>r.reasons.length)||null,
       orders:[...new Set(open.map(r=>r.order&&r.order.number).filter(Boolean))]};
   });
   const order=(a,b)=>RANK[b.light]-RANK[a.light]||a.name.localeCompare(b.name,'de');
