@@ -82,12 +82,13 @@ if __name__=='__main__':
  source,output=map(Path,sys.argv[1:3])
  s=source.read_text()
  state=json.loads('{'+s.split('const data={',1)[1].split('\n};',1)[0]+'}')
- changes={'handwerkzeug':wrench()}
+ changes={}
  for key in ('senker','gewindeformer'):changes[key]=rear(key,state[key])
  for src in map(Path,sys.argv[3:]):
   for f in sorted(src.glob('*.svg')):
    assert f.stem in state and f.stem not in changes,f
    changes[f.stem]=standalone(f)
+ changes.setdefault('handwerkzeug',wrench())
  state.update(changes)
  output.mkdir(parents=True,exist_ok=True)
  svgdir=output/'svg';svgdir.mkdir(exist_ok=True)
