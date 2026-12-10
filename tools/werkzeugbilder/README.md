@@ -8,3 +8,12 @@ git show ca547eb0711b072914d9b3ef95f527261fd4735c:werkzeugkonturen.js > /tmp/roh
 python3 tools/werkzeugbilder/linien.py /tmp/rohling-foto-umrisse.js /tmp/rohling-illustrationen
 ```
 `fototrace.py` und `zeichnen.py` sind frühere Entwurfswerkzeuge, nicht die Quelle der neuen Innenflächen. Technische Maßskizzen und Montagegeometrie bleiben getrennt. Beim Austausch der Katalogdatei die Versionsnummer in `index.html` und `sw.js` gemeinsam aktualisieren.
+
+## Kurvenkorrektur und Messerköpfe
+
+`messer.py` enthält vier separat nach den Fotovorlagen konstruierte Fräsköpfe und eine korrigierte Wendeschneidplatte mit offener Bohrung. `kanten.py` entfernt kleine Treppen in den Konturen und ersetzt sie durch kurze Kurven; ausgeprägte Schultern und Zahnspitzen bleiben erhalten. Die oberste Konturlinie verwendet dieselbe Kurve wie die Schnittmaske, damit keine Doppelkanten entstehen.
+
+```sh
+git show 87b78d95f1d1481275633cfffdc7fedf71547d56:werkzeugkonturen.js > /tmp/rohling-klare-linien.js
+python3 tools/werkzeugbilder/kanten.py /tmp/rohling-klare-linien.js /tmp/rohling-glatte-kanten
+```
