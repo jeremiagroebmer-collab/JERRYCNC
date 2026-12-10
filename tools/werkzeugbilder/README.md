@@ -27,4 +27,4 @@ git show 0cce1e88e90c73b13a0d5244bc1e86d2872a0e10:werkzeugkonturen.js > /tmp/roh
 python3 tools/werkzeugbilder/werkzeug_fixes.py /tmp/rohling-katalog-basis.js /tmp/rohling-katalog-neu tools/werkzeugbilder/korrekturen
 ```
 
-Bohrfutter, Spannzange und Maul-Ringschlüssel entsprechen der zuletzt freigegebenen Vergleichsvorschau.
+Bohrfutter und Maul-Ringschlüssel entsprechen der freigegebenen Vergleichsvorschau. Für die Spannzange bleibt die Darstellung davor aktiv.
