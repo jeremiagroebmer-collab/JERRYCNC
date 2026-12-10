@@ -33,7 +33,13 @@ with sync_playwright() as pw:
   assert cutter.bounding_box()['width']>=(120 if width<600 else 180)
   outline=cutter.locator('.contour-outline')
   assert outline.evaluate("(n)=>getComputedStyle(n).vectorEffect")=='non-scaling-stroke'
-  assert outline.evaluate("(n)=>getComputedStyle(n).stroke") == ('rgb(216, 241, 231)' if theme=='dark' else 'rgb(24, 55, 47)')
+  assert outline.evaluate("(n)=>getComputedStyle(n).stroke") == ('rgb(191, 216, 209)' if theme=='dark' else 'rgb(41, 54, 56)')
+  # The approved holder illustration, not the old outline-only trace.
+  picker.select_option('holders')
+  art=p.get_by_role('button',name='ER-Futter',exact=True).locator('.catalog-b')
+  expect(art).to_be_visible()
+  assert art.locator('path').count()>=20
+  picker.select_option('mill')
   out=os.environ.get('GALLERY_SCREENSHOT_DIR')
   if out:p.screenshot(path=str(Path(out)/f'gallery-{width}.png'))
   picker.select_option('drill')
