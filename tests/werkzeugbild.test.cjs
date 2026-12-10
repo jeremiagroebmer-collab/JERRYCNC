@@ -55,3 +55,11 @@ for(const [group,kinds] of Object.entries(S.kinds))for(const toolKind of kinds){
 assert.match(A.shape('lolli',0,0).svg,/<circle cx="48" cy="85" r="16"/);
 assert.match(A.shape('ball',0,0).svg,/a19 19/);
 assert.match(A.shape('endmill',0,0).svg,/v45H29/);
+
+// Reviewed artwork retained; repeated instances use unique cropped-detail masks.
+const {createHash}=require('node:crypto');
+assert.equal(createHash('sha256').update(contours['spannzangenfutter-er-futter'][2]).digest('hex'),'440f62c0f764a3445eabd007047ef8896feef047748f8d4504a401b28cffb297');
+assert.equal(createHash('sha256').update(contours['gewindebohrer'][2]).digest('hex'),'a31c90befb4508d03dd52603ac76aa4bf165b13e5eedd1909b4f7d49a3306a13');
+const photoId=()=>A.contourIcon('planmesserkopf',200).match(/clipPath id="([^"]+)"/)[1];
+assert.notEqual(photoId(),photoId());
+assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===48);
