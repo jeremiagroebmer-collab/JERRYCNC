@@ -26,18 +26,20 @@ function cutter(t,k){
  if(k==='lolli'){const r=D/2,R=S/2,nd=num(t.neckDiameter),rn=Math.min(r*0.95,Math.max(0.5,(nd||D*0.5)/2)),ln=num(t.neckLength)||D*3;if(!nd)est.push('Hals-Ø');if(!num(t.neckLength))est.push('Halslänge');const zb=L-r,zt=L-2*r,zn=Math.max(1,zt-ln),a0=Math.asin(rn/r),pts=[[0,R,'shank'],[zn,R,'shank'],[zn,rn,'neck'],[zb-Math.sqrt(Math.max(0,r*r-rn*rn)),rn,'neck']];for(let i=1;i<=12;i++){const al=a0+(Math.PI-a0)*i/12;pts.push([zb-r*Math.cos(al),r*Math.sin(al),'flute'])}return {kind:k,group:'cutter',pts,L,rMax:Math.max(R,r),est,flute:false,teeth:0,D,S,l:2*r,dims:[{key:'shaftDiameter',type:'dia',z:zn*0.5,r:R,text:'Schaft Ø'+fmt(S),hl:{tags:['shank']}},{key:'diameter',type:'dia',z:zb,r:r,text:'Kugel Ø'+fmt(D),hl:{tags:['flute']}},{key:'neckDiameter',type:'dia',z:(zn+zt)/2,r:rn,text:'Hals Ø'+fmt(rn*2),hl:{tags:['neck']}},{key:'neckLength',type:'len',z0:zn,z1:zt,text:'Hals '+fmt(zt-zn),hl:{tags:['neck']}},{key:'totalLength',type:'len',z0:0,z1:L,text:'Länge '+fmt(L),hl:{}}]}}
  const r=D/2,R=S/2,zc=L-l,ch=S>D?Math.min(2,(S-D)/2):0,pts=[[0,R,'shank'],[Math.max(0,zc-ch),R,'shank']];
  pts.push([zc,r,ch>0||S!==D?'neck':'shank']);
- const tip=k==='ball'?r:k==='drill'?r/Math.tan(Math.min(170,Math.max(60,num(t.pointAngle)||118))/2*Math.PI/180):k==='tap'?Math.min(l,D*0.6):k==='radius'?Math.min(r,num(t.cornerRadius)||D*0.15):0,zt=Math.max(zc,L-tip);
+ const chamfer=k==='endmill'&&(t.toolKind||t.subtype||t.type)==='Schaftfräser'&&num(t.cornerChamfer)>0?Math.min(num(t.cornerChamfer),r*.999,l*.999):0;
+ const tip=k==='ball'?r:k==='drill'?r/Math.tan(Math.min(170,Math.max(60,num(t.pointAngle)||118))/2*Math.PI/180):k==='tap'?Math.min(l,D*0.6):k==='radius'?Math.min(r,num(t.cornerRadius)||D*0.15):chamfer,zt=Math.max(zc,L-tip);
  if(zt>zc)pts.push([zt,r,'flute']);
  if(k==='ball'){for(let i=1;i<=8;i++){const f=i/8*Math.PI/2;pts.push([zt+r*Math.sin(f),r*Math.cos(f),'flute'])}}
  else if(k==='drill')pts.push([L,0,'flute']);
  else if(k==='tap')pts.push([L,r*0.75,'flute']);
  else if(k==='radius'){const R_=tip;for(let i=1;i<=6;i++){const f=i/6*Math.PI/2;pts.push([zt+R_*Math.sin(f),r-R_+R_*Math.cos(f),'flute'])}pts.push([L,0,'flute'])}
- else pts.push([L,r,'flute']);
+ else pts.push([L,r-chamfer,'flute']);
  const dims=[
   {key:'shaftDiameter',type:'dia',z:Math.min(zc*0.5,Math.max(4,zc-6)),r:R,text:'Schaft Ø'+fmt(S),hl:{tags:['shank']}},
   {key:'diameter',type:'dia',z:zc+l*0.5,r:r,text:'Schneide Ø'+fmt(D),hl:{tags:['flute']}},
   {key:'cuttingLength',type:'len',z0:zc,z1:L,text:'Schneide '+fmt(l),hl:{tags:['flute']}},
   {key:'totalLength',type:'len',z0:0,z1:L,text:'Länge '+fmt(L),hl:{}}];
+ if(chamfer>0)dims.push({key:'cornerChamfer',type:'dia',z:L-chamfer/2,r:r-chamfer/2,text:'Fase '+fmt(chamfer)+' × 45°',hl:{tags:['flute'],fromZ:L-chamfer}});
  return {kind:k,group:'cutter',pts,L,rMax:Math.max(R,r),dims,est,flute:k!=='tap',teeth:(Number.isInteger(num(t.teeth))&&num(t.teeth)>0&&num(t.teeth)<=12)?num(t.teeth):(k==='drill'?2:4),D,S,l};
 }
 function holder(t,k,o){
@@ -265,7 +267,7 @@ function view3d(canvas,getModel){
  return {st,set:()=>{set();frame()},draw:frame,setHl:h=>{st.hl=h;frame()},zoom:f=>{st.zoom=Math.max(0.5,Math.min(8,st.zoom*f));frame()},focus:f=>{st.focus=f;st.zoom=1;frame()},spin:on=>{st.spin=on;clearInterval(spinTimer);if(on)spinTimer=setInterval(()=>{if(!canvas.isConnected){clearInterval(spinTimer);return}st.yaw+=0.03;frame()},40)},reset:()=>{st.yaw=0.6;st.pitch=0.42;st.zoom=1;st.focus='all';frame()}};
 }
 // ---------- Bedienfeld (Zeichnung / 3D umschalten, Maße antippen)
-const chipText={shaftDiameter:'Schaft Ø',diameter:'Schneiden Ø',cuttingLength:'Schneidenlänge',totalLength:'Länge',neckDiameter:'Hals Ø',neckLength:'Halslänge',stickout:'Ausspannlänge',insert:'Eingespannt',holderLength:'Futterlänge',assemblyLength:'Gesamtlänge',minDiameter:'Aufnahme / Spannbereich',interface:'Anschluss',outSize:'Spannzange'};
+const chipText={cornerChamfer:'Eckenfase 45°',shaftDiameter:'Schaft Ø',diameter:'Schneiden Ø',cuttingLength:'Schneidenlänge',totalLength:'Länge',neckDiameter:'Hals Ø',neckLength:'Halslänge',stickout:'Ausspannlänge',insert:'Eingespannt',holderLength:'Futterlänge',assemblyLength:'Gesamtlänge',minDiameter:'Aufnahme / Spannbereich',interface:'Anschluss',outSize:'Spannzange'};
 function panelHtml(o={}){
  return '<div class="t3d-panel'+(o.sticky?' sticky':'')+'" data-t3d="1"'+(o.asm?' data-t3d-asm="'+esc(o.asm)+'"':'')+(o.tool?' data-t3d-tool="'+esc(o.tool)+'"':'')+'><div class="t3d-tabs">'+(o.single?'<button type="button" data-t3d-tab="sketch" class="on">Zeichnung</button>':'<button type="button" data-t3d-tab="draw" class="on">Zeichnung</button>')+'<button type="button" data-t3d-tab="3d">3D</button></div><div class="t3d-view"></div><div class="t3d-tools" hidden><button type="button" class="secondary" data-t3d-act="all">Ganz</button><button type="button" class="secondary" data-t3d-act="tip">Schneide</button><button type="button" class="secondary" data-t3d-act="spin">Drehen</button><button type="button" class="secondary" data-t3d-act="stl">STL laden</button></div><div class="t3d-chips"></div><p class="t3d-note muted small"></p></div>';
 }
@@ -283,7 +285,13 @@ function mount(el,getModel,o={}){
   if(!m){view.innerHTML='<p class="muted small">Wähle zuerst die Art. Dann erscheint hier die Zeichnung.</p>';tools.hidden=true;chips.innerHTML='';note.textContent='';v3=null;return}
   const activeKey=key||(!m.single?(m.dims.some(d=>d.key==='assemblyLength')?'assemblyLength':m.dims[0]?.key):null);
   tools.hidden=cur!=='3d';
-  if(cur==='sketch'){v3=null;view.innerHTML=sk.svg;highlight(view.querySelector('svg'),key)}
+  if(cur==='sketch'){v3=null;view.innerHTML=sk.svg;highlight(view.querySelector('svg'),key);
+   if(o.canEditDimension)view.querySelectorAll('.dim[data-dim]').forEach(g=>{
+    const row=sk.rows.find(r=>r.key===g.dataset.dim);
+    if(!row||!o.canEditDimension(row.key)){g.setAttribute('aria-disabled','true');return;}
+    g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',row.abbr+' · '+row.name+(row.value?' · '+row.value:'')+' bearbeiten');
+   });
+  }
   else if(cur==='draw'){v3=null;view.innerHTML=drawing(m,{h:o.h,focus:m.single?null:activeKey});const svg=view.querySelector('svg');highlight(svg,key)}
   else{let cv=view.querySelector('canvas');if(!cv){view.innerHTML='<canvas style="width:100%;height:300px;display:block"></canvas>';cv=view.querySelector('canvas');v3=view3d(cv,()=>m)}v3.set();const d=m.dims.find(x=>x.key===key);v3.setHl(d?d.hl:null)}
   const seen=new Set(),list=m.dims.filter(d=>!seen.has(d.key)&&seen.add(d.key));
@@ -294,11 +302,13 @@ function mount(el,getModel,o={}){
  el.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-dim]');if(!b||!el.contains(b))return;
   if(b.dataset.t3dTab){tab=b.dataset.t3dTab;root.__t3dTab=tab;paint();return}
-  if(b.dataset.t3dKey){setKey(b.dataset.t3dKey);return}
+  if(b.dataset.t3dKey){activateDim(b.dataset.t3dKey);return}
   if(b.dataset.t3dAct){const a=b.dataset.t3dAct;if(a==='stl'){if(m){const r=stl(m);download((o.name||'werkzeug')+'.stl',r.bytes)}return}if(!v3)return;if(a==='spin'){const on=!v3.st.spin;v3.spin(on);b.classList.toggle('on',on)}else v3.focus(a);return}
-  const g=e.target.closest('.dim');if(g&&g.dataset.dim){setKey(g.dataset.dim);if(o.onKey)o.onKey(g.dataset.dim)}
+  const g=e.target.closest('.dim');if(g&&g.dataset.dim)activateDim(g.dataset.dim);
  });
- el._refresh=paint;el._setKey=k=>{key=k;paint()};paint();return el;
+ function activateDim(k){if(o.onEditDimension?.(k)){key=k;if(tab!=='3d')highlight(view.querySelector('svg'),k);return;}setKey(k);if(o.onKey)o.onKey(k);}
+ el.addEventListener('keydown',e=>{const target=e.target.closest?.('[role="button"][data-dim]');if(!target||!['Enter',' '].includes(e.key))return;e.preventDefault();activateDim(target.dataset.dim);});
+ el._refresh=paint;el._setKey=k=>{key=k;if(tab==='sketch'||tab==='draw'&&m?.single)highlight(view.querySelector('svg'),k);else paint();};paint();return el;
 }
 // Bei Bedienfeldern auf der Baugruppen-Seite: alle auf der Seite suchen
 function mountAll(ctx){

@@ -86,3 +86,36 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 .assembly-workspace [aria-invalid=true]{outline:2px solid #c4473e}
 @media(min-width:1120px){.assembly-workspace{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}}
 @media(max-width:600px){.assembly-summary{grid-template-columns:minmax(0,1fr)}.assembly-pick .actions{gap:8px}}
+
+/* The tool preview never shares the scrolling container with its fields. */
+#toolPreview[hidden]{display:none}
+#modal.tool-editor[open]{display:flex;flex-direction:column;overflow:hidden;padding:18px;width:min(1020px,calc(100% - 24px));height:min(790px,calc(100dvh - 24px));max-height:none}
+#modal.tool-editor #modalTitle{flex:none;margin:0 0 12px}
+#modal.tool-editor #entryForm{display:flex;flex-direction:column;flex:1;min-height:0}
+#modal.tool-editor #entryBody{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);align-items:start;gap:14px;min-height:0;flex:1;overflow:hidden}
+#modal.tool-editor #fields{min-height:0;max-height:100%;min-width:0;overflow:auto;align-content:start;padding:4px 10px 12px 4px;scroll-padding-block:12px;overscroll-behavior:contain}
+#modal.tool-editor .entry-actions{flex:none;margin:10px 0 0!important;padding-top:8px;border-top:1px solid var(--line)}
+#modal.tool-editor #formError:empty{display:none}
+#modal.tool-editor #formError{flex:none;margin:4px 0 0;font-size:.85rem;max-height:55px;overflow:auto}
+#toolPreview{border:1px solid var(--line);border-radius:14px;background:var(--drawing-bg);min-width:0}
+.tool-preview-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:8px 10px 0;font-size:.9rem}
+.tool-preview-title span{color:var(--muted);font-size:.77rem}
+#toolPreview .t3d-panel{border:0;box-shadow:none;background:transparent;margin:0;padding:4px 8px 8px}
+#toolPreview .t3d-view:has(.catalogue-sketch){padding:0}
+#toolPreview .t3d-view svg{height:min(43dvh,350px);max-height:none!important}
+#toolPreview .t3d-tools button,#toolPreview .t3d-tabs button{font-size:.78rem;min-height:38px;padding:4px 10px}
+#toolPreview .dim[tabindex]:focus-visible text{paint-order:stroke;stroke:var(--accent-soft,#c4ece4);stroke-width:6px;stroke-linejoin:round}
+#toolPreview .dim[aria-disabled=true]{cursor:default}
+@media(max-width:720px){
+ #modal.tool-editor[open]{padding:10px;width:calc(100% - 12px);height:calc(100dvh - 12px);border-radius:14px}
+ #modal.tool-editor #modalTitle{margin:0 0 6px}
+ #modal.tool-editor #entryBody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px}
+ #modal.tool-editor #fields{height:100%;padding:5px 5px 10px}
+ #toolPreview .t3d-view svg{height:clamp(124px,29dvh,228px)}
+ #toolPreview .t3d-view canvas{height:clamp(124px,29dvh,228px)!important}
+ #toolPreview .t3d-tools button{min-height:34px}
+}
+:root{--drawing-tool:#dceae6;--drawing-steel:#e0e8ee;--drawing-carbide:#ead6a4;--drawing-glint:#f5faf9;--drawing-shadow:#acbfc2}
+:root[data-theme=dark]{--drawing-tool:#24473e;--drawing-steel:#334550;--drawing-carbide:#665630;--drawing-glint:#4a6368;--drawing-shadow:#253039}
+.tool-selection-group{margin:0 0 16px}.tool-selection-group h3{margin:8px 0;font-size:1rem}
+@media(min-width:1120px){.assembly-workspace>section:last-child{position:sticky;top:94px}}

@@ -19,3 +19,22 @@ a.components.push({id:'c',qty:1});svg=A.stack(db,a,T);assert.ok(!svg.includes('A
 assert.match(A.stack(db,{components:[]},T),/Maschine wählen/);
 assert.match(A.nextHint({outKind:'ER-Spannsystem',outSize:'ER32'}),/ER32/);
 console.log('werkzeugbild ok');
+assert.equal(A.kind({role:'Aufnahme/Futter',system:'Bohrfutter'}),'erchuck','technical classifier stays stable');
+assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Bohrfutter'}),'borechuck');
+assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Fräsdorn'}),'arbor');
+assert.equal(A.artKind({role:'Schneidwerkzeug',subtype:'Gewindeformer'}),'formtap');
+const silhouettes=new Set();
+for(const [group,kinds] of Object.entries(S.kinds).filter(([g])=>g!=='general'))for(const toolKind of kinds){
+ const t=S.normalize({toolKind,stockGroup:group}), k=A.artKind(t);
+ const tile=A.tiles.find(x=>x.kind===toolKind);
+ assert.equal(tile?.k,k,toolKind);
+ const shape=A.shape(k,0,0,8,t);
+ assert.ok(shape.w>0&&shape.h>0&&!/NaN|undefined|Infinity/.test(shape.svg),toolKind);
+ silhouettes.add(shape.svg);
+}
+assert.equal(silhouettes.size,A.tiles.length,'every catalogue tool has distinct vector art');
+const ids=s=>[...s.matchAll(/id="(ta[^"]+)"/g)].map(m=>m[1]);
+const icon1=A.kindIcon('lolli'),icon2=A.kindIcon('lolli');
+assert.ok(ids(icon1).length>3);
+assert.ok(ids(icon1).every(id=>!ids(icon2).includes(id)),'repeated tool images have isolated SVG namespaces');
+for(const id of [...A.kindIcon('erchuck').matchAll(/url\(#([^\)]+)\)/g)].map(m=>m[1]))assert.ok(/^ta\d+-/.test(id));

@@ -109,3 +109,23 @@ void ('stl ok');
 
  console.log('paket26 ok');
 }
+
+// A square end mill alone accepts an optional 45° corner chamfer.
+{
+ const {draw}=require('../werkzeugskizze.js');
+ const end=mk({toolKind:'Schaftfräser',stockGroup:'cutting',diameter:10,shaftDiameter:8,totalLength:65.5,cuttingLength:21});
+ const square=W.single(end),angled=W.single({...end,cornerChamfer:.5});
+ assert.deepEqual(square.parts[0].pts.at(-1),[65.5,5,'flute']);
+ assert.deepEqual(angled.parts[0].pts.slice(-2),[[65,5,'flute'],[65.5,4.5,'flute']]);
+ assert.equal(angled.dims.find(d=>d.key==='cornerChamfer').text,'Fase 0,5 × 45°');
+ assert.deepEqual(W.single({...end,cornerChamfer:0}).parts[0].pts,square.parts[0].pts);
+ const k=draw({...end,cornerChamfer:.5},'endmill');
+ assert.equal(k.rows.find(r=>r.key==='cornerChamfer').value,'0,5 mm');
+ assert.equal(draw({...end,toolKind:'Radiusfräser',cornerChamfer:.5},'radius').rows.some(r=>r.key==='cornerChamfer'),false);
+ const holder={toolKind:'Spannzangenfutter',interface:'SK40',outSize:'ER32',totalLength:90,projection:63};
+ const d=draw(holder,'erchuck');
+ assert.equal(d.rows.find(r=>r.abbr==='l1').value,'90 mm');
+ assert.equal(d.rows.find(r=>r.abbr==='l2').value,'63 mm');
+ assert.match(d.svg,/data-dim="totalLength"><line[^>]*y1="40"/);
+ assert.match(d.svg,/data-dim="projection"><line[^>]*y1="70"/);
+}

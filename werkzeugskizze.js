@@ -1,5 +1,5 @@
 /* Rohling Werkzeugzeichnung im Stil technischer Hersteller-Illustrationen:
-   Werkzeug senkrecht, helle Fläche, dünne Linien, Maße mit Pfeilen und ISO-13399-Kürzeln (DC, DCONMS, LF, APMX ...).
+   Werkzeug senkrecht, technische Kontur, editierbare Maße mit Pfeilen und Kurzbezeichnungen.
    Nicht maßstäblich. Hintergrund und Linienfarbe folgen dem App-Design. */
 (function(root){
 'use strict';
@@ -7,36 +7,44 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null;
 const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
 const INK='var(--drawing-ink,#172129)',HIT='var(--accent,#126b62)',W=340;
-const FILL={cutter:['#dbe8e3',1],holder:['#e0e5e9',1],collet:['#eee4cf',1],insert:['#e3c98c',1],spindle:['#e6eaec',1]};
-const CSS='<style>.t3d .dim{cursor:pointer}.t3d .dim line,.t3d .dim path{stroke:'+INK+';stroke-width:1;fill:none}.t3d .dim polygon{fill:'+INK+';stroke:none}.t3d .dim text{fill:'+INK+';font-size:14.5px;font-weight:500}.t3d .dim tspan.sb{font-size:10px}.t3d .hl{display:none;pointer-events:none}.t3d[data-on] .dim{opacity:.45}.t3d[data-on] .dim.on{opacity:1}.t3d .dim.on line,.t3d .dim.on path{stroke:'+HIT+';stroke-width:2.2}.t3d .dim.on polygon{fill:'+HIT+'}.t3d .dim.on text{fill:'+HIT+';font-weight:700}.t3d .hl.on{display:inline}</style>';
+const FILL={cutter:'var(--drawing-tool,#d8e6e2)',holder:'var(--drawing-steel,#dce5eb)',collet:'var(--drawing-steel,#dce5eb)',insert:'var(--drawing-carbide,#ecd9aa)',spindle:'var(--drawing-steel,#dce5eb)'};
+let sequence=0;
+const shaftTool=t=>(t.toolKind||t.subtype||t.type)==='Schaftfräser';
+
+const CSS='<style>.t3d .dim{cursor:pointer}.t3d .dim line,.t3d .dim path{stroke:'+INK+';stroke-width:1;fill:none}.t3d .dim polygon{fill:'+INK+';stroke:none}.t3d .dim text{fill:'+INK+';font-size:18px;font-weight:650}.t3d .dim tspan.sb{font-size:12px}.t3d .hl{display:none;pointer-events:none}.t3d[data-on] .dim{opacity:.72}.t3d[data-on] .dim.on{opacity:1}.t3d .dim.on line,.t3d .dim.on path{stroke:'+HIT+';stroke-width:2.2}.t3d .dim.on polygon{fill:'+HIT+'}.t3d .dim.on text{fill:'+HIT+';font-weight:700}.t3d .hl.on{display:inline}</style>';
 const lab=s=>{s=String(s);const m=/^([a-zα]+)(\d)$/.exec(s);return m?m[1]+'<tspan class="sb" dy="3">'+m[2]+'</tspan>':esc(s)};
 function kit(){
- const o={out:[],dims:[],hl:{}};
+ const o={out:[],dims:[],hl:{},id:'sk'+(++sequence)};
+ const paint=Object.keys(FILL).map(k=>'<linearGradient id="'+o.id+'-'+k+'" x2="1" y2="0"><stop offset="0" stop-color="'+FILL[k]+'"/><stop offset=".32" stop-color="var(--drawing-glint,#f6f9fa)"/><stop offset=".54" stop-color="'+FILL[k]+'"/><stop offset="1" stop-color="var(--drawing-shadow,#b8cad0)"/></linearGradient>').join('');
  const reg=(keys,el)=>(keys||[]).forEach(k=>(o.hl[k]=o.hl[k]||[]).push(el));
  const ps=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
- const fl=t=>'fill="'+'var(--drawing-fill,#e6efeb)'+'" fill-opacity="'+FILL[t][1]+'"';
+ const fl=t=>'fill="url(#'+o.id+'-'+t+')"';
  const hlf='fill="'+HIT+'" fill-opacity=".6" stroke="'+HIT+'" stroke-width="1.6"';
- o.poly=(p,t,keys)=>{o.out.push('<polygon points="'+ps(p)+'" '+fl(t)+' stroke="'+INK+'" stroke-width="1.2" stroke-linejoin="round"/>');reg(keys,'<polygon points="'+ps(p)+'" '+hlf+'/>')};
- o.path=(d,t,keys)=>{o.out.push('<path d="'+d+'" '+fl(t)+' stroke="'+INK+'" stroke-width="1.2" stroke-linejoin="round"/>');reg(keys,'<path d="'+d+'" '+hlf+'/>')};
- o.circ=(cx,cy,r,t,keys,dash)=>{o.out.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" '+(t?fl(t):'fill="none"')+' stroke="'+INK+'" stroke-width="1.2"'+(dash?' stroke-dasharray="4 3"':'')+'/>');reg(keys,'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" '+hlf+'/>')};
+ o.poly=(p,t,keys)=>{o.out.push('<polygon points="'+ps(p)+'" '+fl(t)+' stroke="'+INK+'" stroke-width="1.3" stroke-linejoin="round"/>');reg(keys,'<polygon points="'+ps(p)+'" '+hlf+'/>')};
+ o.path=(d,t,keys)=>{o.out.push('<path d="'+d+'" '+fl(t)+' stroke="'+INK+'" stroke-width="1.3" stroke-linejoin="round"/>');reg(keys,'<path d="'+d+'" '+hlf+'/>')};
+ o.circ=(cx,cy,r,t,keys,dash)=>{o.out.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" '+(t?fl(t):'fill="none"')+' stroke="'+INK+'" stroke-width="1.3"'+(dash?' stroke-dasharray="4 3"':'')+'/>');reg(keys,'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" '+hlf+'/>')};
  o.line=(x1,y1,x2,y2,op,dash)=>o.out.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+INK+'" stroke-width="1" stroke-opacity="'+(op||.6)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>');
- o.swoosh=(cx,y,w)=>o.out.push('<path d="M'+(cx-w)+' '+(y+18)+'C'+(cx-w*.45)+' '+(y+12)+' '+(cx+w*.45)+' '+(y-10)+' '+(cx+w)+' '+(y-16)+'" fill="none" stroke="'+INK+'" stroke-opacity=".75" stroke-width="1.2" stroke-linecap="round"/>');
+ o.swoosh=(cx,y,w)=>{const a=cx-w,b=cx+w,d='M'+a+' '+(y+16)+'C'+(cx-w*.45)+' '+(y+11)+' '+(cx+w*.45)+' '+(y-10)+' '+b+' '+(y-16);
+  o.out.push('<path d="'+d+'L'+b+' '+(y-10)+'C'+(cx+w*.48)+' '+(y-3)+' '+(cx-w*.4)+' '+(y+17)+' '+a+' '+(y+21)+'Z" fill="'+INK+'" fill-opacity=".12"/><path d="'+d+'" fill="none" stroke="'+INK+'" stroke-opacity=".72" stroke-width="1.25" stroke-linecap="round"/>');
+ };
+
  o.bore=(x1,x2,y1,y2,keys)=>{o.out.push('<path d="M'+x1+' '+y1+'V'+y2+'M'+x2+' '+y1+'V'+y2+'" fill="none" stroke="'+INK+'" stroke-dasharray="5 3" stroke-opacity=".8"/>');reg(keys,'<rect x="'+x1+'" y="'+y1+'" width="'+(x2-x1)+'" height="'+(y2-y1)+'" fill="'+HIT+'" fill-opacity=".7"/>')};
  o.axis=(cx,y1,y2)=>o.dims.unshift('<line x1="'+cx+'" y1="'+y1+'" x2="'+cx+'" y2="'+y2+'" stroke="'+INK+'" stroke-opacity=".5" stroke-dasharray="12 3 2 3"/>');
  const hit=(x,y,w,h)=>'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(w,8).toFixed(1)+'" height="'+Math.max(h,8).toFixed(1)+'" fill="transparent" stroke="none"/>';
  const arr=(x,y,d)=>{const p={u:[[x,y],[x-2.6,y+8],[x+2.6,y+8]],d:[[x,y],[x-2.6,y-8],[x+2.6,y-8]],l:[[x,y],[x+8,y-2.6],[x+8,y+2.6]],r:[[x,y],[x-8,y-2.6],[x-8,y+2.6]]}[d];return '<polygon points="'+ps(p)+'"/>'};
  o.hin=(key,label,y,xl,xr,yext)=>{const s=y<yext?-1:1;o.dims.push('<g class="dim" data-dim="'+key+'"><line x1="'+xl+'" y1="'+yext+'" x2="'+xl+'" y2="'+(y+s*6)+'"/><line x1="'+xr+'" y1="'+yext+'" x2="'+xr+'" y2="'+(y+s*6)+'"/><line x1="'+(xl-22)+'" y1="'+y+'" x2="'+xl+'" y2="'+y+'"/><line x1="'+xr+'" y1="'+y+'" x2="'+(xr+22)+'" y2="'+y+'"/>'+arr(xl,y,'r')+arr(xr,y,'l')+'<text x="'+(xr+28)+'" y="'+(y+5)+'">'+lab(label)+'</text>'+hit(xl-24,y-12,xr-xl+90,24)+'</g>')};
- o.vd=(key,label,x,y1,y2,xs1,xs2,side)=>{const e=x+side*5;o.dims.push('<g class="dim" data-dim="'+key+'"><line x1="'+xs1+'" y1="'+y1+'" x2="'+e+'" y2="'+y1+'"/><line x1="'+xs2+'" y1="'+y2+'" x2="'+e+'" y2="'+y2+'"/><line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'"/>'+arr(x,y1,'u')+arr(x,y2,'d')+'<text x="'+(x+side*9)+'" y="'+(((y1+y2)/2)+5).toFixed(1)+'" text-anchor="'+(side>0?'start':'end')+'">'+lab(label)+'</text>'+hit(side>0?x-8:x-60,y1,68,y2-y1)+'</g>')};
- o.tag=(key,text,x,y,tx,ty,anchor)=>{const dx=x-tx,dy=y-ty,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,bx=x-ux*8,by=y-uy*8;o.dims.push('<g class="dim" data-dim="'+key+'"><line x1="'+tx+'" y1="'+ty+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'"/><polygon points="'+x+','+y+' '+(bx-uy*2.6).toFixed(1)+','+(by+ux*2.6).toFixed(1)+' '+(bx+uy*2.6).toFixed(1)+','+(by-ux*2.6).toFixed(1)+'"/><text x="'+tx+'" y="'+(ty-4)+'" text-anchor="'+(anchor||'middle')+'">'+lab(text)+'</text>'+hit(tx-40,ty-18,80,24)+'</g>')};
- o.svg=H=>{const hl=Object.entries(o.hl).map(([k,v])=>'<g class="hl" data-dim="'+k+'">'+v.join('')+'</g>').join('');return '<svg class="t3d catalogue-sketch" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Technische Werkzeugzeichnung mit anklickbaren Maßlinien" style="max-height:'+H+'px">'+CSS+'<rect width="100%" height="100%" rx="12" fill="var(--drawing-bg,#fff)"/>'+o.out.join('')+hl+o.dims.join('')+'</svg>'};
+ o.vd=(key,label,x,y1,y2,xs1,xs2,side)=>{const e=x+side*5;o.dims.push('<g class="dim" data-dim="'+key+'"><line x1="'+xs1+'" y1="'+y1+'" x2="'+e+'" y2="'+y1+'"/><line x1="'+xs2+'" y1="'+y2+'" x2="'+e+'" y2="'+y2+'"/><line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'"/>'+arr(x,y1,'u')+arr(x,y2,'d')+'<text x="'+(x+side*9)+'" y="'+(((y1+y2)/2)+5).toFixed(1)+'" text-anchor="'+(side>0?'start':'end')+'">'+lab(label)+'</text>'+hit(side>0?x-7:x-36,y1,side>0?40:43,y2-y1)+'</g>')};
+ o.tag=(key,text,x,y,tx,ty,anchor)=>{const dx=x-tx,dy=y-ty,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,bx=x-ux*8,by=y-uy*8;o.dims.push('<g class="dim" data-dim="'+key+'"><line x1="'+tx+'" y1="'+ty+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'"/><polygon points="'+x+','+y+' '+(bx-uy*2.6).toFixed(1)+','+(by+ux*2.6).toFixed(1)+' '+(bx+uy*2.6).toFixed(1)+','+(by-ux*2.6).toFixed(1)+'"/><text x="'+tx+'" y="'+(ty-4)+'" text-anchor="'+(anchor||'middle')+'">'+lab(text)+'</text>'+hit(anchor==='start'?tx-5:anchor==='end'?tx-46:tx-24,ty-24,51,28)+'</g>')};
+ o.svg=H=>{const hl=Object.entries(o.hl).map(([k,v])=>'<g class="hl" data-dim="'+k+'">'+v.join('')+'</g>').join('');return '<svg class="t3d catalogue-sketch" viewBox="0 0 '+W+' '+H+'" width="100%" role="group" aria-label="Technische Werkzeugzeichnung" style="max-height:'+H+'px">'+CSS+'<defs>'+paint+'</defs><rect width="100%" height="100%" rx="12" fill="var(--drawing-bg,#fff)"/>'+o.out.join('')+hl+o.dims.join('')+'</svg>'};
  return o;
 }
 // Schaft und Schneide im Verhältnis der eingegebenen Durchmesser (grob, begrenzt); ohne Werte: Schaft größer
 function prop(t,big,dflt){const d1=num(t.diameter),d2=num(t.shaftDiameter);if(!(d1>0)||!(d2>0))return dflt;const r=d2/d1;return r>=1?[big,Math.max(8,big/Math.min(r,3))]:[Math.max(8,big*Math.max(r,.33)),big]}
 function mill(o,k,t){
- const P=prop(t,k==='lolli'?22:19,k==='lolli'?[22,16]:[19,13]);
+ const P=prop(t,k==='lolli'?25:23,k==='lolli'?[25,19]:[23,17]);
  const cx=150,yt=46,hs=P[0],y1=128,y2=140,hc=P[1],hn=5,yh=218,ye=k==='lolli'?252:246,yf=yt+66;
- const hcut=hc;
+ const hcut=hc,C=num(t.cornerChamfer),D=num(t.diameter),editableChamfer=k==='endmill'&&shaftTool(t);
+ const chamfer=editableChamfer&&C>0&&D>0?Math.min(hc-1,Math.max(3,2*hc*C/D)):0;
  o.axis(cx,yt-10,ye+10);
  o.poly([[cx-hs,yt],[cx+hs,yt],[cx+hs,y1],[cx-hs,y1]],'cutter',['shaftDiameter']);
  if(String(t.shaftType)==='Weldon'){o.out.push('<rect x="'+(cx-6)+'" y="'+(yt+30)+'" width="12" height="18" rx="3" fill="none" stroke="'+INK+'"/><circle cx="'+cx+'" cy="'+(yt+39)+'" r="3.4" fill="none" stroke="'+INK+'"/>')}
@@ -51,15 +59,21 @@ function mill(o,k,t){
   let d;
   if(k==='ball')d='M'+(cx-hc)+' '+y2+'V'+(ye-hc)+'A'+hc+' '+hc+' 0 0 0 '+(cx+hc)+' '+(ye-hc)+'V'+y2+'Z';
   else if(k==='radius')d='M'+(cx-hc)+' '+y2+'V'+(ye-10)+'Q'+(cx-hc)+' '+ye+' '+(cx-hc+10)+' '+ye+'H'+(cx+hc-10)+'Q'+(cx+hc)+' '+ye+' '+(cx+hc)+' '+(ye-10)+'V'+y2+'Z';
-  else d='M'+(cx-hc)+' '+y2+'V'+(ye-2)+'L'+(cx-hc+2)+' '+ye+'H'+(cx+hc-2)+'L'+(cx+hc)+' '+(ye-2)+'V'+y2+'Z';
+  else d='M'+(cx-hc)+' '+y2+'V'+(ye-chamfer)+'L'+(cx-hc+chamfer)+' '+ye+'H'+(cx+hc-chamfer)+'L'+(cx+hc)+' '+(ye-chamfer)+'V'+y2+'Z';
   o.path(d,'cutter',['diameter','cuttingLength']);
   for(let i=0;i<4;i++)o.swoosh(cx,y2+16+i*22,hc-1);
+  if(editableChamfer){
+   const notch=Math.max(2,chamfer),edgeX=cx-hc+chamfer/2,edgeY=ye-chamfer/2;
+   o.line(cx-hc+notch,ye,cx+hc-notch,ye,.9);
+   o.tag('cornerChamfer','C',edgeX,edgeY,58,ye+22,'middle');
+   o.hl.cornerChamfer=['<circle cx="'+edgeX+'" cy="'+edgeY+'" r="7" fill="none" stroke="'+HIT+'" stroke-width="2.3"/>'];
+  }
   o.vd('cuttingLength','l2',cx-60,y2,ye,cx-hc,cx-(k==='ball'?3:hc),-1);
   if(k==='radius'){
    const dx=66,dy=ye+50,R=40;
-   o.out.push('<clipPath id="skc"><circle cx="'+dx+'" cy="'+dy+'" r="'+R+'"/></clipPath>');
-   o.out.push('<circle cx="'+dx+'" cy="'+dy+'" r="'+R+'" fill="none" stroke="'+INK+'" stroke-width="1.2"/>');
-   o.out.push('<path clip-path="url(#skc)" d="M'+(dx-R)+' '+(dy-R)+'H'+(dx+14)+'V'+(dy+6)+'Q'+(dx+14)+' '+(dy+24)+' '+(dx-6)+' '+(dy+24)+'H'+(dx-R)+'Z" fill="'+'var(--drawing-fill,#e6efeb)'+'" fill-opacity="'+FILL.cutter[1]+'" stroke="'+INK+'" stroke-width="1.2"/>');
+   o.out.push('<clipPath id="'+o.id+'-corner"><circle cx="'+dx+'" cy="'+dy+'" r="'+R+'"/></clipPath>');
+   o.out.push('<circle cx="'+dx+'" cy="'+dy+'" r="'+R+'" fill="none" stroke="'+INK+'" stroke-width="1.3"/>');
+   o.out.push('<path clip-path="url(#'+o.id+'-corner)" d="M'+(dx-R)+' '+(dy-R)+'H'+(dx+14)+'V'+(dy+6)+'Q'+(dx+14)+' '+(dy+24)+' '+(dx-6)+' '+(dy+24)+'H'+(dx-R)+'Z" fill="'+'var(--drawing-tool,#d8e6e2)'+'" stroke="'+INK+'" stroke-width="1.3"/>');
    o.line(dx+R-8,dy-22,cx-hc+2,ye-2,.7);o.out.push('<circle cx="'+(cx-hc+4)+'" cy="'+(ye-4)+'" r="6" fill="none" stroke="'+INK+'"/>');
    o.tag('cornerRadius','r1',dx+10,dy+20,dx+64,dy+36,'start');
   }
@@ -131,16 +145,16 @@ function tap(o,t){
  o.vd('projection','l4',cx+100,yf,ye,cx+hs+8,cx+hc-5,1);
  return ye+52;
 }
-function turn(o){
+function turn(o,t){
  const cx=150,yt=46,ye=240,hw=22;
  o.axis(cx,yt-10,ye+20);
  o.poly([[cx-hw,yt],[cx+hw,yt],[cx+hw,ye-34],[cx-hw,ye-34]],'holder',['shaftDiameter']);
  o.poly([[cx-hw,ye-34],[cx+hw,ye-34],[cx+hw,ye],[cx+10,ye+14],[cx-hw,ye+6]],'holder',[]);
- o.poly([[cx+hw-12,ye-6],[cx+hw,ye-6],[cx+hw,ye],[cx+10,ye+14]],'insert',['inSize']);
+ o.poly([[cx+hw-12,ye-6],[cx+hw,ye-6],[cx+hw,ye],[cx+10,ye+14]],'insert',t.role==='Plattenhalter'?['outSize']:[]);
  o.hin('shaftDiameter','b1',yt-24,cx-hw,cx+hw,yt);
  o.vd('totalLength','l1',cx+62,yt,ye+14,cx+hw,cx+12,1);
  o.hin('diameter','f1',ye+40,cx,cx+hw,ye+14);
- o.tag('inSize','Platte',cx+hw-4,ye-3,cx-60,ye-40,'end');
+ if(t.role==='Plattenhalter')o.tag('outSize','Platte',cx+hw-4,ye-3,cx-60,ye-40,'end');
  return ye+66;
 }
 function millhead(o){
@@ -167,7 +181,8 @@ function erchuck(o,t){
  [200,210,220,228].forEach(y=>o.line(cx-30,y,cx+30,y,.45));
  o.poly([[cx-13,236],[cx+13,236],[cx+13,nose],[cx-13,nose]],'collet',['outSize']);
  o.tag('outSize',String(t.outSize||'ER'),cx-30,213,cx-82,196,'end');
- o.vd('totalLength','l1',cx+70,70,nose,cx+40,cx+13,1);
+ o.vd('totalLength','l1',cx+70,40,nose,cx+14,cx+13,1);
+ o.vd('projection','l2',cx+122,70,nose,cx+40,cx+13,1);
  return nose+30;
 }
 function boreHolder(o,t,k){
@@ -177,7 +192,8 @@ function boreHolder(o,t,k){
  else{o.poly([[cx-26,86],[cx+26,86],[cx+26,nose],[cx-26,nose]],'holder',[]);if(k==='weldon')o.out.push('<rect x="'+(cx+26)+'" y="'+(nose-44)+'" width="10" height="14" fill="none" stroke="'+INK+'"/>')}
  o.bore(cx-9,cx+9,nose-100,nose,['minDiameter']);
  o.hin('minDiameter','d4',nose+28,cx-9,cx+9,nose);
- o.vd('totalLength','l1',cx+74,70,nose,cx+40,cx+26,1);
+ o.vd('totalLength','l1',cx+74,40,nose,cx+14,cx+26,1);
+ o.vd('projection','l2',cx+122,70,nose,cx+40,cx+26,1);
  return nose+56;
 }
 function arbor(o,t){
@@ -186,7 +202,8 @@ function arbor(o,t){
  o.poly([[cx-30,nose-34],[cx+30,nose-34],[cx+30,nose],[cx-30,nose]],'holder',[]);
  o.line(cx-18,nose-34,cx+18,nose-34,.6);
  o.hin('outSize','d4',nose+28,cx-18,cx+18,nose-34);
- o.vd('totalLength','l1',cx+74,70,nose,cx+40,cx+30,1);
+ o.vd('totalLength','l1',cx+74,40,nose,cx+14,cx+30,1);
+ o.vd('projection','l2',cx+122,70,nose,cx+40,cx+30,1);
  return nose+56;
 }
 function chuck(o,t){
@@ -196,7 +213,8 @@ function chuck(o,t){
  o.circ(cx+36,128,4,null,[]);
  o.bore(cx-9,cx+9,nose-110,nose,['minDiameter']);
  o.hin('minDiameter','d4',nose+28,cx-9,cx+9,nose);
- o.vd('totalLength','l1',cx+74,70,nose,cx+40,cx+22,1);
+ o.vd('totalLength','l1',cx+74,40,nose,cx+14,cx+22,1);
+ o.vd('projection','l2',cx+122,70,nose,cx+40,cx+22,1);
  return nose+56;
 }
 function collet(o,t){
@@ -235,16 +253,16 @@ function insert(o,t){
  return cy+90;
 }
 const ROWS={
- mill:[['diameter','d1','Schneiden-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l2','Schneidenlänge','mm'],['projection','l4','Auspannlänge','mm']],
- radius:[['diameter','d1','Schneiden-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l2','Schneidenlänge','mm'],['cornerRadius','r1','Eckenradius','mm'],['projection','l4','Auspannlänge','mm']],
- lolli:[['diameter','d1','Kugel-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['neckDiameter','d3','Hals-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['neckLength','l3','Halslänge','mm'],['projection','l4','Auspannlänge','mm']],
- drill:[['diameter','d1','Bohrer-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l3','Nutenlänge','mm'],['pointAngle','a1','Spitzenwinkel','°'],['projection','l4','Auspannlänge','mm']],
- tap:[['diameter','d1','Gewinde-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l3','Gewindelänge','mm'],['projection','l4','Auspannlänge','mm']],
- turn:[['shaftDiameter','b1','Vierkantschaft','mm'],['diameter','f1','Bearbeitungsmaß','mm'],['totalLength','l1','Gesamtlänge','mm'],['inSize','Platte','Passende Wendeplatte','']],
+ mill:[['diameter','d1','Schneiden-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l2','Schneidenlänge','mm'],['projection','l4','Ausspannlänge','mm']],
+ radius:[['diameter','d1','Schneiden-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l2','Schneidenlänge','mm'],['cornerRadius','r1','Eckenradius','mm'],['projection','l4','Ausspannlänge','mm']],
+ lolli:[['diameter','d1','Kugel-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['neckDiameter','d3','Hals-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['neckLength','l3','Halslänge','mm'],['projection','l4','Ausspannlänge','mm']],
+ drill:[['diameter','d1','Bohrer-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l3','Nutenlänge','mm'],['pointAngle','a1','Spitzenwinkel','°'],['projection','l4','Ausspannlänge','mm']],
+ tap:[['diameter','d1','Gewinde-Ø','mm'],['shaftDiameter','d2','Schaft-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['cuttingLength','l3','Gewindelänge','mm'],['projection','l4','Ausspannlänge','mm']],
+ turn:[['shaftDiameter','b1','Vierkantschaft','mm'],['diameter','f1','Bearbeitungsmaß','mm'],['totalLength','l1','Gesamtlänge','mm'],['outSize','Platte','Passende Wendeplatte','']],
  millhead:[['diameter','d1','Außen-Ø','mm'],['shaftDiameter','d4','Aufnahmebohrung','mm'],['totalLength','l1','Höhe','mm'],['outSize','Platte','Passende Wendeplatte','']],
- arbor:[['interface','Anschluss','Maschinenaufnahme',''],['outSize','d4','Dorn-Ø','mm'],['totalLength','l1','Länge ab Messebene','mm']],
- erchuck:[['interface','Anschluss','Maschinenaufnahme',''],['outSize','ER','Spannzangengröße',''],['totalLength','l1','Länge ab Messebene','mm']],
- bore:[['interface','Anschluss','Maschinenaufnahme',''],['minDiameter','d4','Aufnahme-Ø','mm'],['totalLength','l1','Länge ab Messebene','mm']],
+ arbor:[['interface','Anschluss','Maschinenaufnahme',''],['outSize','d4','Dorn-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['projection','l2','Länge ab Messebene','mm']],
+ erchuck:[['interface','Anschluss','Maschinenaufnahme',''],['outSize','ER','Spannzangengröße',''],['totalLength','l1','Gesamtlänge','mm'],['projection','l2','Länge ab Messebene','mm']],
+ bore:[['interface','Anschluss','Maschinenaufnahme',''],['minDiameter','d4','Aufnahme-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['projection','l2','Länge ab Messebene','mm']],
  collet:[['interface','ER','Spannzangentyp',''],['minDiameter','d4','Spannbereich','mm'],['totalLength','l1','Länge','mm']],
  reducer:[['shaftDiameter','d2','Außen-Ø','mm'],['minDiameter','d4','Innen-Ø','mm'],['totalLength','l1','Länge','mm']],
  extension:[['diameter','d1','Außen-Ø','mm'],['totalLength','l1','Länge','mm']],
@@ -255,8 +273,8 @@ function type(k,t){
  if(k==='drill'||k==='tap')return k;
  if(k==='turn'||(k==='insertholder'&&t&&t.inKind==='Vierkantschaft'))return 'turn';
  if(k==='insertholder')return 'millhead';
- if(k==='erchuck')return 'erchuck';
- if(t&&t.toolKind==='Fräsdorn')return 'arbor';
+ if(k==='erchuck')return (t?.toolKind==='Bohrfutter'||t?.system==='Bohrfutter')?'bore':'erchuck';
+ if(t&&(t.toolKind==='Fräsdorn'||t.system==='Fräsdorn'))return 'arbor';
  if(['shrink','hydro','weldon'].includes(k))return 'bore';
  if(k==='collet')return 'collet';
  if(k==='reducer')return 'reducer';
@@ -273,11 +291,12 @@ function draw(t,kindKey){
  const o=kit();let H;
  switch(ty){
   case 'mill':H=mill(o,'endmill',t);break;case 'ball':case 'radius':case 'lolli':H=mill(o,ty,t);break;
-  case 'drill':H=['Senker','Reibahle'].includes(t.toolKind)?specialCut(o,t,t.toolKind):drill(o,t);break;case 'tap':H=['Gewindeformer','Gewindefräser'].includes(t.toolKind)?specialCut(o,t,t.toolKind):tap(o,t);break;case 'turn':H=turn(o);break;case 'millhead':H=millhead(o);break;
-  case 'erchuck':H=erchuck(o,t);break;case 'bore':H=(t&&t.toolKind==='Bohrfutter')?chuck(o,t):boreHolder(o,t,kindKey);break;case 'arbor':H=arbor(o,t);break;case 'collet':H=collet(o,t);break;case 'reducer':H=reducer(o);break;
+  case 'drill':H=['Senker','Reibahle'].includes(t.toolKind)?specialCut(o,t,t.toolKind):drill(o,t);break;case 'tap':H=['Gewindeformer','Gewindefräser'].includes(t.toolKind)?specialCut(o,t,t.toolKind):tap(o,t);break;case 'turn':H=turn(o,t);break;case 'millhead':H=millhead(o);break;
+  case 'erchuck':H=erchuck(o,t);break;case 'bore':H=(t&&(t.toolKind==='Bohrfutter'||t.system==='Bohrfutter'))?chuck(o,t):boreHolder(o,t,kindKey);break;case 'arbor':H=arbor(o,t);break;case 'collet':H=collet(o,t);break;case 'reducer':H=reducer(o);break;
   case 'extension':H=extension(o);break;case 'insert':H=insert(o,t);break;
  }
- const rows=ROWS[ty==='ball'?'mill':ty].filter(r=>!(t.toolKind==='Reibahle'&&r[0]==='pointAngle')).map(([key,abbr,name,unit])=>({key,abbr,name,value:value(t,key,unit)}));
+ const keys=[...ROWS[ty==='ball'?'mill':ty]];if(ty==='mill'&&shaftTool(t))keys.push(['cornerChamfer','C','Eckenfase 45°','mm']);
+ const rows=keys.filter(r=>!(t.toolKind==='Reibahle'&&r[0]==='pointAngle')&&!(ty==='turn'&&r[0]==='outSize'&&t.role!=='Plattenhalter')).map(([key,abbr,name,unit])=>({key,abbr,name,value:value(t,key,unit)}));
  return {svg:o.svg(H),rows,type:ty};
 }
 function legend(rows,on){
