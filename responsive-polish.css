@@ -119,3 +119,27 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 :root[data-theme=dark]{--drawing-tool:#24473e;--drawing-steel:#334550;--drawing-carbide:#665630;--drawing-glint:#4a6368;--drawing-shadow:#253039}
 .tool-selection-group{margin:0 0 16px}.tool-selection-group h3{margin:8px 0;font-size:1rem}
 @media(min-width:1120px){.assembly-workspace>section:last-child{position:sticky;top:94px}}
+
+/* Product imagery: one quiet Rohling frame, constant visual scale and ready labels. */
+#actionModal.tool-gallery{width:min(820px,calc(100% - 24px))}
+.tool-gallery .modal-footer [data-action-close]{display:none}
+.tool-gallery .tool-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tool-gallery .tool-tile{background:var(--surface);display:grid;grid-template-rows:124px minmax(2.5em,auto);align-items:center;justify-content:stretch;gap:6px;min-height:0;padding:7px;min-width:0}
+.tool-gallery .tool-tile b{padding:0 3px;text-align:center;line-height:1.25}
+.tool-stage,.record-tool-art,.art-thumb,.assembly-part-art,.illustration-tool{background:radial-gradient(ellipse at 42% 31%,var(--surface),var(--surface-2));border-radius:8px}
+.tool-stage{display:grid;place-items:center;align-self:stretch;border:1px solid var(--line);overflow:hidden}
+.tool-stage .tool-art{display:block;width:min(100%,112px);height:120px;overflow:hidden}
+.tool-gallery .tool-tile:is(:hover,:focus-visible) .tool-stage{border-color:var(--accent)}
+.art-thumb .tool-art{width:44px;height:50px}
+.assembly-part-art .tool-art{width:64px;height:74px}
+.illustration-tool .tool-art{width:57px;height:66px}
+.record-tool-art{display:grid;place-items:center;min-width:146px;width:146px;height:166px;border:1px solid var(--line)}
+.record-tool-art .tool-art{display:block;width:116px;height:138px}
+@media(max-width:600px){
+ #actionModal.tool-gallery{width:calc(100% - 14px)}
+ .tool-gallery .tool-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tool-gallery .tool-tile{grid-template-rows:112px minmax(2.5em,auto);padding:6px}
+ .tool-gallery .tool-stage .tool-art{width:min(100%,100px);height:108px}
+ .assembly-part-art .tool-art{width:49px;height:57px}
+ .record-tool-art{align-self:center}
+}

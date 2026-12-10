@@ -23,18 +23,19 @@ assert.equal(A.kind({role:'Aufnahme/Futter',system:'Bohrfutter'}),'erchuck','tec
 assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Bohrfutter'}),'borechuck');
 assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Fräsdorn'}),'arbor');
 assert.equal(A.artKind({role:'Schneidwerkzeug',subtype:'Gewindeformer'}),'formtap');
-const silhouettes=new Set();
-for(const [group,kinds] of Object.entries(S.kinds).filter(([g])=>g!=='general'))for(const toolKind of kinds){
+const views=new Set();
+for(const [group,kinds] of Object.entries(S.kinds))for(const toolKind of kinds){
  const t=S.normalize({toolKind,stockGroup:group}), k=A.artKind(t);
  const tile=A.tiles.find(x=>x.kind===toolKind);
  assert.equal(tile?.k,k,toolKind);
- const shape=A.shape(k,0,0,8,t);
+ const shape=A.shape(k,0,0);
  assert.ok(shape.w>0&&shape.h>0&&!/NaN|undefined|Infinity/.test(shape.svg),toolKind);
- silhouettes.add(shape.svg);
+ const markup=A.icon(t),view=markup.match(/viewBox="([^"]+)"/)?.[1];
+ assert.match(view,/^\d+ \d+ 192 224$/,toolKind);
+ assert.match(markup,/href="assets\/tool-catalogue-v1\.webp"/);
+ assert.doesNotMatch(markup,/<path|<linearGradient/,'product art must not fall back to sketches');
+ views.add(view);
 }
-assert.equal(silhouettes.size,A.tiles.length,'every catalogue tool has distinct vector art');
-const ids=s=>[...s.matchAll(/id="(ta[^"]+)"/g)].map(m=>m[1]);
-const icon1=A.kindIcon('lolli'),icon2=A.kindIcon('lolli');
-assert.ok(ids(icon1).length>3);
-assert.ok(ids(icon1).every(id=>!ids(icon2).includes(id)),'repeated tool images have isolated SVG namespaces');
-for(const id of [...A.kindIcon('erchuck').matchAll(/url\(#([^\)]+)\)/g)].map(m=>m[1]))assert.ok(/^ta\d+-/.test(id));
+assert.equal(views.size,A.tiles.length,'every tool has its own catalogue view');
+assert.match(A.kindIcon('unrecognised'),new RegExp(A.kindIcon('generic').match(/viewBox="([^"]+)"/)[1]));
+assert.ok(require('node:fs').statSync(require('node:path').join(__dirname,'..','assets','tool-catalogue-v1.webp')).size<120000,'keep gallery download small');
