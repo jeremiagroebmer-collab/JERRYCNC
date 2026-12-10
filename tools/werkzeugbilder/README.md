@@ -1,7 +1,10 @@
-# Werkzeuggalerie: fotoorientierte Vektoren
+# Werkzeuggalerie im ER-Futter-Stil
 
-Die gesammelten Werkzeugfotos und ihre Pfadkonturen sind die festen Vorlagen für 48 Darstellungen. Die Zeichnungen verwenden deren Proportionen, Außenkanten und sichtbare Merkmale. Farbflächen und ausgewählte Detailpfade sind vereinfacht; die Herstellerfotos und Beschriftungen selbst sind nicht Teil der ausgelieferten Galerie.
+Die Fotovorlagen liefern Silhouette und Proportionen. In `linien.py` sind Schneiden, Nuten, Ringe und Materialflächen als individuell gesetzte Kurven beschrieben. Die Galerie verwendet keine Bildfilter, Rasterbilder, Farbverläufe oder generischen Innenformen. Der freigegebene ER-Halter und der Gewindebohrer bleiben unverändert.
 
-Das freigegebene ER-Futter und der bestehende Gewindebohrer werden bytegleich beibehalten. `zeichnen.py` dient als frühere Stilprobe und reproduziert nur diese vorherige Generation; es wird nicht zum Erzeugen des aktuellen Katalogs verwendet. Maßskizzen und Montagegeometrie bleiben getrennt.
-
-Regeneration aus der Projektsammlung: `python3 tools/werkzeugbilder/fototrace.py . /pfad/zur/sammlung`. Benötigt Pillow, NumPy, OpenCV und PyMuPDF sowie die zwei privaten Vorlagenarchive in `reference-out` und `reference-trace`. Ausgaben (JS, SVG und private Gegenüberstellung) liegen in `/tmp/ref-out`. Die Vorlagenarchive gehören nicht ins Repository. Vor dem Austausch die Vorschau gegen die Fotos prüfen und die Versionen in `index.html` sowie `sw.js` gemeinsam aktualisieren.
+Reproduktion aus dem Repository-Stamm:
+```sh
+git show ca547eb0711b072914d9b3ef95f527261fd4735c:werkzeugkonturen.js > /tmp/rohling-foto-umrisse.js
+python3 tools/werkzeugbilder/linien.py /tmp/rohling-foto-umrisse.js /tmp/rohling-illustrationen
+```
+`fototrace.py` und `zeichnen.py` sind frühere Entwurfswerkzeuge, nicht die Quelle der neuen Innenflächen. Technische Maßskizzen und Montagegeometrie bleiben getrennt. Beim Austausch der Katalogdatei die Versionsnummer in `index.html` und `sw.js` gemeinsam aktualisieren.

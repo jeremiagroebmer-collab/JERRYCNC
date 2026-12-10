@@ -63,3 +63,12 @@ assert.equal(createHash('sha256').update(contours['gewindebohrer'][2]).digest('h
 const photoId=()=>A.contourIcon('planmesserkopf',200).match(/clipPath id="([^"]+)"/)[1];
 assert.notEqual(photoId(),photoId());
 assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===48);
+
+// Interior faces in the clear-line edition must remain hand-authored and compact.
+assert.ok(JSON.stringify(contours).length<200000);
+for(const [key,[w,h,svg]] of Object.entries(contours)){
+ if(!svg.includes('PHOTO_CLIP'))continue;
+ assert.match(svg,/<clipPath id="PHOTO_CLIP">/);
+ assert.equal((svg.match(/<path /g)||[]).length<50,true,key);
+ assert.ok(w/h>0&&w/h<21,key);
+}
