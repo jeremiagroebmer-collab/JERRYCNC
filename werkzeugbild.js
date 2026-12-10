@@ -195,9 +195,9 @@ function contourIcon(key,size,fallback){
  const a=contours&&Object.hasOwn(contours,key)?contours[key]:null;
  if(!a)return miniature(fallback||'generic',size);
  const [w,h,outline,light,shade,edges]=a;
- const fill=(d,color)=>d?'<path d="'+d+'" fill="'+color+'"/>':'';
- const front='<path d="'+outline+'" fill="'+metal+'" stroke="'+ink+'" stroke-width="1.7" />';
- return '<svg class="tool-art contour-art" viewBox="0 0 '+w+' '+h+'" width="'+size+'" height="'+Math.max(1,Math.round(size*h/w))+'" role="img" aria-label="'+esc(labelsByArt[key]||LABEL[fallback]||'Werkzeugkontur')+'" data-tool-art="'+esc(key)+'"><g class="tool-silhouette" stroke-linejoin="round" fill-rule="evenodd">'+front+fill(light,body)+fill(shade,strong)+fill(edges,ink)+'</g></svg>';
+ const fill=(d,layer,color)=>d?'<path class="'+layer+'" d="'+d+'" fill="'+color+'"/>':'';
+ const front='<path class="contour-outline" d="'+outline+'" fill="'+metal+'" stroke="'+ink+'" stroke-width="1.7" />';
+ return '<svg class="tool-art contour-art" viewBox="0 0 '+w+' '+h+'" width="'+size+'" height="'+Math.max(1,Math.round(size*h/w))+'" role="img" aria-label="'+esc(labelsByArt[key]||LABEL[fallback]||'Werkzeugkontur')+'" data-tool-art="'+esc(key)+'"><g class="tool-silhouette" stroke-linejoin="round" fill-rule="evenodd">'+front+fill(light,'contour-mid',body)+fill(shade,'contour-shadow',strong)+fill(edges,'contour-detail',ink)+'</g></svg>';
 }
 function icon(t,size=44){return contourIcon(contourKey(t),size,artKind(t))}
 function kindIcon(k,size=64){return contourIcon(Object.hasOwn(contourKeys,k)?contourKeys[k]:k,size,k)}
