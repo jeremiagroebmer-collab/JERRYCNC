@@ -30,12 +30,17 @@ for(const [group,kinds] of Object.entries(S.kinds))for(const toolKind of kinds){
  assert.equal(tile?.k,k,toolKind);
  const shape=A.shape(k,0,0);
  assert.ok(shape.w>0&&shape.h>0&&!/NaN|undefined|Infinity/.test(shape.svg),toolKind);
- const markup=A.icon(t),view=markup.match(/viewBox="([^"]+)"/)?.[1];
- assert.match(view,/^\d+ \d+ 192 224$/,toolKind);
- assert.match(markup,/href="assets\/tool-catalogue-v1\.webp"/);
- assert.doesNotMatch(markup,/<path|<linearGradient/,'product art must not fall back to sketches');
- views.add(view);
+ const markup=A.icon(t),content=markup.split('<g class="tool-silhouette">')[1].split('</g>')[0];
+ assert.match(markup,/viewBox="0 0 96 112"/,toolKind);
+ assert.match(content,/<path|<circle|<rect/);
+ assert.doesNotMatch(content,/<image|<linearGradient|<filter|href=/,'no render, lighting or external image');
+ views.add(content);
 }
-assert.equal(views.size,A.tiles.length,'every tool has its own catalogue view');
-assert.match(A.kindIcon('unrecognised'),new RegExp(A.kindIcon('generic').match(/viewBox="([^"]+)"/)[1]));
-assert.ok(require('node:fs').statSync(require('node:path').join(__dirname,'..','assets','tool-catalogue-v1.webp')).size<120000,'keep gallery download small');
+assert.equal(views.size,A.tiles.length,'every tool has a distinct glyph');
+const glyph=k=>A.kindIcon(k).split('<g class="tool-silhouette">')[1].split('</g>')[0];
+assert.equal(glyph('unrecognised'),glyph('generic'));
+assert.match(glyph('lolli'),/<circle cx="48" cy="85" r="16"/);
+assert.match(glyph('ball'),/a19 19/);
+assert.match(glyph('endmill'),/v45H29/);
+assert.match(glyph('weldon'),/<circle cx="54" cy="76" r="8"/);
+assert.doesNotMatch(glyph('shrink'),/<circle/);
