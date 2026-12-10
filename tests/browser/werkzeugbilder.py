@@ -16,7 +16,7 @@ def route(r):
 with sync_playwright() as pw:
  br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--disable-dev-shm-usage'])
  for width,theme in [(320,'light'),(390,'dark'),(1280,'light')]:
-  c=br.new_context(viewport={'width':width,'height':800},has_touch=width<400,service_workers='block')
+  c=br.new_context(viewport={'width':width,'height':800},has_touch=width<400,device_scale_factor=3 if width<400 else 1,service_workers='block')
   c.route('**/*',route)
   c.add_init_script('''if(!sessionStorage.getItem('seeded')){localStorage.setItem('cncos_v03',JSON.stringify({tools:''' + json.dumps(parts) + '''}));localStorage.setItem('cncos_demo_cleanup_v1','1');localStorage.setItem('cncos_theme', '''+json.dumps(theme)+''');sessionStorage.setItem('seeded','1')}''')
   p=c.new_page();errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
@@ -40,6 +40,11 @@ with sync_playwright() as pw:
   expect(art).to_be_visible()
   assert art.locator('path').count()>=20
   picker.select_option('mill')
+  for label in ('Eckmesserkopf 90°','Planmesserkopf','Hochvorschubfräser','Rundplattenfräser'):
+   head=p.get_by_role('button',name=label,exact=True).locator('.catalog-b')
+   expect(head).to_be_visible()
+   assert head.locator('clipPath').count()==0
+   assert head.locator('ellipse').count()>=5
   out=os.environ.get('GALLERY_SCREENSHOT_DIR')
   if out:p.screenshot(path=str(Path(out)/f'gallery-{width}.png'))
   picker.select_option('drill')

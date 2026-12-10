@@ -60,15 +60,29 @@ assert.match(A.shape('endmill',0,0).svg,/v45H29/);
 const {createHash}=require('node:crypto');
 assert.equal(createHash('sha256').update(contours['spannzangenfutter-er-futter'][2]).digest('hex'),'440f62c0f764a3445eabd007047ef8896feef047748f8d4504a401b28cffb297');
 assert.equal(createHash('sha256').update(contours['gewindebohrer'][2]).digest('hex'),'a31c90befb4508d03dd52603ac76aa4bf165b13e5eedd1909b4f7d49a3306a13');
-const photoId=()=>A.contourIcon('planmesserkopf',200).match(/clipPath id="([^"]+)"/)[1];
+const photoId=()=>A.contourIcon('schaftfraeser',200).match(/clipPath id="([^"]+)"/)[1];
 assert.notEqual(photoId(),photoId());
-assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===48);
+assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===43);
 
 // Interior faces in the clear-line edition must remain hand-authored and compact.
-assert.ok(JSON.stringify(contours).length<200000);
+assert.ok(JSON.stringify(contours).length<260000);
 for(const [key,[w,h,svg]] of Object.entries(contours)){
  if(!svg.includes('PHOTO_CLIP'))continue;
  assert.match(svg,/<clipPath id="PHOTO_CLIP">/);
  assert.equal((svg.match(/<path /g)||[]).length<50,true,key);
  assert.ok(w/h>0&&w/h<21,key);
+}
+
+for(const key of ['eckmesserkopf-90','planmesserkopf','hochvorschubfraeser','rundplattenfraeser']){
+ const d=contours[key][2];
+ assert.doesNotMatch(d,/PHOTO_CLIP/);
+ assert.ok((d.match(/<ellipse /g)||[]).length>=5,key);
+ assert.match(A.contourIcon(key,200),/shape-rendering="geometricPrecision"/);
+}
+for(const [key,[,,svg]] of Object.entries(contours)){
+ if(!svg.includes('PHOTO_CLIP'))continue;
+ const masks=[...svg.matchAll(/<path(?: class="contour-outline")? d="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(masks[0],masks.at(-1),key);
+ assert.equal(masks[0],masks[1],key);
+ assert.ok(!svg.slice(0,svg.indexOf('/>')).includes(' stroke='),key);
 }

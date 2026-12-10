@@ -196,9 +196,9 @@ function contourIcon(key,size,fallback){
  const a=contours&&Object.hasOwn(contours,key)?contours[key]:null;
  if(!a)return miniature(fallback||'generic',size);
  const [w,h,art,x,y]=a;
- const annotated=art.replace(/<(path|ellipse|rect) /,'<$1 class="contour-outline" ');
+ const annotated=art.includes('class="contour-outline"')?art:art.replace(/<(path|ellipse|rect) /,'<$1 class="contour-outline" ');
  const artwork=annotated.includes('PHOTO_CLIP')?annotated.replaceAll('PHOTO_CLIP','catalog-photo-'+(++nextIllustrationId)):annotated;
- return '<svg class="tool-art contour-art catalog-b" viewBox="'+x+' '+y+' '+w+' '+h+'" width="'+size+'" height="'+Math.max(1,Math.round(size*h/w))+'" role="img" aria-label="'+esc(labelsByArt[key]||LABEL[fallback]||'Werkzeugkontur')+'" data-tool-art="'+esc(key)+'"><g class="tool-silhouette" stroke-linejoin="round" stroke-linecap="round">'+artwork+'</g></svg>';
+ return '<svg class="tool-art contour-art catalog-b" viewBox="'+x+' '+y+' '+w+' '+h+'" width="'+size+'" height="'+Math.max(1,Math.round(size*h/w))+'" shape-rendering="geometricPrecision" role="img" aria-label="'+esc(labelsByArt[key]||LABEL[fallback]||'Werkzeugkontur')+'" data-tool-art="'+esc(key)+'"><g class="tool-silhouette" stroke-linejoin="round" stroke-linecap="round">'+artwork+'</g></svg>';
 }
 function icon(t,size=44){return contourIcon(contourKey(t),size,artKind(t))}
 function kindIcon(k,size=64){return contourIcon(Object.hasOwn(contourKeys,k)?contourKeys[k]:k,size,k)}
