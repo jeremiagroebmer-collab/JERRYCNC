@@ -166,18 +166,26 @@ with sync_playwright() as pw:
   expect(p.get_by_role('heading',name='Werkzeug nach Bild auswählen')).to_be_visible()
   expect(p.locator('.tool-gallery .tool-tile')).to_have_count(50)
   assert p.locator('.tool-gallery').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-  groups=p.locator('.tool-gallery .tool-art .tool-silhouette').evaluate_all('''els => els.map(el=>{
-    const b=el.getBBox();const v=el.ownerSVGElement.viewBox.baseVal;return {key:el.parentNode.dataset.toolArt,contents:el.innerHTML,bounds:[b.x,b.y,b.width,b.height],frame:[v.width,v.height]};
-  })''')
+  picker=p.get_by_label('Werkzeuggruppe')
+  groups=[]
+  for key in ['mill','drill','thread','turn','spindle','holders','general']:
+   picker.select_option(key)
+   expect(p.locator('.tool-selection-group:visible')).to_have_count(1)
+   shown=p.locator('.tool-selection-group:visible')
+   groups.extend(shown.locator('.tool-art .tool-silhouette').evaluate_all("""els => els.map(el=>{
+    const b=el.getBBox(),v=el.ownerSVGElement.viewBox.baseVal;
+    return {key:el.parentNode.dataset.toolArt,contents:el.innerHTML,bounds:[b.x,b.y,b.width,b.height],frame:[v.width,v.height]};
+   })"""))
+   frames=shown.locator('.tool-stage').evaluate_all('els=>els.map(e=>{const b=e.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]})')
+   assert min(f[0] for f in frames)>=130
+   assert max(f[0] for f in frames)-min(f[0] for f in frames)<=1
+   assert max(f[1] for f in frames)-min(f[1] for f in frames)<=1
   assert len({g['contents'] for g in groups})==50
   for g in groups:
    x,y,w,h=g['bounds']
    vw,vh=g['frame']
    assert 0<=x and 0<=y and x+w<=vw and y+h<=vh and w>=15 and h>=8,g['key']
    assert '<image' not in g['contents'] and 'linearGradient' not in g['contents']
-  frames=p.locator('.tool-gallery .tool-stage').evaluate_all('els=>els.map(e=>{const b=e.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]})')
-  assert max(f[0] for f in frames)-min(f[0] for f in frames)<=1
-  assert max(f[1] for f in frames)-min(f[1] for f in frames)<=1
   p.locator('button[data-tool-kind="general|Messschieber"]').click()
   expect(p.locator('#f_toolKind')).to_have_value('Messschieber')
   p.locator('#closeModal').click()

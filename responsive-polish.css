@@ -146,14 +146,34 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
  .record-tool-art{align-self:center}
 }
 
-/* Catalog contours: horizontal cutting profiles remain legible on small screens. */
-.tool-gallery .tool-stage{min-height:86px;padding:8px}
-.tool-gallery .tool-stage .contour-art{width:100%;height:72px}
-.tool-gallery .tool-tile{grid-template-rows:86px minmax(2.5em,auto);gap:8px;padding:10px 8px}
-.tool-gallery .tool-stage .contour-art,.record-tool-art .contour-art,.art-thumb .contour-art,.assembly-part-art .contour-art,.illustration-tool .contour-art{max-width:100%;object-fit:contain}
-.record-tool-art .contour-art{width:126px;height:104px}
+/* Keep the catalogue distinct from the engineering drawings. */
+:root{--catalog-base:#f4f8f6;--catalog-mid:#c5d5cf;--catalog-shadow:#7f9c91;--catalog-detail:#23433c;--catalog-outline:#18372f}
+:root[data-theme=dark]{--catalog-base:#d9ebe4;--catalog-mid:#acc8bb;--catalog-shadow:#6a9484;--catalog-detail:#193b32;--catalog-outline:#d8f1e7}
+.contour-art .tool-silhouette .contour-outline{fill:var(--catalog-base);stroke:var(--catalog-outline);stroke-width:1.55px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.contour-art .contour-mid{fill:var(--catalog-mid)}
+.contour-art .contour-shadow{fill:var(--catalog-shadow)}
+.contour-art .contour-detail{fill:var(--catalog-detail);opacity:.74}
+.art-thumb .contour-art .contour-detail,.assembly-part-art .contour-art .contour-detail,.illustration-tool .contour-art .contour-detail{display:none}
+.art-thumb .contour-art{width:100%;height:100%;overflow:visible}
+.record-thumb.art-thumb{display:grid;place-items:center;width:66px;max-width:100%;padding:6px;flex-shrink:0}
+.record-tool-art{width:180px;height:118px}
+.record-tool-art .contour-art{width:158px;height:94px;overflow:visible}
+.assembly-part-art .contour-art{max-width:86%;overflow:visible}
+.tool-gallery-filter{display:flex;align-items:center;gap:12px;padding:0 0 4px}
+.tool-gallery-filter label{font-weight:700;flex:none;margin:0}
+.tool-gallery-filter select{width:min(360px,100%);min-width:0;margin:0;min-height:44px}
+.tool-gallery .tool-selection-group[hidden]{display:none}
+.tool-gallery .tool-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.tool-gallery .tool-tile{grid-template-rows:108px minmax(2.2em,auto);gap:8px;padding:8px;min-height:0}
+.tool-gallery .tool-stage{padding:9px}
+.tool-gallery .tool-stage .contour-art{width:100%;height:88px;overflow:visible}
 @media(max-width:600px){
- .tool-gallery .tool-stage{min-height:73px;padding:6px}
- .tool-gallery .tool-stage .contour-art{height:61px}
- .tool-gallery .tool-tile{grid-template-rows:73px minmax(2.5em,auto)}
+ #actionModal.tool-gallery{padding-inline:14px}
+ .tool-gallery-filter{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ .tool-gallery-filter select{width:100%}
+ .tool-gallery .tool-tiles{grid-template-columns:minmax(0,1fr);gap:7px;margin:9px 0}
+ .tool-gallery .tool-tile{grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);grid-template-rows:68px;gap:9px;padding:6px;text-align:left}
+ .tool-gallery .tool-tile b{text-align:left;padding:0 2px 0 0;hyphens:auto}
+ .tool-gallery .tool-stage{padding:6px}
+ .tool-gallery .tool-stage .contour-art{height:55px}
 }
