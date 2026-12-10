@@ -147,13 +147,9 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 }
 
 /* Keep the catalogue distinct from the engineering drawings. */
-:root{--catalog-base:#f4f8f6;--catalog-mid:#c5d5cf;--catalog-shadow:#7f9c91;--catalog-detail:#23433c;--catalog-outline:#18372f}
-:root[data-theme=dark]{--catalog-base:#d9ebe4;--catalog-mid:#acc8bb;--catalog-shadow:#6a9484;--catalog-detail:#193b32;--catalog-outline:#d8f1e7}
-.contour-art .tool-silhouette .contour-outline{fill:var(--catalog-base);stroke:var(--catalog-outline);stroke-width:1.55px;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.contour-art .contour-mid{fill:var(--catalog-mid)}
-.contour-art .contour-shadow{fill:var(--catalog-shadow)}
-.contour-art .contour-detail{fill:var(--catalog-detail);opacity:.74}
-.art-thumb .contour-art .contour-detail,.assembly-part-art .contour-art .contour-detail,.illustration-tool .contour-art .contour-detail{display:none}
+:root{--catalog-outline:#293638}
+:root[data-theme=dark]{--catalog-outline:#bfd8d1}
+.catalog-b .tool-silhouette .contour-outline{stroke:var(--catalog-outline);stroke-width:1.15px;vector-effect:non-scaling-stroke}
 .art-thumb .contour-art{width:100%;height:100%;overflow:visible}
 .record-thumb.art-thumb{display:grid;place-items:center;width:66px;max-width:100%;padding:6px;flex-shrink:0}
 .record-tool-art{width:180px;height:118px}

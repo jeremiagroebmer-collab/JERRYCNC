@@ -24,14 +24,19 @@ assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Bohrfutter'}),'borechuck'
 assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Fräsdorn'}),'arbor');
 assert.equal(A.artKind({role:'Schneidwerkzeug',subtype:'Gewindeformer'}),'formtap');
 const contours=require('../werkzeugkonturen.js');
-const seen=new Set();
+const seen=new Set(),artwork=new Set();
 for(const t of A.catalogTiles){
  assert.ok(S.kinds[t.group].includes(t.kind),t.label);
  assert.ok(A.sections.some(([key])=>key===t.section),t.label);
  assert.ok(Object.hasOwn(contours,t.art),t.label);
- assert.match(A.contourIcon(t.art,120,t.k),/class="tool-art contour-art"/);
+ assert.match(A.contourIcon(t.art,120,t.k),/class="tool-art contour-art catalog-b"/);
  assert.doesNotMatch(A.contourIcon(t.art,120,t.k),/<image|<linearGradient|<filter|href=|NaN|undefined/);
  assert.equal(A.contourKey(S.normalize({toolKind:t.kind,stockGroup:t.group,variant:t.variant})),t.art,t.label);
+ const [w,h,d,x,y]=contours[t.art];
+ assert.ok(w>0&&h>0&&Number.isFinite(x)&&Number.isFinite(y),t.label);
+ assert.ok((d.match(/<(path|rect|ellipse) /g)||[]).length>=4,t.label);
+ assert.ok(!artwork.has(d),t.label+' has a duplicate drawing');
+ artwork.add(d);
  seen.add(t.art);
 }
 assert.equal(seen.size,50);
@@ -45,7 +50,7 @@ for(const [group,kinds] of Object.entries(S.kinds))for(const toolKind of kinds){
  assert.equal(A.tiles.find(x=>x.kind===toolKind)?.k,k,toolKind);
  const shape=A.shape(k,0,0);
  assert.ok(shape.w>0&&shape.h>0&&!/NaN|undefined|Infinity/.test(shape.svg),toolKind);
- assert.match(A.icon(t),/class="tool-art contour-art"/,toolKind);
+ assert.match(A.icon(t),/class="tool-art contour-art catalog-b"/,toolKind);
 }
 assert.match(A.shape('lolli',0,0).svg,/<circle cx="48" cy="85" r="16"/);
 assert.match(A.shape('ball',0,0).svg,/a19 19/);

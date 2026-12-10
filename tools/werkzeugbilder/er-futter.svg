@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="202" viewBox="0 0 424 202" role="img" aria-label="ER-Spannzangenfutter">
+<title>ER-Spannzangenfutter</title>
+<g stroke="#293638" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round">
+ <!-- Kegel und Stirnkante -->
+ <path fill="#e1e9e7" d="M215 37 405 67c8 2 12 16 12 33s-4 31-12 34l-190 32Z"/>
+ <path fill="#f3f6f5" stroke="none" d="M234 78l176 12 1 11-177-4Z"/>
+ <path fill="#c6d3d0" stroke="none" d="M236 129l176-13c-2 9-4 13-8 15l-171 31Z"/>
+ <path fill="none" stroke="#90a5a1" stroke-width="1.25" d="M404 70c5 4 8 15 8 29s-3 27-8 32"/>
+ <!-- Doppelring und V-Nut -->
+ <path fill="#b9c9c6" d="M181 11h20c19 0 35 40 35 90s-16 90-35 90h-20c-18 0-33-40-33-90s15-90 33-90Z"/>
+ <path fill="none" stroke="#879d98" stroke-width="1.35" d="M198 14c18 3 32 41 32 87s-14 84-32 87"/>
+ <path fill="#425552" d="M168 15h18c18 0 32 38 32 86s-14 86-32 86h-18Z"/>
+ <path fill="#dae4e2" d="M151 10h19c19 0 34 41 34 91s-15 91-34 91h-19c-17 0-31-41-31-91s14-91 31-91Z"/>
+ <path stroke="#95aaa5" stroke-width="1.4" fill="none" d="M166 13c17 3 32 41 32 88s-15 85-32 88"/>
+ <!-- Körper und Bund hinter der Spannmutter -->
+ <path fill="#6a7e7b" d="M94 30h53c15 0 27 32 27 71s-12 71-27 71H94Z"/>
+ <path fill="#536966" stroke="none" d="M114 126h54c-4 23-10 42-22 43h-30Z"/>
+ <path fill="#cbd9d6" d="M93 35h18c15 0 25 29 25 66s-10 66-25 66H93Z"/>
+ <path fill="none" stroke="#f4f7f6" stroke-width="2" d="M110 40c12 2 21 29 21 61s-9 59-21 61"/>
+ <!-- Mitnehmeraussparung -->
+ <path fill="#374b48" stroke-width="1.9" d="M203 78h-36c-12 0-21 8-21 23s9 23 21 23h36c3-14 3-32 0-46Z"/>
+ <path fill="none" stroke="#829895" stroke-width="1.35" d="M168 83c-10 0-17 7-17 18s7 18 17 18"/>
+ <!-- Spannmutter -->
+ <path fill="#596e6b" d="M35 26h53q6 0 10 5l12 24q4 8 4 16v61q0 8-4 16l-12 24q-4 5-10 5H35l-13-11L10 132V72l12-35Z"/>
+ <path fill="#718783" stroke="none" d="M51 40h49l7 16 4 15H61Z"/>
+ <path fill="#485d5a" stroke="none" d="M62 131h49l-4 15-10 22H51Z"/>
+ <path fill="#a5b8b4" d="M35 26l17 12 12 33v60l-12 33-17 13-13-11L10 132V72l12-35Z"/>
+ <path fill="#738d87" stroke-width="1.65" d="M39 49c11 0 18 20 18 51s-7 54-18 54-18-22-18-54 7-51 18-51Z"/>
+ <path fill="#283b38" stroke-width="1.65" d="M39 56c8 0 14 18 14 44s-6 47-14 47-14-19-14-47 6-44 14-44Z"/>
+ <path fill="none" stroke="#8ba49e" stroke-width="1.2" d="M38 61c-6 1-10 18-10 39s4 40 10 41"/>
+ <!-- Eingefräste Schlüsselnuten -->
+ <path fill="#304643" stroke-width="2" d="M57 47h36q6 0 8 7l2 4q1 4-3 4H62ZM62 140h38q4 0 3 4l-2 4q-2 7-8 7H57Z"/>
+ <path fill="none" stroke="#90a6a0" stroke-width="1.35" d="M63 59h35m-35 84h35"/>
+</g>
+</svg>
