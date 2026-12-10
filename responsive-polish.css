@@ -120,13 +120,15 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 .tool-selection-group{margin:0 0 16px}.tool-selection-group h3{margin:8px 0;font-size:1rem}
 @media(min-width:1120px){.assembly-workspace>section:last-child{position:sticky;top:94px}}
 
-/* Product imagery: one quiet Rohling frame, constant visual scale and ready labels. */
+/* Flat catalogue symbols. Intentional accent colours; no texture, perspective or lighting. */
+:root{--tool-v-metal:#e1eeec;--tool-v-body:#b2d1ce;--tool-v-strong:#68aaa0;--tool-v-ink:#173d46;--tool-v-mark:#f8fffc;--tool-v-carbide:#e5ba65}
+:root[data-theme=dark]{--tool-v-metal:#c8dfdb;--tool-v-body:#a0c9c4;--tool-v-strong:#66b4a7;--tool-v-ink:#173742;--tool-v-mark:#effbf6;--tool-v-carbide:#e7bc70}
 #actionModal.tool-gallery{width:min(820px,calc(100% - 24px))}
 .tool-gallery .modal-footer [data-action-close]{display:none}
 .tool-gallery .tool-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .tool-gallery .tool-tile{background:var(--surface);display:grid;grid-template-rows:124px minmax(2.5em,auto);align-items:center;justify-content:stretch;gap:6px;min-height:0;padding:7px;min-width:0}
 .tool-gallery .tool-tile b{padding:0 3px;text-align:center;line-height:1.25}
-.tool-stage,.record-tool-art,.art-thumb,.assembly-part-art,.illustration-tool{background:radial-gradient(ellipse at 42% 31%,var(--surface),var(--surface-2));border-radius:8px}
+.tool-stage,.record-tool-art,.art-thumb,.assembly-part-art,.illustration-tool{background:var(--surface-2);border-radius:8px}
 .tool-stage{display:grid;place-items:center;align-self:stretch;border:1px solid var(--line);overflow:hidden}
 .tool-stage .tool-art{display:block;width:min(100%,112px);height:120px;overflow:hidden}
 .tool-gallery .tool-tile:is(:hover,:focus-visible) .tool-stage{border-color:var(--accent)}
