@@ -17,3 +17,12 @@ python3 tools/werkzeugbilder/linien.py /tmp/rohling-foto-umrisse.js /tmp/rohling
 git show 87b78d95f1d1481275633cfffdc7fedf71547d56:werkzeugkonturen.js > /tmp/rohling-klare-linien.js
 python3 tools/werkzeugbilder/kanten.py /tmp/rohling-klare-linien.js /tmp/rohling-glatte-kanten
 ```
+
+## Korrekturen an Scheibenfräsern, Aufnahmen und Schäften
+
+`korrekturen/` enthält 14 überarbeitete, eigenständige Katalogvektoren nach den Originalfotos. `werkzeug_fixes.py` übernimmt diese, zeichnet den Maul-Ringschlüssel neu und ersetzt beim Senker und Gewindeformer ausschließlich die Schaftseite. Die Vorderseite bleibt aus der vorherigen Ausgabe erhalten. Das freigegebene ER-Futter bleibt unverändert.
+
+```sh
+git show 0cce1e88e90c73b13a0d5244bc1e86d2872a0e10:werkzeugkonturen.js > /tmp/rohling-katalog-basis.js
+python3 tools/werkzeugbilder/werkzeug_fixes.py /tmp/rohling-katalog-basis.js /tmp/rohling-katalog-neu tools/werkzeugbilder/korrekturen
+```

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="74" viewBox="0 0 510 74" role="img" aria-label="Verlängerung">
+<title>Verlängerung</title>
+<g stroke="#293638" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round">
+<!-- Lange zylindrische Verlängerung mit schlank zulaufendem Ende -->
+<path fill="#c6d3d0" d="M12 12h377l108 10c5 1 7 7 7 15s-2 14-7 15L389 62H12c-5 0-6-10-6-25s1-25 6-25z"/>
+<path fill="#536966" stroke="none" d="M12 13h377l107 10c3 0 5 4 6 7l-113-9H11z"/>
+<path fill="#e1e9e7" stroke="none" d="M12 30h377l113 4v7l-113 5H12z"/>
+<path fill="#879d98" stroke="none" d="M12 56h377l111-9-4 4-107 10H12z"/>
+<path fill="none" stroke="#f3f6f5" stroke-width="2.6" d="M15 43h374l111-4"/>
+<path fill="none" stroke="#718783" stroke-width="1.65" d="M389 14c4 7 4 39 0 46"/>
+<path fill="#6a7e7b" d="M12 12c4 1 5 10 5 25s-1 24-5 25c-4 0-6-10-6-25s2-25 6-25z"/>
+<path fill="none" stroke="#b9c9c6" stroke-width="1.65" d="M11 20c-2 8-2 25 0 34"/>
+</g></svg>

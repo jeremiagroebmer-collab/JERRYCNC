@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="242" viewBox="0 0 430 242" role="img" aria-label="Reduzierhülse">
+<title>Reduzierhülse</title>
+<g stroke="#293638" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#637a74" d="M333 22h48c24 0 41 43 41 99s-17 99-41 99h-48z"/>
+<path fill="none" stroke="#a4b9b3" stroke-width="2" d="M380 25c19 4 34 47 34 96s-15 92-34 96"/>
+<path fill="#4a605d" d="M333 22h21c24 0 41 43 41 99s-17 99-41 99h-21z"/>
+<path fill="#b9c9c6" d="M29 22h301c25 0 40 43 40 99s-15 99-40 99H29z"/>
+<path fill="#e1e9e7" stroke="none" d="M48 43h299c4 8 7 19 10 30H52c-1-10-2-20-4-30z"/>
+<path fill="#dbe4e2" stroke="none" d="M56 100h310c1 9 1 19 1 29H56z"/>
+<path fill="#a4b9b3" stroke="none" d="M52 157h312c-2 18-7 33-12 44H44c3-10 6-27 8-44z"/>
+<path fill="none" stroke="#f3f6f5" stroke-width="3" d="M50 54h300M52 198h298"/>
+<!-- Die feine Längsnut endet in der radialen Bohrung. -->
+<path fill="none" stroke="#f3f6f5" stroke-width="3" d="M53 121h225"/>
+<path fill="none" stroke="#536966" stroke-width="2.1" d="M57 123h224m7 0h8m7 0h9"/>
+<ellipse cx="314" cy="120" rx="8.5" ry="10.5" fill="#374b48"/>
+<path fill="none" stroke="#879d98" stroke-width="1.7" d="M309 114q6-3 8 3"/>
+<ellipse cx="298" cy="39" rx="10" ry="4" fill="#4a605d"/>
+<ellipse cx="298" cy="200" rx="10" ry="4" fill="#4a605d"/>
+<!-- Stirnring und sichtbare Durchgangsöffnung -->
+<ellipse cx="28" cy="121" rx="22" ry="112" fill="#718783"/>
+<ellipse cx="25" cy="121" rx="16" ry="106" fill="#a4b9b3"/>
+<ellipse cx="23" cy="121" rx="10" ry="86" fill="#374b48"/>
+<path fill="#536966" stroke="none" d="M24 37c5 27 8 54 8 84s-3 61-8 84c2-29 2-55 2-84s0-56-2-84z"/>
+<path fill="none" stroke="#dbe4e2" stroke-width="2.4" d="M13 55c-4 22-5 43-5 62m1 19c0 19 2 37 5 52"/>
+<path fill="none" stroke="#c6d3d0" stroke-width="1.8" d="M18 121h14"/>
+</g></svg>
