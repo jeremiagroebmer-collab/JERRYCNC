@@ -62,7 +62,7 @@ assert.equal(createHash('sha256').update(contours['spannzangenfutter-er-futter']
 assert.equal(createHash('sha256').update(contours['gewindebohrer'][2]).digest('hex'),'a31c90befb4508d03dd52603ac76aa4bf165b13e5eedd1909b4f7d49a3306a13');
 const photoId=()=>A.contourIcon('schaftfraeser',200).match(/clipPath id="([^"]+)"/)[1];
 assert.notEqual(photoId(),photoId());
-assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===43);
+assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===28);
 
 // Interior faces in the clear-line edition must remain hand-authored and compact.
 assert.ok(JSON.stringify(contours).length<260000);
@@ -80,9 +80,21 @@ for(const key of ['eckmesserkopf-90','planmesserkopf','hochvorschubfraeser','run
  assert.match(A.contourIcon(key,200),/shape-rendering="geometricPrecision"/);
 }
 for(const [key,[,,svg]] of Object.entries(contours)){
- if(!svg.includes('PHOTO_CLIP'))continue;
+ if(!svg.includes('PHOTO_CLIP')||svg.includes('PHOTO_CLIP_FRONT'))continue;
  const masks=[...svg.matchAll(/<path(?: class="contour-outline")? d="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(masks[0],masks.at(-1),key);
  assert.equal(masks[0],masks[1],key);
  assert.ok(!svg.slice(0,svg.indexOf('/>')).includes(' stroke='),key);
+}
+
+const rearOnly=['senker','gewindeformer'];
+for(const k of rearOnly){
+ const html=A.contourIcon(k,300);
+ const clips=[...html.matchAll(/<clipPath id="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(clips.length,2,k);
+ assert.notEqual(clips[0],clips[1],k);
+ for(const id of clips)assert.ok(html.includes('url(#'+id+')'),k);
+}
+for(const k of ['handwerkzeug','scheibenfraeser','scheibennutfraeser','sonderwerkzeug','t-nutenfraeser','bohrfutter','schrumpffutter','hydrodehnspannfutter','fraesdorn-fuer-messerkopf','weldon-aufnahme','sonderaufnahme','spannzange','reduzierhuelse','verlaengerung','zubehoer']){
+ assert.doesNotMatch(contours[k][2],/PHOTO_CLIP|<image|<linearGradient/,k);
 }

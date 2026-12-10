@@ -45,6 +45,18 @@ with sync_playwright() as pw:
    expect(head).to_be_visible()
    assert head.locator('clipPath').count()==0
    assert head.locator('ellipse').count()>=5
+  for group,keys in {
+   'mill':['scheibenfraeser','scheibennutfraeser','sonderwerkzeug','t-nutenfraeser'],
+   'drill':['senker'],
+   'thread':['gewindeformer'],
+   'spindle':['sonderaufnahme'],
+   'general':['handwerkzeug'],
+   'holders':['bohrfutter','schrumpffutter','hydrodehnspannfutter','fraesdorn-fuer-messerkopf','weldon-aufnahme','spannzange','reduzierhuelse','verlaengerung','zubehoer']
+  }.items():
+   picker.select_option(group)
+   for key in keys:
+    expect(tiles.locator(f'[data-tool-art="{key}"]')).to_be_visible()
+  picker.select_option('mill')
   out=os.environ.get('GALLERY_SCREENSHOT_DIR')
   if out:p.screenshot(path=str(Path(out)/f'gallery-{width}.png'))
   picker.select_option('drill')

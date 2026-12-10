@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="452" height="312" viewBox="0 0 452 312" role="img" aria-label="Spannzange">
+<title>Spannzange</title>
+<g stroke="#293638" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round">
+<!-- Kegelkörper unter den getrennten Spannsegmenten -->
+<path fill="#374b48" d="M104 12c12-6 28 9 44 26l15-3 7-14c3-5 8-7 14-5l230 61c18 5 35 33 33 102-1 67-19 97-38 103l-260 20c-11 0-19-7-22-20l-17 16c-11 8-23 4-36-5l-41-29c-27-23-32-66-29-109 2-59 21-105 48-121z"/>
+<!-- Sichtbare Außenflächen, jeweils von einer dunklen Schlitzkante getrennt -->
+<path fill="#6a7e7b" d="M170 27c4-8 9-12 15-10l230 61c8 2 15 10 20 21L192 51c-10-3-14-12-22-24z"/>
+<path fill="#4a605d" d="M188 55l248 46c5 11 8 25 10 38L201 104c-1-18-6-35-13-49z"/>
+<path fill="#8ca29d" d="M192 59l246 46 3 8-241-36z" stroke="none"/>
+<path fill="#b9c9c6" d="M204 114l242 32c2 15 2 32 0 49L197 178c4-22 6-43 7-64z"/>
+<path fill="#718783" d="M205 115l241 32 1 11-242-22z" stroke="none"/>
+<path fill="#e1e9e7" d="M196 187l250 18c-2 17-5 33-10 45l-255 9c8-20 13-45 15-72z"/>
+<path fill="#b9c9c6" d="M181 268l250-10c-6 13-14 21-23 24l-258 20c13-9 22-20 31-34z"/>
+<path fill="#f3f6f5" d="M196 200l246 15-2 10-248-6zM183 275l239-10-8 7-236 17z" stroke="none"/>
+<!-- Vorderer Ring mit großem Innenloch und vier sichtbaren geteilten Lippen -->
+<path fill="#536966" d="M77 26Q103 12 116 38q18 33 18 105c0 65-10 116-25 143-7 12-18 17-31 10-25-14-49-33-61-65-13-32-15-62-8-111C15 74 40 37 77 26z"/>
+<path fill="#263836" d="M70 69c13-7 28-2 34 15 10 28 11 68 6 111-5 44-15 69-30 70-11 1-30-13-42-34-14-24-20-54-16-86 4-34 25-64 48-76z"/>
+<path fill="#374b48" d="M64 82c-20 16-33 42-35 67-3 39 5 69 25 92-10-29-13-67-9-98 4-29 12-45 19-61z" stroke="none"/>
+<path fill="#91a6a2" d="M31 221c8 19 24 33 35 39M33 115c9-19 20-30 34-40" fill-opacity="0" stroke="#91a6a2" stroke-width="2"/>
+<path fill="#718783" d="M35 52L100 13c10 2 22 17 30 33l-59 25-11 18-21-5z"/>
+<path fill="#c6d3d0" d="M62 87l69-29c7 14 12 31 16 44l-63 7-7 13-16-7z"/>
+<path fill="#c6d3d0" d="M79 124l69-14c4 17 6 37 6 59l-69-7-6-11z"/>
+<path fill="#dbe4e2" d="M79 172l75 7c0 19-2 39-6 57l-75-21z"/>
+<path fill="#b9c9c6" d="M69 225l76 21c-6 24-17 43-34 52l-52-30z"/>
+<path fill="#e1e9e7" d="M75 91l58-23 6 15-58 16zM84 135l68-10 1 17-68 3zM82 182l70 6-2 18-73-13zM72 237l68 19-6 13-69-24z" stroke="none"/>
+<path fill="#718783" d="M150 76l33-6c8 10 12 22 13 34l-41 3zM157 115l43-4c0 24-3 44-7 66l-35-7zM157 181l35 5c-4 28-8 47-16 65l-25-12zM148 249l23 10c-8 20-18 35-27 40l-18-6c10-11 17-25 22-44z"/>
+<path fill="none" stroke="#dbe4e2" stroke-width="2.5" d="M10 150l68 8M16 220l52 24M34 65l23-15"/>
+</g></svg>

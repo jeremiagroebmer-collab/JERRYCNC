@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="228" viewBox="0 0 470 228" role="img" aria-label="Zubehör – Anzugsbolzen">
+<title>Zubehör – Anzugsbolzen</title>
+<g stroke="#293638" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round">
+<!-- Anzugskopf, Hals, Bund und Sechskant -->
+<path fill="#b9c9c6" d="M378 32h20c35 0 60 33 62 77s-22 80-56 81h-26z"/>
+<path fill="#f3f6f5" stroke="none" d="M399 36c31 1 52 29 56 65l-14 4c-4-32-20-55-41-60z"/>
+<path fill="#96aaa6" stroke="none" d="M442 132l15-7c-5 30-19 54-41 61l-19 2c23-9 39-27 45-56z"/>
+<ellipse cx="381" cy="111" rx="53" ry="79" fill="#a4b9b3"/>
+<path fill="#536966" d="M323 60h57c27 0 46 22 47 52s-16 54-45 55h-59z"/>
+<path fill="#718783" stroke="none" d="M356 85h38c12 2 21 9 25 16h-63z"/>
+<path fill="#374b48" stroke="none" d="M351 140h68c-7 14-18 23-38 25h-30z"/>
+<path fill="#637a74" d="M251 11l50 1 28 13c12 11 26 35 32 61l1 51c-3 29-19 50-37 62l-29 14h-45z"/>
+<path fill="#718783" d="M282 13l38 8c14 13 27 34 34 58l-34 8-24-57z"/>
+<path fill="#374b48" d="M320 87l34-8 7 10v47l-37 11z"/>
+<path fill="#526964" d="M324 147l37-11c-2 29-18 51-36 63l-29 14z"/>
+<path fill="#a4b9b3" d="M248 11h20c40 0 70 42 71 101-1 58-29 101-69 101h-20z"/>
+<path fill="#374b48" d="M245 28h10c36 0 64 37 65 84-1 48-29 84-65 84h-10z"/>
+<path fill="#dbe4e2" d="M194 34l53-5c36 0 64 36 65 83-1 47-29 81-65 81l-53-4z"/>
+<path fill="#f3f6f5" stroke="none" d="M230 34l17-2c25 0 46 20 58 49l-20 4c-10-24-23-40-54-46z"/>
+<path fill="#9aafa9" stroke="none" d="M294 144l15-6c-7 32-30 52-56 52h-28c32-12 52-24 69-46z"/>
+<path fill="#536966" d="M160 65l38-29c28 2 50 33 51 77 0 44-22 72-50 74l-39-29z"/>
+<path fill="#718783" stroke="none" d="M179 65l19-20c15 1 31 16 40 41l-19 6c-9-19-24-27-40-27z"/>
+<!-- Gerundetes Gewinde und dunkle Bohrung -->
+<path fill="#4a605d" d="M55 34h76c34 0 54 35 54 78s-21 77-54 77H55z"/>
+<path fill="#637a74" d="M113 35c30 7 49 37 49 77 0 38-18 69-50 76l11 1c29-6 48-38 48-77 0-43-20-75-48-77zM90 35c32 7 53 37 53 77 0 38-19 69-52 76l12 1c31-7 50-38 50-77 0-43-21-75-51-77zM68 35c32 7 52 37 52 77 0 38-19 69-52 76l12 1c31-7 50-38 50-77 0-43-21-75-50-77zM48 35c31 7 51 37 51 77 0 38-19 69-52 76l12 1c30-7 49-38 49-77 0-43-21-75-50-77z"/>
+<path fill="none" stroke="#91a6a2" stroke-width="1.65" d="M94 41c13 6 26 22 32 38m-13-38c12 6 24 21 30 36m-11-34c12 6 22 20 28 33m-16-31c13 7 25 24 30 42"/>
+<ellipse cx="52" cy="112" rx="43" ry="74" fill="#718783"/>
+<ellipse cx="47" cy="112" rx="30" ry="54" fill="#374b48"/>
+<ellipse cx="49" cy="112" rx="22" ry="44" fill="#293638" stroke="none"/>
+<path fill="none" stroke="#b9c9c6" stroke-width="2" d="M34 50c-14 14-23 37-23 62m6 22c3 17 9 31 17 42"/>
+</g></svg>
