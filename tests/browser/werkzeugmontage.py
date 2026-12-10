@@ -164,15 +164,16 @@ with sync_playwright() as pw:
   p.locator('#closeModal').click()
   p.goto(url+'?ansicht=werkzeugbilder',wait_until='load')
   expect(p.get_by_role('heading',name='Werkzeug nach Bild auswählen')).to_be_visible()
-  expect(p.locator('.tool-gallery .tool-tile')).to_have_count(32)
+  expect(p.locator('.tool-gallery .tool-tile')).to_have_count(50)
   assert p.locator('.tool-gallery').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   groups=p.locator('.tool-gallery .tool-art .tool-silhouette').evaluate_all('''els => els.map(el=>{
-    const b=el.getBBox();return {key:el.parentNode.dataset.toolArt,contents:el.innerHTML,bounds:[b.x,b.y,b.width,b.height]};
+    const b=el.getBBox();const v=el.ownerSVGElement.viewBox.baseVal;return {key:el.parentNode.dataset.toolArt,contents:el.innerHTML,bounds:[b.x,b.y,b.width,b.height],frame:[v.width,v.height]};
   })''')
-  assert len({g['contents'] for g in groups})==32
+  assert len({g['contents'] for g in groups})==50
   for g in groups:
    x,y,w,h=g['bounds']
-   assert 4<=x and 4<=y and x+w<=92 and y+h<=106 and w>=23 and h>=26,g['key']
+   vw,vh=g['frame']
+   assert 0<=x and 0<=y and x+w<=vw and y+h<=vh and w>=15 and h>=8,g['key']
    assert '<image' not in g['contents'] and 'linearGradient' not in g['contents']
   frames=p.locator('.tool-gallery .tool-stage').evaluate_all('els=>els.map(e=>{const b=e.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]})')
   assert max(f[0] for f in frames)-min(f[0] for f in frames)<=1

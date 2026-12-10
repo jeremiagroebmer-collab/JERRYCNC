@@ -23,24 +23,30 @@ assert.equal(A.kind({role:'Aufnahme/Futter',system:'Bohrfutter'}),'erchuck','tec
 assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Bohrfutter'}),'borechuck');
 assert.equal(A.artKind({role:'Aufnahme/Futter',system:'Fräsdorn'}),'arbor');
 assert.equal(A.artKind({role:'Schneidwerkzeug',subtype:'Gewindeformer'}),'formtap');
-const views=new Set();
+const contours=require('../werkzeugkonturen.js');
+const seen=new Set();
+for(const t of A.catalogTiles){
+ assert.ok(S.kinds[t.group].includes(t.kind),t.label);
+ assert.ok(A.sections.some(([key])=>key===t.section),t.label);
+ assert.ok(Object.hasOwn(contours,t.art),t.label);
+ assert.match(A.contourIcon(t.art,120,t.k),/class="tool-art contour-art"/);
+ assert.doesNotMatch(A.contourIcon(t.art,120,t.k),/<image|<linearGradient|<filter|href=|NaN|undefined/);
+ assert.equal(A.contourKey(S.normalize({toolKind:t.kind,stockGroup:t.group,variant:t.variant})),t.art,t.label);
+ seen.add(t.art);
+}
+assert.equal(seen.size,50);
+assert.equal(seen.size,Object.keys(contours).length);
+assert.equal(A.contourKey({role:'Schneidwerkzeug',subtype:'Bohrer',title:'VHM Spiralbohrer'}),'vhm-bohrer');
+assert.equal(A.contourKey({role:'Schneidwerkzeug',subtype:'Bohrer',title:'WK-Bohrer HSS'}),'wechselkopfbohrer');
+assert.equal(A.kind({role:'Schneidwerkzeug',subtype:'Bohrer',variant:'Wendeplattenbohrer'}),'drill');
+assert.equal(A.kindIcon('unrecognised').includes('contour-art'),false);
 for(const [group,kinds] of Object.entries(S.kinds))for(const toolKind of kinds){
  const t=S.normalize({toolKind,stockGroup:group}), k=A.artKind(t);
- const tile=A.tiles.find(x=>x.kind===toolKind);
- assert.equal(tile?.k,k,toolKind);
+ assert.equal(A.tiles.find(x=>x.kind===toolKind)?.k,k,toolKind);
  const shape=A.shape(k,0,0);
  assert.ok(shape.w>0&&shape.h>0&&!/NaN|undefined|Infinity/.test(shape.svg),toolKind);
- const markup=A.icon(t),content=markup.split('<g class="tool-silhouette">')[1].split('</g>')[0];
- assert.match(markup,/viewBox="0 0 96 112"/,toolKind);
- assert.match(content,/<path|<circle|<rect/);
- assert.doesNotMatch(content,/<image|<linearGradient|<filter|href=/,'no render, lighting or external image');
- views.add(content);
+ assert.match(A.icon(t),/class="tool-art contour-art"/,toolKind);
 }
-assert.equal(views.size,A.tiles.length,'every tool has a distinct glyph');
-const glyph=k=>A.kindIcon(k).split('<g class="tool-silhouette">')[1].split('</g>')[0];
-assert.equal(glyph('unrecognised'),glyph('generic'));
-assert.match(glyph('lolli'),/<circle cx="48" cy="85" r="16"/);
-assert.match(glyph('ball'),/a19 19/);
-assert.match(glyph('endmill'),/v45H29/);
-assert.match(glyph('weldon'),/<circle cx="54" cy="76" r="8"/);
-assert.doesNotMatch(glyph('shrink'),/<circle/);
+assert.match(A.shape('lolli',0,0).svg,/<circle cx="48" cy="85" r="16"/);
+assert.match(A.shape('ball',0,0).svg,/a19 19/);
+assert.match(A.shape('endmill',0,0).svg,/v45H29/);
