@@ -168,7 +168,7 @@ with sync_playwright() as pw:
   assert p.locator('.tool-gallery').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   picker=p.get_by_label('Werkzeuggruppe')
   groups=[]
-  for key in ['mill','drill','thread','turn','spindle','holders','general']:
+  for key in ['mill','drill','thread','turn','spindle','holders','hand','general']:
    picker.select_option(key)
    expect(p.locator('.tool-selection-group:visible')).to_have_count(1)
    shown=p.locator('.tool-selection-group:visible')

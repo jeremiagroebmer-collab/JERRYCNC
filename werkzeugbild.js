@@ -284,9 +284,9 @@ const tiles=[
 ];
 // Template variants use existing inventory types rather than changing technical roles.
 const sections=[
- ['mill','Fräsen'],['drill','Bohren & Reiben'],['thread','Gewinde'],['turn','Drehen'],['spindle','Spindelwerkzeuge'],['holders','Aufnahmen & Zubehör'],['general','Mess- und Handwerkzeuge']
+ ['mill','Fräsen'],['drill','Bohren & Reiben'],['thread','Gewinde'],['turn','Drehen'],['spindle','Spindelwerkzeuge'],['holders','Aufnahmen & Zubehör'],['general','Messwerkzeuge'],['hand','Handwerkzeug']
 ];
-const basicSection={tap:'thread',formtap:'thread',threadmill:'thread',drill:'drill',reamer:'drill',countersink:'drill',turn:'turn',turnholder:'turn',insert:'turn',customholder:'spindle'};
+const basicSection={tap:'thread',formtap:'thread',threadmill:'thread',drill:'drill',reamer:'drill',countersink:'drill',turn:'turn',turnholder:'turn',insert:'turn',customholder:'spindle',indicator:'hand',gauge:'hand',handtool:'hand',generaltool:'hand'};
 const catalogTiles=[...tiles.filter(t=>t.k!=='drill').map(t=>({...t,art:contourKeys[t.k],section:basicSection[t.k]||(t.group==='cutting'?'mill':t.group),label:t.k==='insertholder'?'Eckmesserkopf 90°':t.label})),...added];
 const api={kind,artKind,shape,icon,kindIcon,stack,assemblyView,nextHint,tiles,catalogTiles,sections,contourKey,contourIcon,namingFields,LABEL};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CncToolArt=api;

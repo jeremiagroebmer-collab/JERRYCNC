@@ -50,12 +50,22 @@ with sync_playwright() as pw:
    'drill':['senker'],
    'thread':['gewindeformer'],
    'spindle':['sonderaufnahme'],
-   'general':['handwerkzeug'],
+   'general':['messschieber','buegelmessschraube'],
+   'hand':['messuhr','lehre-pruefmittel','handwerkzeug','sonstiges'],
    'holders':['bohrfutter','schrumpffutter','hydrodehnspannfutter','fraesdorn-fuer-messerkopf','weldon-aufnahme','spannzange','reduzierhuelse','verlaengerung','zubehoer']
   }.items():
    picker.select_option(group)
    for key in keys:
     expect(tiles.locator(f'[data-tool-art="{key}"]')).to_be_visible()
+  picker.select_option('hand')
+  expect(p.get_by_role('region',name='Handwerkzeug',exact=True).locator('.tool-tile')).to_have_count(4)
+  for label in ('Lehre / Prüfmittel','Messuhr','Sonstiges'):
+   p.get_by_role('button',name=label,exact=True).click()
+   expect(p.locator('#f_stockGroup')).to_have_value('general')
+   expect(p.locator('#f_toolKind')).to_have_value(label)
+   p.locator('#closeModal').click()
+   p.get_by_role('button',name='Neues Teil mit Bild').click()
+   expect(picker).to_have_value('hand')
   picker.select_option('mill')
   out=os.environ.get('GALLERY_SCREENSHOT_DIR')
   if out:p.screenshot(path=str(Path(out)/f'gallery-{width}.png'))

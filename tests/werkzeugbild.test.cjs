@@ -98,3 +98,10 @@ for(const k of rearOnly){
 for(const k of ['handwerkzeug','scheibenfraeser','scheibennutfraeser','sonderwerkzeug','t-nutenfraeser','bohrfutter','schrumpffutter','hydrodehnspannfutter','fraesdorn-fuer-messerkopf','weldon-aufnahme','sonderaufnahme','spannzange','reduzierhuelse','verlaengerung','zubehoer']){
  assert.doesNotMatch(contours[k][2],/PHOTO_CLIP|<image|<linearGradient/,k);
 }
+
+// Gallery groups are presentation only: retain inventory kinds and individual art.
+assert.deepEqual(A.catalogTiles.filter(t=>t.section==='hand').map(t=>[t.kind,t.art,t.group]),[
+ ['Messuhr','messuhr','general'],['Lehre / Prüfmittel','lehre-pruefmittel','general'],
+ ['Handwerkzeug','handwerkzeug','general'],['Sonstiges','sonstiges','general']
+]);
+assert.deepEqual(A.catalogTiles.filter(t=>t.section==='general').map(t=>t.kind),['Messschieber','Bügelmessschraube']);
