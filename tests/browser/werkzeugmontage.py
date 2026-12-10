@@ -174,7 +174,7 @@ with sync_playwright() as pw:
    shown=p.locator('.tool-selection-group:visible')
    groups.extend(shown.locator('.tool-art .tool-silhouette').evaluate_all("""els => els.map(el=>{
     const b=el.getBBox(),v=el.ownerSVGElement.viewBox.baseVal;
-    return {key:el.parentNode.dataset.toolArt,contents:el.innerHTML,bounds:[b.x,b.y,b.width,b.height],frame:[v.width,v.height]};
+    return {key:el.parentNode.dataset.toolArt,contents:el.innerHTML,bounds:[b.x,b.y,b.width,b.height],frame:[v.x,v.y,v.width,v.height]};
    })"""))
    frames=shown.locator('.tool-stage').evaluate_all('els=>els.map(e=>{const b=e.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]})')
    assert min(f[0] for f in frames)>=130
@@ -183,8 +183,8 @@ with sync_playwright() as pw:
   assert len({g['contents'] for g in groups})==50
   for g in groups:
    x,y,w,h=g['bounds']
-   vw,vh=g['frame']
-   assert 0<=x and 0<=y and x+w<=vw and y+h<=vh and w>=15 and h>=8,g['key']
+   vx,vy,vw,vh=g['frame']
+   assert vx<=x and vy<=y and x+w<=vx+vw and y+h<=vy+vh and w>=15 and h>=8,g['key']
    assert '<image' not in g['contents'] and 'linearGradient' not in g['contents']
   p.locator('button[data-tool-kind="general|Messschieber"]').click()
   expect(p.locator('#f_toolKind')).to_have_value('Messschieber')
