@@ -75,8 +75,11 @@ function simple(t,k){
 // Eigenes Profil aus einer hochgeladenen STL-Datei (Radius je Position, in mm)
 function custom(t,k,o){
  const pr=t&&t.profile3d;if(!pr||!Array.isArray(pr.pts)||pr.pts.length<2)return null;
- const raw=pr.pts.filter(q=>Number.isFinite(q[0])&&Number.isFinite(q[1])&&q[1]>=0);if(raw.length<2)return null;
- const g=GROUP(k),L=raw[raw.length-1][0],rMax=Math.max(...raw.map(q=>q[1])),f=Math.min(14,Math.max(1,L*0.3)),dims=[],est=[];
+ let raw=pr.pts.filter(q=>Number.isFinite(q[0])&&Number.isFinite(q[1])&&q[1]>=0);if(raw.length<2)return null;
+ const g=GROUP(k),native=raw.at(-1)[0],target=g==='holder'?num(t.projection):g==='cutter'?num(t.totalLength):null;
+ if(!(native>0))return null;
+ if(o.asm&&target>0&&native!==target)raw=raw.map(([z,r])=>[z*target/native,r]);
+ const L=raw.at(-1)[0],rMax=Math.max(...raw.map(q=>q[1])),f=Math.min(14,Math.max(1,L*0.3)),dims=[],est=[];
  const rAt=z=>{for(let i=1;i<raw.length;i++)if(raw[i][0]>=z){const a=raw[i-1],b=raw[i],t_=(z-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*t_}return raw[raw.length-1][1]};
  if(g==='holder'){
   const pts=raw.map((q,i)=>[q[0],q[1],q[0]<=f?'iface':'body']);dims.push({key:'totalLength',type:'len',z0:0,z1:L,text:'Länge '+fmt(L),hl:{}});
@@ -109,16 +112,16 @@ function single(t){
 }
 // Zusammenbau: Messebene z=0, Schneide unten. Ausspannlänge = wie weit das Werkzeug aus der Spannzange / dem Futter steht.
 function assembly(db,a,Tooling,opts={}){
- const c=Tooling.chain(db,a),rows=c.rows.filter(r=>r.part);if(!rows.length)return null;
+ const c=Tooling.chain(db,a),rows=[];for(const r of c.rows){if(!r.ok||!r.part)break;rows.push(r)}if(!rows.length)return null;
  const m={parts:[],warn:[],est:[],extraDims:[],title:a.title||''};let zNose=0,holderNose=null,carrierNose=0,first=true,holderT=null;const so0=num(opts.stickout!==undefined?opts.stickout:a.stickout),so=so0>0?so0:null;
  rows.forEach((r,i)=>{
   const t=r.part,A=Art(),k=A?A.kind(t):'generic',id='p'+i,g=GROUP(k);
-  if(g==='holder'&&first){const p=buildPart(t,{asm:true});if(!p)return;m.parts.push(shift(p,0,id,t,['totalLength']));zNose=p.L;holderNose=p.L;carrierNose=p.L;first=false;holderT=t;return}
+  if(g==='holder'&&first){const p=buildPart(t,{asm:true});if(!p)return;m.parts.push(shift(p,0,id,t,['totalLength']));zNose=p.L;holderNose=p.L;carrierNose=p.L;first=false;holderT=t;if(!(num(t.projection)>0))m.est.push('Futterlänge ab Messebene');return}
   first=false;
   if(g==='collet'){const p=buildPart(t,{});if(!p)return;let pc=num(t.projection);if(pc===null){pc=2;m.est.push('Spannzange ragt ca. 2 mm heraus')}const x=shift(p,zNose+pc-p.L,id,t,['totalLength','interface','minDiameter']);x.hiddenTo=holderNose??zNose;m.parts.push(x);zNose+=pc;carrierNose=zNose;return}
   if(g==='cutter'){
-   const p=buildPart(t,{});if(!p)return;let A_=so;const pr=num(t.projection);
-   if(A_===null)A_=pr;if(A_===null){A_=Math.min(p.L-Math.min(p.L*0.4,2.5*p.S),p.l*1.2+p.S);if(!(A_>0))A_=p.L*0.6;m.est.push('Ausspannlänge geschätzt')}
+   const p=buildPart(t,{asm:true});if(!p)return;let A_=so;const pr=num(t.projection);
+   if(A_===null&&pr>0)A_=pr;if(A_===null){A_=Math.min(p.L-Math.min(p.L*0.4,2.5*p.S),p.l*1.2+p.S);if(!(A_>0))A_=p.L*0.6;m.est.push('Ausspannlänge geschätzt')}
    if(A_>p.L){m.warn.push('Ausspannlänge ist größer als die Werkzeuglänge ('+fmt(p.L)+' mm).');A_=p.L}
    const x=shift(p,zNose+A_-p.L,id,t,['totalLength']);x.hiddenTo=carrierNose;m.parts.push(x);
    const ins=p.L-A_,tip=zNose+A_;m.A=A_;m.I=ins;m.tipZ=tip;m.noseZ=zNose;m.cut=p;
@@ -126,15 +129,16 @@ function assembly(db,a,Tooling,opts={}){
    {const MINF={Spannzangenfutter:2.5,Schrumpffutter:2,Hydrodehnspannfutter:2,Weldon:2,Bohrfutter:2.5},f=MINF[holderT&&holderT.system]||2.5;if(ins<f*p.S)m.warn.push('Nur '+fmt(ins)+' mm eingespannt = '+fmt(ins/p.S)+' × Schaft-Ø. Richtwert'+(holderT&&MINF[holderT.system]?' für '+holderT.system:'')+': mindestens '+fmt(f).replace('.',',')+' × Ø einspannen. Bitte mit Herstellerangabe vergleichen.')}
    {const idp=holderT?num(holderT.insertDepth):null;if(idp>0&&ins>idp+0.01)m.warn.push('Eingespannt '+fmt(ins)+' mm, aber das Futter nimmt nur '+fmt(idp)+' mm auf. Ausspannlänge erhöhen oder ein kürzeres Werkzeug nehmen.')}
    if(A_<p.l)m.warn.push('Ausspannlänge '+fmt(A_)+' mm ist kleiner als die Schneidenlänge '+fmt(p.l)+' mm: die Schneide steckt noch im Futter.');
-   if(A_/p.D>4)m.warn.push('Lange Auskragung ('+fmt(A_/p.D)+' × Ø). Schnittwerte senken oder kürzer ausspannen.');
+   if(A_/p.D>4)m.warn.push('Lange Auskragung ('+fmt(A_/p.D)+' × Ø). Bitte am realen Aufbau prüfen.');
    return;
   }
   const p=buildPart(t,{});if(!p)return;let pe=num(t.projection);if(pe===null){pe=p.L*0.8;m.est.push('Überstand geschätzt')}
   const x=shift(p,zNose+pe-p.L,id,t,['totalLength']);x.hiddenTo=carrierNose;m.parts.push(x);zNose+=pe;carrierNose=zNose;
  });
  if(!m.parts.length)return null;
+ if(c.complete&&m.tipZ===undefined)m.tipZ=zNose;
  if(holderNose!==null)m.extraDims.push({key:'holderLength',type:'len',z0:0,z1:holderNose,text:'Futter '+fmt(holderNose),part:'p0',hl:{part:'p0'}});
- if(m.tipZ!==undefined)m.extraDims.push({key:'assemblyLength',type:'len',z0:0,z1:m.tipZ,text:'Gesamt '+fmt(m.tipZ),hl:{}});
+ if(m.tipZ!==undefined)m.extraDims.push({key:'assemblyLength',type:'len',z0:0,z1:m.tipZ,text:(Tooling.length(db,a).value===null?'Gesamt ca. ':'Gesamt ')+fmt(m.tipZ),hl:{}});
  m.total=m.tipZ;m.chain=c;
  return finish(m);
 }
