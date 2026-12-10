@@ -162,7 +162,35 @@ with sync_playwright() as pw:
   expect(p.locator('#toolErSize')).to_be_focused()
   expect(p.locator('#toolErSize')).to_have_value('ER32')
   p.locator('#closeModal').click()
+  p.goto(url+'?ansicht=werkzeugbilder',wait_until='load')
+  expect(p.get_by_role('heading',name='Werkzeug nach Bild auswählen')).to_be_visible()
+  expect(p.locator('.tool-gallery .tool-tile')).to_have_count(32)
+  assert len(set(p.locator('.tool-gallery .tool-art').evaluate_all("els=>els.map(e=>e.getAttribute('viewBox'))")))==32
+  assert p.locator('.tool-gallery').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+  atlas=p.evaluate('''async () => {
+    const src=document.querySelector('.tool-gallery image').getAttribute('href');
+    const blob=await (await fetch(src)).blob(), img=await createImageBitmap(blob);
+    const canvas=document.createElement('canvas');canvas.width=192;canvas.height=224;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true}); const unique=new Set();
+    for(let i=0;i<34;i++){
+      ctx.clearRect(0,0,192,224);ctx.drawImage(img,(i%7)*192,Math.floor(i/7)*224,192,224,0,0,192,224);
+      const data=ctx.getImageData(0,0,192,224).data;
+      let solid=0,xmin=192,xmax=0,ymin=224,ymax=0,hash=1;
+      for(let y=0;y<224;y++)for(let x=0;x<192;x++){
+        const j=(y*192+x)*4;if(data[j+3]<128)continue;
+        solid++;xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+        hash=(Math.imul(hash,31)+j+data[j])|0;
+      }
+      if(solid<900||xmin<7||ymin<7||xmax>184||ymax>216)throw Error('Missing or clipped product '+i);
+      unique.add(hash);
+    }
+    return {width:img.width,height:img.height,unique:unique.size,bytes:blob.size};
+  }''')
+  assert atlas['width']==1344 and atlas['height']==1120 and atlas['unique']==34 and atlas['bytes']<120000,atlas
+  p.locator('button[data-tool-kind="general|Messschieber"]').click()
+  expect(p.locator('#f_toolKind')).to_have_value('Messschieber')
+  p.locator('#closeModal').click()
   assert not errors,errors
-  print(f'PASS {width}px {theme}: search, stock, QR link/photo, tool creation, chain, measures, 3D, assignment, reload, removal, sticky dimension editing, chamfer, holder lengths',flush=True)
+  print(f'PASS {width}px {theme}: search, stock, QR link/photo, tool creation, chain, measures, 3D, assignment, reload, removal, sticky dimension editing, chamfer, holder lengths, gallery renders',flush=True)
   c.close()
  browser.close()
