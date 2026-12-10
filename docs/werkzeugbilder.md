@@ -1,8 +1,58 @@
-# Referenzen der Rohling-Werkzeugbilder
+# Rohling-Werkzeugbilder
 
-Die Galerie nutzt eigenständig gezeichnete, flache SVG-Symbole, keine fremden Produktfotos oder Herstellerzeichnungen. Sie zeigen typische Erkennungsmerkmale und keine verbindliche Geometrie, Maße oder Hersteller-Kompatibilität. Die interaktiven Maßzeichnungen sind getrennt und nicht Teil dieser Galerie.
+Die 50 Werkzeuge in der Galerie werden als vereinfachte Vektorkonturen dargestellt. Grundlage sind typische Funktionsformen aus den unten genannten Beispielen. In Rohling liegen keine Produktfotos oder eingebetteten Rasterbilder. Vorschaubilder sind nicht maßstäblich und ersetzen keine Herstellerangaben oder Anschlussprüfung.
 
-- [HAIMER: Übersicht Werkzeugaufnahmen](https://www.haimer.com/shop/catalog/downloads/files/2022-10-Tool-Guide-Overview-of-Toolholders/Tool_Guide_English_US_Screen.pdf#page=1) als Vergleich für ER-Mutter, schlanken Schrumpfhalter, kräftigeres Dehnspannfutter und die Form einer Weldon-Aufnahme.
-- [Harvey Tool: Lollipop- und Hinterschnittfräser](https://www.harveytool.com/products/specialty-profiles/undercutting-end-mills) als Vergleich für Kugel mit freigestelltem Hals.
-- [Gühring: Gewindewerkzeuge](https://guehring.com/de-en/products/threading-tools/) als Vergleich für genutete Gewindebohrer, spanlose Former und kurze Gewindefräsköpfe.
-- [Mitutoyo: Messwerkzeuge](https://www.mitutoyo.com/resource-center/) als Vergleich für Messschieber, Bügelmessschrauben und Messuhren.
+Varianten in der Galerie verwenden bestehende Lagertypen und das optionale Zusatzfeld. Maßskizzen, 3D-Modelle und Montageprüfung bleiben getrennt.
+
+## Visuelle Referenzen
+
+- [Eckmesserkopf 90° · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/215415-40%402F4)
+- [Planmesserkopf · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/214400-32%402F4)
+- [Hochvorschubfräser · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/213058-40%402F5)
+- [Rundplattenfräser · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/212165-52%402F4)
+- [Schaftfräser · Harvey Tool](https://www.harveytool.com/products/miniature-end-mills/square/stub--standard/metric)
+- [Schruppfräser · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/205552-5)
+- [Kugelfräser · Harvey Tool](https://www.harveytool.com/products/miniature-end-mills/ball/stub--standard/metric)
+- [Lollipopfräser · Harvey Tool](https://www.harveytool.com/products/undercutting-end-mills---270-reduced-shank)
+- [Radiusfräser · Harvey Tool](https://www.harveytool.com/products/miniature-end-mills---corner-radius---stub--standard)
+- [Gewindefräser · Gühring](https://guehring.com/de-en/products/threading-tools/)
+- [Scheibenfräser · ZPS-FN](https://www.zps-fn.cz/en/products/detail/side-and-face-milling-cutters-with-straight-teeth%2C-fine-teeth%2C-type-h%2C-code-739275%2C-diameter-63-mm%2C-width-5-mm/)
+- [Scheibennutfräser · Harvey Tool](https://www.harveytool.com/products/keyseat-cutters---square)
+- [T-Nutenfräser · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/208026-12%2C5X6)
+- [Doppelfasenfräser · Harvey Tool](https://www.harveytool.com/products/tool-details-19502)
+- [Sonderwerkzeug · PWWU](https://www.pwwu24.de/hss-walzenfraeser-schaerfen)
+- [Wechselkopfbohrer · Gühring](https://guehring.celum.cloud/anura/guehring/asset.do?preview=20990&type=pdf&fileName=Guehring_bt-800-bajonett-bohrsystem_DE.pdf#page=4)
+- [Wendeplattenbohrer · Sandvik Coromant](https://cdn2.sandvik.coromant.com/files/a53b485b-be0f-019d-8100-3f0d1619b9fa/73690f7f-af70-4d10-87c4-fbfd80541e30/c-1040-111.pdf#page=1)
+- [HSS-Bohrer · Gühring](https://guhring.com/ProductsServices/SeriesDetails?Series=206)
+- [VHM-Bohrer · Gühring](https://guehring.com/uk/products/drilling-tools/)
+- [NC-Anbohrer · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/121130-4)
+- [Zentrierbohrer · Gühring](https://guhring.com/ProductsServices/SeriesDetails?Series=581)
+- [Senker · Gühring](https://guehring.com/de-en/products/countersinking-and-deburring-tools/)
+- [Reibahle · Gühring](https://guehring.com/de-en/products/reaming-tools/)
+- [Gewindebohrer · Gühring](https://guehring.com/de-en/products/threading-tools/)
+- [Gewindeformer · Gühring](https://guehring.com/de-en/products/threading-tools/)
+- [Drehmeißel · HOLEX · Hoffmann Group](https://www.hoffmann-group.com/BE/de/goeddesprl/p/296025-10)
+- [Platten-Drehhalter · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/260006-8%402F06)
+- [Wendeschneidplatte · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/260151-HB7020-2)
+- [Bohrstange · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/260032-0608%402F06)
+- [Stechdrehhalter · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/273752-25%402F2)
+- [Abstechschwert · GARANT · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/273781-19%402F2)
+- [Spindeltaster · Renishaw](https://www.renishaw.com/resourcecentre/download/installation-guide-omp40-2-optical-machine-probe--141394?userLanguage=en#page=1)
+- [Fein-Ausdrehkopf · BIG DAISHOWA](https://www.bigdaishowa.com/en/products/boring-tools/fine-boring-heads/ewn-04-152-boring-heads)
+- [Sonderaufnahme · BIG DAISHOWA](https://www.bigdaishowa.com/en/products/angle-heads-speed-increasers/fixed-90deg-angle-heads/compact-type-angle-heads)
+- [Spannzangenfutter - ER-Futter · HAIMER](https://shop.haimer.com/de/Spannzangenfutter-Typ-ER-DIN-ISO-7388-1-SK40/1-WA-2-051000-3-051010-4-052000-5-052005)
+- [Spannzange · HAIMER](https://shop.haimer.com/de/Hochpraezisionsspannzange-ER/1-WA-2-451000-4-453000-5-453010)
+- [Schrumpffutter · HAIMER](https://shop.haimer.com/de/Schrumpffutter-Standard-Ausfuehrung-DIN-ISO-7388-1-SK40/1-WA-2-051000-3-051010-4-051000-5-051005)
+- [Hydrodehnspannfutter · HAIMER](https://shop.haimer.com/de/Standard-Hydrodehnspannfutter-DIN-ISO-7388-1-SK40/1-WA-2-051000-3-051010-4-063000-5-063005)
+- [Bohrfutter · RÖHM](https://www.roehm.biz/en/products/drill-chucks/supra-series/)
+- [Fräsdorn für Messerkopf · HAIMER](https://shop.haimer.com/de/Messerkopf-Aufnahme-DIN-ISO-7388-1-SK40/1-WA-2-051000-3-051010-4-053000-5-053005)
+- [Reduzierhülse · HAIMER](https://www.haimer.com/shop/catalog/downloads/files/Hydraulic-Chuck/Hydraulic-Chuck_DE-EN.pdf#page=16)
+- [Weldon-Aufnahme · HAIMER](https://shop.haimer.com/de/Weldon-Aufnahme-DIN-ISO-7388-1-SK40/1-WA-2-051000-3-051010-4-055000-5-055005)
+- [Verlängerung · HAIMER](https://shop.haimer.com/de/Schrumpfverlaengerungen-mit-Laengeneinstellschraube/1-WA-2-451000-4-451000-5-451005)
+- [Zubehör · HAIMER](https://shop.haimer.com/de/Anzugsbolzen-ISO-7388-3-Form-AD-mit-Durchgangsbohrung/1-WA-2-451000-4-452000-5-452005)
+- [Messschieber · Mitutoyo · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/412642-150)
+- [Bügelmessschraube · Mitutoyo · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/421500-0-25)
+- [Messuhr · Mitutoyo](https://www.mitutoyo.com/webfoo/wp-content/uploads/F_section.pdf#page=24)
+- [Lehre - Prüfmittel · Lehrmess · Hoffmann Group](https://www.hoffmann-group.com/DE/de/hom/p/484040-1)
+- [Handwerkzeug · GEDORE](https://www.gedore.com/en-de/products/wrenches-and-drivers/spanners/combination-spanner/1-b-%28mm%29-combination-spanner-with-same-size-each-end/1-b-12---6001050)
+- [Sonstiges · Bossard](https://www.bossard.com/de-de/eshop/schrauben-mit-aussenantrieb/sechskantschrauben-ohne-schaft/p/54/)

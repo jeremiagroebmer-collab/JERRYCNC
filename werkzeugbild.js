@@ -138,9 +138,69 @@ function shape(k,cx,y){
 function miniature(k,size){
  return '<svg class="tool-art" viewBox="0 0 '+VW+' '+VH+'" width="'+size+'" height="'+Math.round(size*VH/VW)+'" role="img" aria-label="'+esc(LABEL[k]||'Teil')+'" data-tool-art="'+esc(k)+'"><g class="tool-silhouette">'+geometry(k)+'</g></svg>';
 }
-function icon(t,size=44){return miniature(artKind(t),size)}
-function kindIcon(k,size=64){return miniature(k,size)}
-
+// The catalogue artwork is independent of kind(), shape(), the measure editor and 3D.
+const contours=typeof module!=='undefined'&&module.exports?require('./werkzeugkonturen.js'):root.CncToolContours;
+const contourKeys={
+ endmill:'schaftfraeser',ball:'kugelfraeser',lolli:'lollipopfraeser',radius:'radiusfraeser',drill:'hss-bohrer',tap:'gewindebohrer',formtap:'gewindeformer',threadmill:'gewindefraeser',reamer:'reibahle',countersink:'senker',
+ erchuck:'spannzangenfutter-er-futter',collet:'spannzange',shrink:'schrumpffutter',hydro:'hydrodehnspannfutter',borechuck:'bohrfutter',arbor:'fraesdorn-fuer-messerkopf',reducer:'reduzierhuelse',weldon:'weldon-aufnahme',extension:'verlaengerung',
+ insert:'wendeschneidplatte',insertholder:'eckmesserkopf-90',turn:'drehmeissel',turnholder:'platten-drehhalter',customcut:'sonderwerkzeug',customholder:'sonderaufnahme',accessory:'zubehoer',
+ caliper:'messschieber',micrometer:'buegelmessschraube',indicator:'messuhr',gauge:'lehre-pruefmittel',handtool:'handwerkzeug',generaltool:'sonstiges'
+};
+const added=[
+ ['Planmesserkopf','planmesserkopf','cutting','Messerkopf','mill'],
+ ['Hochvorschubfräser','hochvorschubfraeser','cutting','Messerkopf','mill'],
+ ['Rundplattenfräser','rundplattenfraeser','cutting','Messerkopf','mill'],
+ ['Schruppfräser','schruppfraeser','cutting','Schaftfräser','mill'],
+ ['Scheibenfräser','scheibenfraeser','cutting','Sonderwerkzeug','mill'],
+ ['Scheibennutfräser','scheibennutfraeser','cutting','Sonderwerkzeug','mill'],
+ ['T-Nutenfräser','t-nutenfraeser','cutting','Sonderwerkzeug','mill'],
+ ['Doppelfasenfräser','doppelfasenfraeser','cutting','Sonderwerkzeug','mill'],
+ ['Wechselkopfbohrer','wechselkopfbohrer','cutting','Bohrer','drill'],
+ ['Wendeplattenbohrer','wendeplattenbohrer','cutting','Bohrer','drill'],
+ ['HSS-Bohrer','hss-bohrer','cutting','Bohrer','drill','HSS'],
+ ['VHM-Bohrer','vhm-bohrer','cutting','Bohrer','drill','VHM'],
+ ['NC-Anbohrer','nc-anbohrer','cutting','Bohrer','drill'],
+ ['Zentrierbohrer','zentrierbohrer','cutting','Bohrer','drill'],
+ ['Bohrstange','bohrstange','cutting','Sonderwerkzeug','turn'],
+ ['Stechdrehhalter','stechdrehhalter','cutting','Sonderwerkzeug','turn'],
+ ['Abstechschwert','abstechschwert','cutting','Sonderwerkzeug','turn'],
+ ['Spindeltaster','spindeltaster','general','Sonstiges','spindle'],
+ ['Fein-Ausdrehkopf','fein-ausdrehkopf','cutting','Sonderwerkzeug','spindle']
+].map(([label,art,group,kind,section,variant])=>({label,art,group,kind,section,variant:variant||label}));
+const labelsByArt=Object.fromEntries(added.map(t=>[t.art,t.label]));
+function catalogVariant(t){
+ const base=norm(t?.toolKind||t?.subtype||t?.type).trim(),variant=norm(t?.variant).trim();
+ return added.find(v=>base===norm(v.kind)&&[norm(v.label),norm(v.variant)].includes(variant));
+}
+function namingFields(t){const variant=catalogVariant(t);return variant?{...t,subtype:variant.label,variant:''}:t;}
+function contourKey(t){
+ const base=artKind(t), variant=catalogVariant(t);
+ if(variant)return variant.art;
+ for(const a of added){
+  if([t?.toolKind,t?.subtype,t?.type].some(s=>norm(s).trim()===norm(a.label)))return a.art;
+  if((!t?.toolKind&&base==='generic')&&[norm(a.label),norm(a.variant)].includes(norm(t?.variant).trim()))return a.art;
+ }
+ // Legacy data can carry material or drill design only in the title.
+ if(base==='drill'){
+  const text=norm([t?.title,t?.variant].join(' '));
+  if(/wechselkopf|\bwk[- ]?bohrer/.test(text))return 'wechselkopfbohrer';
+  if(/wendeplatten|wendeschneidplatten|\bwp[- ]?bohrer/.test(text))return 'wendeplattenbohrer';
+  if(/\bvhm\b|vollhartmetall/.test(text))return 'vhm-bohrer';
+  if(/zentrier/.test(text))return 'zentrierbohrer';
+  if(/anbohrer/.test(text))return 'nc-anbohrer';
+ }
+ return contourKeys[base];
+}
+function contourIcon(key,size,fallback){
+ const a=contours&&Object.hasOwn(contours,key)?contours[key]:null;
+ if(!a)return miniature(fallback||'generic',size);
+ const [w,h,outline,light,shade,edges]=a;
+ const fill=(d,color)=>d?'<path d="'+d+'" fill="'+color+'"/>':'';
+ const front='<path d="'+outline+'" fill="'+metal+'" stroke="'+ink+'" stroke-width="1.7" />';
+ return '<svg class="tool-art contour-art" viewBox="0 0 '+w+' '+h+'" width="'+size+'" height="'+Math.max(1,Math.round(size*h/w))+'" role="img" aria-label="'+esc(labelsByArt[key]||LABEL[fallback]||'Werkzeugkontur')+'" data-tool-art="'+esc(key)+'"><g class="tool-silhouette" stroke-linejoin="round" fill-rule="evenodd">'+front+fill(light,body)+fill(shade,strong)+fill(edges,ink)+'</g></svg>';
+}
+function icon(t,size=44){return contourIcon(contourKey(t),size,artKind(t))}
+function kindIcon(k,size=64){return contourIcon(Object.hasOwn(contourKeys,k)?contourKeys[k]:k,size,k)}
 // Was wird als Nächstes gebraucht?
 function nextHint(up){
  if(!up)return 'Zuerst Maschine wählen';
@@ -221,6 +281,12 @@ const tiles=[
  {k:'handtool',label:'Handwerkzeug',kind:'Handwerkzeug',group:'general'},
  {k:'generaltool',label:'Sonstiges',kind:'Sonstiges',group:'general'}
 ];
-const api={kind,artKind,shape,icon,kindIcon,stack,assemblyView,nextHint,tiles,LABEL};
+// Template variants use existing inventory types rather than changing technical roles.
+const sections=[
+ ['mill','Fräsen'],['drill','Bohren & Reiben'],['thread','Gewinde'],['turn','Drehen'],['spindle','Spindelwerkzeuge'],['holders','Aufnahmen & Zubehör'],['general','Mess- und Handwerkzeuge']
+];
+const basicSection={tap:'thread',formtap:'thread',threadmill:'thread',drill:'drill',reamer:'drill',countersink:'drill',turn:'turn',turnholder:'turn',insert:'turn',customholder:'spindle'};
+const catalogTiles=[...tiles.filter(t=>t.k!=='drill').map(t=>({...t,art:contourKeys[t.k],section:basicSection[t.k]||(t.group==='cutting'?'mill':t.group),label:t.k==='insertholder'?'Eckmesserkopf 90°':t.label})),...added];
+const api={kind,artKind,shape,icon,kindIcon,stack,assemblyView,nextHint,tiles,catalogTiles,sections,contourKey,contourIcon,namingFields,LABEL};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CncToolArt=api;
 })(typeof window!=='undefined'?window:globalThis);
