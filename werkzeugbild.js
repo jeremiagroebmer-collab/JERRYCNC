@@ -235,14 +235,14 @@ function stack(db,a,Tooling){
 // Responsive HTML labels keep long component names readable on small screens.
 function assemblyView(db,a,Tooling){
  const c=Tooling.chain(db,a);
- const row=(art,title,meta,index,ok,reason,remove)=>'<li class="assembly-part'+(ok===false?' needs-check':'')+'"><div class="assembly-part-art">'+art+'</div><div class="assembly-part-copy"><div class="assembly-part-meta"><span>'+esc(index)+'</span><span>'+esc(meta)+'</span></div><h3>'+esc(title)+'</h3>'+(reason?'<p class="assembly-part-status">'+(ok?'✓ ':'')+esc(reason)+'</p>':'')+(remove||'')+'</div></li>';
+ const row=(art,title,meta,index,ok,reason,remove)=>'<li class="assembly-part'+(ok===false?' needs-check':'')+'"><div class="assembly-part-art" aria-hidden="true">'+art+'</div><div class="assembly-part-copy"><div class="assembly-part-meta"><span>'+esc(index)+'</span><span>'+esc(meta)+'</span></div><h3>'+esc(title)+'</h3>'+(reason?'<p class="assembly-part-status">'+(ok?'✓ ':'')+esc(reason)+'</p>':'')+(remove||'')+'</div></li>';
  let html='<ol class="assembly-visual-list">';
  html+=row(kindIcon('adapter',56),c.machine?.title||'Maschine wählen',c.machine?(Tooling.connection(c.machine,c.rows[0]?.part)?.outSize||'Anschluss fehlt'):'Maschinenanschluss','START',null,'','');
  c.rows.forEach((r,i)=>{
   const part=r.part,k=artKind(part),id=a.components[i]?.id;
   const qty=a.components[i]?.qty??'–';
   const remove=id&&i===c.rows.length-1?'<button type="button" class="assembly-part-remove" data-tms-remove="'+esc(a.id+':'+id)+'">Letztes Bauteil entfernen</button>':'';
-  html+=row(icon(part,56),part?(part.title||part.number||'Bauteil'):'Bauteil fehlt',(part?.number?part.number+' · ':'')+(LABEL[k]||'Bauteil')+' · '+qty+' Stück',String(i+1).padStart(2,'0'),r.ok,r.ok?'Anschluss passt':r.reason,remove);
+  html+=row(icon(part,100),part?(part.title||part.number||'Bauteil'):'Bauteil fehlt',(part?.number?part.number+' · ':'')+(LABEL[k]||'Bauteil')+' · '+qty+' Stück',String(i+1).padStart(2,'0'),r.ok,r.ok?'Anschluss passt':r.reason,remove);
  });
  if(!c.complete&&c.ok)html+='<li class="assembly-next"><span>+</span><div><b>Nächstes Bauteil</b><p>'+esc(nextHint(c.up))+'</p></div></li>';
  return html+'</ol>';
