@@ -1,8 +1,8 @@
 /* The page moves as one surface; the existing navigation overlay stays above it. */
 .rh-page{min-width:0;flex:1;display:flex;flex-direction:column}
 html.rh-touch-refresh,html.rh-touch-refresh body{overscroll-behavior-y:contain}
-html[data-rh-pull] .rh-page{transform:translateY(var(--rh-pull-offset,0px))}
-.rh-refresh{position:fixed;z-index:90;top:0;left:0;right:0;height:var(--rh-pull-offset,0px);display:flex;align-items:center;justify-content:center;gap:10px;
+html[data-rh-pull] .rh-page{position:relative;z-index:1;background:inherit;transform:translateY(var(--rh-pull-offset,0px))}
+.rh-refresh{position:fixed;z-index:0;top:0;left:0;right:0;height:var(--rh-band-offset,0px);display:flex;align-items:center;justify-content:center;gap:10px;
   overflow:hidden;pointer-events:none;color:#f4fcf2;font-size:.81rem;font-weight:720;
   background:radial-gradient(ellipse at 50% 0%,#2d654f,#14392e 85%);box-shadow:inset 0 -7px 16px -10px #081e16b3}
 .rh-refresh::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:2px;width:min(64%,var(--rh-pull-fill,0%));background:#c9ee85;opacity:.72}
@@ -12,7 +12,6 @@ html[data-rh-pull] .rh-page{transform:translateY(var(--rh-pull-offset,0px))}
 .rh-refresh[data-state="pull"] span{opacity:.85}
 @media (prefers-reduced-motion:no-preference){
  html[data-rh-pull="settling"] .rh-page{transition:transform .20s cubic-bezier(.22,1,.36,1)}
- html[data-rh-pull="settling"] .rh-refresh{transition:height .20s cubic-bezier(.22,1,.36,1)}
  .rh-refresh[data-state="ready"] img{animation:rh-refresh-stamp .22s cubic-bezier(.22,1,.36,1) both}
  .rh-refresh[data-state="loading"] img{animation:rh-refresh-turn .78s cubic-bezier(.58,.14,.42,.86) infinite}
  @keyframes rh-refresh-stamp{from{transform:scale(.75);opacity:0}to{transform:none;opacity:1}}
