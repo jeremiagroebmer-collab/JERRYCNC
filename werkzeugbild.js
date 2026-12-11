@@ -191,16 +191,32 @@ function contourKey(t){
  }
  return contourKeys[base];
 }
+// Only artwork with an axial direction. Catalogues retain the original orientation.
+const assemblyAxial=new Set([
+ 'abstechschwert','bohrfutter','bohrstange','doppelfasenfraeser','drehmeissel','eckmesserkopf-90',
+ 'fein-ausdrehkopf','fraesdorn-fuer-messerkopf','gewindebohrer','gewindeformer','gewindefraeser',
+ 'hochvorschubfraeser','hss-bohrer','hydrodehnspannfutter','kugelfraeser','lollipopfraeser',
+ 'nc-anbohrer','planmesserkopf','platten-drehhalter','radiusfraeser','reduzierhuelse','reibahle',
+ 'rundplattenfraeser','schaftfraeser','scheibennutfraeser','schrumpffutter','schruppfraeser','senker',
+ 'spannzange','spannzangenfutter-er-futter','spindeltaster','stechdrehhalter','t-nutenfraeser',
+ 'verlaengerung','vhm-bohrer','wechselkopfbohrer','weldon-aufnahme','wendeplattenbohrer','zentrierbohrer','zubehoer'
+]);
 let nextIllustrationId=0;
-function contourIcon(key,size,fallback){
+function contourIcon(key,size,fallback,upright=false){
  const a=contours&&Object.hasOwn(contours,key)?contours[key]:null;
  if(!a)return miniature(fallback||'generic',size);
  const [w,h,art,x,y]=a;
  const annotated=art.includes('class="contour-outline"')?art:art.replace(/<(path|ellipse|rect) /,'<$1 class="contour-outline" ');
  const artwork=annotated.includes('PHOTO_CLIP')?annotated.replaceAll('PHOTO_CLIP','catalog-photo-'+(++nextIllustrationId)):annotated;
- return '<svg class="tool-art contour-art catalog-b" viewBox="'+x+' '+y+' '+w+' '+h+'" width="'+size+'" height="'+Math.max(1,Math.round(size*h/w))+'" shape-rendering="geometricPrecision" role="img" aria-label="'+esc(labelsByArt[key]||LABEL[fallback]||'Werkzeugkontur')+'" data-tool-art="'+esc(key)+'"><g class="tool-silhouette" stroke-linejoin="round" stroke-linecap="round">'+artwork+'</g></svg>';
+ // In the source the cutting end points left. A -90° turn moves it down.
+ const turned=upright&&assemblyAxial.has(key);
+ const view=turned?[y,-(x+w),h,w]:[x,y,w,h];
+ const short=Math.max(1,Math.round(size*h/w));
+ const direction=turned?' transform="rotate(-90)"':'';
+ return '<svg class="tool-art contour-art catalog-b" viewBox="'+view.join(' ')+'" width="'+(turned?short:size)+'" height="'+(turned?size:short)+'" shape-rendering="geometricPrecision" role="img" aria-label="'+esc(labelsByArt[key]||LABEL[fallback]||'Werkzeugkontur')+'" data-tool-art="'+esc(key)+'"><g class="tool-silhouette"'+direction+' stroke-linejoin="round" stroke-linecap="round">'+artwork+'</g></svg>';
 }
 function icon(t,size=44){return contourIcon(contourKey(t),size,artKind(t))}
+function assemblyIcon(t,size=100){return contourIcon(contourKey(t),size,artKind(t),true)}
 function kindIcon(k,size=64){return contourIcon(Object.hasOwn(contourKeys,k)?contourKeys[k]:k,size,k)}
 // Was wird als Nächstes gebraucht?
 function nextHint(up){
@@ -242,7 +258,7 @@ function assemblyView(db,a,Tooling){
   const part=r.part,k=artKind(part),id=a.components[i]?.id;
   const qty=a.components[i]?.qty??'–';
   const remove=id&&i===c.rows.length-1?'<button type="button" class="assembly-part-remove" data-tms-remove="'+esc(a.id+':'+id)+'">Letztes Bauteil entfernen</button>':'';
-  html+=row(icon(part,100),part?(part.title||part.number||'Bauteil'):'Bauteil fehlt',(part?.number?part.number+' · ':'')+(LABEL[k]||'Bauteil')+' · '+qty+' Stück',String(i+1).padStart(2,'0'),r.ok,r.ok?'Anschluss passt':r.reason,remove);
+  html+=row(assemblyIcon(part),part?(part.title||part.number||'Bauteil'):'Bauteil fehlt',(part?.number?part.number+' · ':'')+(LABEL[k]||'Bauteil')+' · '+qty+' Stück',String(i+1).padStart(2,'0'),r.ok,r.ok?'Anschluss passt':r.reason,remove);
  });
  if(!c.complete&&c.ok)html+='<li class="assembly-next"><span>+</span><div><b>Nächstes Bauteil</b><p>'+esc(nextHint(c.up))+'</p></div></li>';
  return html+'</ol>';
@@ -288,6 +304,6 @@ const sections=[
 ];
 const basicSection={tap:'thread',formtap:'thread',threadmill:'thread',drill:'drill',reamer:'drill',countersink:'drill',turn:'turn',turnholder:'turn',insert:'turn',customholder:'spindle',indicator:'hand',gauge:'hand',handtool:'hand',generaltool:'hand'};
 const catalogTiles=[...tiles.filter(t=>t.k!=='drill').map(t=>({...t,art:contourKeys[t.k],section:basicSection[t.k]||(t.group==='cutting'?'mill':t.group),label:t.k==='insertholder'?'Eckmesserkopf 90°':t.label})),...added];
-const api={kind,artKind,shape,icon,kindIcon,stack,assemblyView,nextHint,tiles,catalogTiles,sections,contourKey,contourIcon,namingFields,LABEL};
+const api={kind,artKind,shape,icon,assemblyIcon,kindIcon,stack,assemblyView,nextHint,tiles,catalogTiles,sections,contourKey,contourIcon,namingFields,LABEL};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CncToolArt=api;
 })(typeof window!=='undefined'?window:globalThis);
