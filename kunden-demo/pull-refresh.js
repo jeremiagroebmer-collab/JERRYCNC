@@ -7,7 +7,7 @@
   const protect = Boolean(document.querySelector('#inquiry, #status-form'));
   const THRESHOLD = 92;
   const top = () => (document.scrollingElement?.scrollTop ?? window.scrollY) <= 1;
-  let gesture = null, badge, label, loading = false, finishTimer, fallbackTimer;
+  let gesture = null, badge, label, loading = false, finishTimer, fallbackTimer, settleTimer;
   function show(state, distance) {
     if (!badge) {
       badge = document.createElement('div');
@@ -16,13 +16,18 @@
       const icon = document.createElement('img');
       icon.src = 'logo.svg';
       icon.alt = '';
-      icon.width = 25;
-      icon.height = 25;
+      icon.width = 35;
+      icon.height = 35;
       label = document.createElement('span');
       badge.append(icon,label);
       document.body.append(badge);
     }
+    clearTimeout(settleTimer);
+    const offset = Math.min(104, Math.round(distance <= THRESHOLD ? distance * .78 : THRESHOLD * .78 + (distance-THRESHOLD)*.27));
+    root.dataset.rhPull = state;
+    root.style.setProperty('--rh-pull-offset', offset+'px');
     badge.dataset.state = state;
+    badge.toggleAttribute('data-room', offset >= 26);
     const message = {
       pull:'Zum Neuladen ziehen',
       ready:'Loslassen zum Neuladen',
@@ -30,10 +35,18 @@
       protected:'Deine Eingaben bleiben erhalten'
     }[state];
     if (label.textContent !== message) label.textContent = message;
-    badge.style.setProperty('--rh-pull-y', Math.min(42,Math.round(distance*.38))+'px');
     badge.style.setProperty('--rh-pull-fill', Math.min(100,Math.round(distance/THRESHOLD*100))+'%');
   }
-  function hide() { if (badge) badge.dataset.state = 'idle'; }
+  function hide(settle = true) {
+    if (!badge) return;
+    clearTimeout(settleTimer);
+    badge.dataset.state = 'idle';
+    root.style.removeProperty('--rh-pull-offset');
+    if (settle && !reduced.matches && root.dataset.rhPull) {
+      root.dataset.rhPull = 'settling';
+      settleTimer = setTimeout(() => { delete root.dataset.rhPull; },215);
+    } else delete root.dataset.rhPull;
+  }
   function cancel() {
     gesture = null;
     if (!loading) hide();
@@ -65,7 +78,7 @@
     }
     e.preventDefault();
     gesture.distance = Math.max(0,dy);
-    if (dy < 8) hide();
+    if (dy < 8) hide(false);
     else show(protect?'protected':dy>=THRESHOLD?'ready':'pull',dy);
   }, {passive:false});
   document.addEventListener('touchend', e => {
@@ -77,7 +90,7 @@
     if (protect || !current.locked || distance < THRESHOLD || !top()) { cancel(); return; }
     gesture = null;
     loading = true;
-    show('loading', THRESHOLD);
+    show('loading', Math.max(THRESHOLD,current.distance));
     finishTimer = setTimeout(() => location.reload(), reduced.matches ? 80 : 160);
     fallbackTimer = setTimeout(() => { loading = false; hide(); }, 6500);
   }, {passive:true});
@@ -86,6 +99,7 @@
     clearTimeout(finishTimer);
     clearTimeout(fallbackTimer);
     loading = false;
-    cancel();
+    gesture = null;
+    hide(false);
   });
 })();
