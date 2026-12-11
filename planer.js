@@ -20,6 +20,10 @@ const fields=[
  ['sell','Verkaufspreis pro Stunde (€)','Was ihr dem Kunden pro Maschinenstunde berechnet','']
 ];
 const defaults=()=>Object.fromEntries(fields.map(f=>[f[0],f[3]]));
+// Gerundete Budgetannahmen, kein bestätigter Bestellpreis.
+const x1Budget=Object.freeze([['Flood Ultimate Bundle',5250],['MPG-Handrad',120],['Versandreserve (Italien)',370],['Reserve für Einrichtung und Zubehör',260]].map(Object.freeze));
+const x1=()=>({...defaults(),title:'ToolDance X1 · Flood Ultimate + Handrad',purchase:x1Budget.reduce((sum,[,amount])=>sum+amount,0),lifeYears:5,annualHours:250,maintenanceYear:250,power:1200,electricity:0.30,overheadHour:5,laborHour:25});
+
 function clean(input){
  const i={...defaults(),...input},o={title:String(i.title||'').trim()};
  for(const [k] of fields){if(k==='title')continue;o[k]=num(i[k])}
@@ -59,7 +63,7 @@ function toMachine(input){
  const p=plan(input),m=p.input;
  return {title:m.title||'Geplante Maschine',type:'',status:'Verfügbar',purchase:m.purchase,debt:m.debt||0,debtInterest:m.debtInterest||0,power:m.power||0,electricity:m.electricity??0.3,lifeYears:m.lifeYears,annualHours:m.annualHours,maintenanceYear:m.maintenanceYear||0,overheadHour:m.overheadHour||0,laborHour:m.laborHour||0,rate:null,notes:'Aus dem Maschinen-Planer übernommen. Prüfen, ob die Werte stimmen.'};
 }
-const api={fields,defaults,plan,toMachine};
+const api={fields,defaults,plan,toMachine,x1,x1Budget};
 if(typeof module!=='undefined')module.exports=api;
 root.CncPlaner=api;
 })(typeof window!=='undefined'?window:globalThis);
