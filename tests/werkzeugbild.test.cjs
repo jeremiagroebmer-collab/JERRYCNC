@@ -62,7 +62,7 @@ assert.equal(createHash('sha256').update(contours['spannzangenfutter-er-futter']
 assert.equal(createHash('sha256').update(contours['gewindebohrer'][2]).digest('hex'),'a31c90befb4508d03dd52603ac76aa4bf165b13e5eedd1909b4f7d49a3306a13');
 const photoId=()=>A.contourIcon('schaftfraeser',200).match(/clipPath id="([^"]+)"/)[1];
 assert.notEqual(photoId(),photoId());
-assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===28);
+assert.ok(Object.entries(contours).filter(([,v])=>v[2].includes('PHOTO_CLIP')).length===25);
 
 // Interior faces in the clear-line edition must remain hand-authored and compact.
 assert.ok(JSON.stringify(contours).length<260000);
@@ -105,3 +105,12 @@ assert.deepEqual(A.catalogTiles.filter(t=>t.section==='hand').map(t=>[t.kind,t.a
  ['Handwerkzeug','handwerkzeug','general'],['Sonstiges','sonstiges','general']
 ]);
 assert.deepEqual(A.catalogTiles.filter(t=>t.section==='general').map(t=>t.kind),['Messschieber','Bügelmessschraube']);
+
+// The five updated source illustrations are native curves with no clipped image layer.
+for(const key of ['fraesdorn-fuer-messerkopf','messuhr','sonderaufnahme','spindeltaster','fein-ausdrehkopf']){
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../tools/werkzeugbilder/korrekturen',key+'.svg'),'utf8');
+ const geo=src.slice(src.indexOf('>')+1,src.lastIndexOf('</svg>')).trim();
+ assert.equal(contours[key][2],geo,key);
+ assert.match(geo,/<path[^>]+d="[^"]*[CcQq]/,key);
+ assert.doesNotMatch(geo,/PHOTO_CLIP|<image|<canvas|<filter|href=/i,key);
+}
