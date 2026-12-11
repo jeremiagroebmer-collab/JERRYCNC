@@ -40,10 +40,17 @@ with sync_playwright() as pw:
         p.goto(URL)
         expect(p.locator('html')).to_have_class('rh-touch-refresh')
         p.evaluate('window.marker = 123')
+        sheet=p.locator('.rh-page')
+        assert abs(sheet.bounding_box()['y']) < 1
         assert pull(p,'h1',45)['stage']=='pull'
+        assert 32 <= sheet.bounding_box()['y'] <= 37
+        assert 32 <= p.locator('.rh-refresh').bounding_box()['height'] <= 37
+        expect(p.locator('.rh-refresh img')).to_be_hidden()
         finish(p,'h1',45)
         expect(p.locator('.rh-refresh')).to_have_attribute('data-state','idle')
         assert p.evaluate('window.marker')==123
+        expect(p.locator('html')).not_to_have_attribute('data-rh-pull','settling')
+        assert abs(sheet.bounding_box()['y']) < 1
         assert not pull(p,'h1',15,120)['prevented']
         finish(p,'h1',15,120)
         assert not pull(p,'h1',-90)['prevented']
@@ -55,6 +62,9 @@ with sync_playwright() as pw:
         p.evaluate('scrollTo({top:0,behavior:"instant"})')
         assert p.evaluate('scrollY <= 1')
         assert pull(p,'h1',130)['stage']=='ready'
+        assert sheet.bounding_box()['y'] > 70
+        expect(p.locator('.rh-refresh img')).to_be_visible()
+        assert abs(p.locator('.rh-refresh').bounding_box()['height']-sheet.bounding_box()['y']) < 1
         if motion=='reduce':
             assert p.locator('.rh-refresh img').evaluate("e => getComputedStyle(e).animationName")=='none'
         with p.expect_navigation(wait_until='load'):
@@ -66,6 +76,7 @@ with sync_playwright() as pw:
         p.evaluate('scrollTo({top:0,behavior:"instant"})')
         assert p.evaluate('scrollY <= 1')
         assert pull(p,'h1',140)['stage']=='protected'
+        expect(p.locator('.rh-refresh img')).to_be_hidden()
         finish(p,'h1',140)
         expect(p.locator('.rh-refresh')).to_have_attribute('data-state','idle')
         expect(p.locator('#description')).to_have_value('Meine Eingabe darf nicht verloren gehen.')
@@ -85,6 +96,10 @@ with sync_playwright() as pw:
     for offset in range(14,150,14):
         touch('touchMove',y+offset)
     expect(p.locator('.rh-refresh')).to_have_attribute('data-state','ready')
+    shot=os.environ.get('ROHLING_PULL_SCREEN')
+    if shot:
+        p.locator('.rh-stage:not(.rh-ready)').wait_for(state='hidden')
+        p.screenshot(path=shot,animations='disabled')
     with p.expect_navigation(wait_until='load'):
         touch('touchEnd')
     ctx.close()
@@ -96,4 +111,4 @@ with sync_playwright() as pw:
     expect(p.locator('.rh-refresh')).to_have_count(0)
     desktop.close()
     br.close()
-print('Handygeste, Neuladen, normales Scrollen, geschützte Eingaben, weniger Bewegung und Desktop geprüft.')
+print('Grüne Fläche, mitgezogene Seite, Logo-Schwelle, Neuladen, geschützte Eingaben und Desktop geprüft.')
