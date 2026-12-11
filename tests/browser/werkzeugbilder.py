@@ -34,7 +34,33 @@ with sync_playwright() as pw:
    assert zoomed.locator('path').count()>5
    p.evaluate("document.body.style.removeProperty('zoom')")
   assert p.locator('#actionModal').evaluate('(m)=>m.scrollWidth<=m.clientWidth')
-  picker=p.get_by_label('Werkzeuggruppe')
+  picker=p.locator('#toolGallerySection')
+  categories=p.locator('[data-gallery-pick]')
+  def pick(key):
+   if width<=720:p.get_by_role('combobox',name='Werkzeuggruppe',exact=True).select_option(key)
+   else:p.locator(f'[data-gallery-pick="{key}"]').click()
+   expect(picker).to_have_value(key)
+   expect(p.locator(f'[data-gallery-pick="{key}"]')).to_have_attribute('aria-pressed','true')
+   expect(p.locator('.tool-gallery .tool-selection-group:visible')).to_have_count(1)
+   shown=p.locator(f'[data-gallery-section="{key}"] .tool-tile').count()
+   expect(p.locator('#toolGalleryCount')).to_have_text(f"{shown} {'Typ' if shown==1 else 'Typen'}")
+  expect(categories).to_have_count(8)
+  for key in ('mill','drill','thread','turn','spindle','holders','general','hand'):pick(key)
+  pick('mill')
+  if width>720:
+   expect(picker).not_to_be_visible()
+   control=p.locator('[data-gallery-pick="thread"]')
+   control.focus()
+   control.press('Space')
+   expect(control).to_be_focused()
+   expect(control).to_have_attribute('aria-pressed','true')
+   pick('mill')
+  else:
+   expect(picker).to_be_visible()
+   assert picker.bounding_box()['height']>=44
+   expect(p.locator('.tool-gallery-desktop')).not_to_be_visible()
+  assert p.locator('#actionModal').evaluate('(m)=>m.scrollWidth<=m.clientWidth')
+
   expect(picker).to_have_value('mill')
   expect(p.locator('.tool-gallery .tool-selection-group:visible')).to_have_count(1)
   cutter=p.get_by_role('button',name='Schaftfräser',exact=True).locator('.contour-art')
@@ -43,11 +69,11 @@ with sync_playwright() as pw:
   assert outline.evaluate("(n)=>getComputedStyle(n).vectorEffect")=='non-scaling-stroke'
   assert outline.evaluate("(n)=>getComputedStyle(n).stroke") == ('rgb(191, 216, 209)' if theme=='dark' else 'rgb(41, 54, 56)')
   # The approved holder illustration, not the old outline-only trace.
-  picker.select_option('holders')
+  pick('holders')
   art=p.get_by_role('button',name='ER-Futter',exact=True).locator('.catalog-b')
   expect(art).to_be_visible()
   assert art.locator('path').count()>=20
-  picker.select_option('mill')
+  pick('mill')
   for label in ('Eckmesserkopf 90°','Planmesserkopf','Hochvorschubfräser','Rundplattenfräser'):
    head=p.get_by_role('button',name=label,exact=True).locator('.catalog-b')
    expect(head).to_be_visible()
@@ -62,10 +88,10 @@ with sync_playwright() as pw:
    'hand':['messuhr','lehre-pruefmittel','handwerkzeug','sonstiges'],
    'holders':['bohrfutter','schrumpffutter','hydrodehnspannfutter','fraesdorn-fuer-messerkopf','weldon-aufnahme','spannzange','reduzierhuelse','verlaengerung','zubehoer']
   }.items():
-   picker.select_option(group)
+   pick(group)
    for key in keys:
     expect(tiles.locator(f'[data-tool-art="{key}"]')).to_be_visible()
-  picker.select_option('hand')
+  pick('hand')
   expect(p.get_by_role('region',name='Handwerkzeug',exact=True).locator('.tool-tile')).to_have_count(4)
   for label in ('Lehre / Prüfmittel','Messuhr','Sonstiges'):
    p.get_by_role('button',name=label,exact=True).click()
@@ -74,10 +100,10 @@ with sync_playwright() as pw:
    p.locator('#closeModal').click()
    p.get_by_role('button',name='Neues Teil mit Bild').click()
    expect(picker).to_have_value('hand')
-  picker.select_option('mill')
+  pick('mill')
   out=os.environ.get('GALLERY_SCREENSHOT_DIR')
   if out:p.screenshot(path=str(Path(out)/f'gallery-{width}.png'))
-  picker.select_option('drill')
+  pick('drill')
   p.get_by_role('button',name='Wechselkopfbohrer',exact=True).click()
   expect(p.locator('#f_toolKind')).to_have_value('Bohrer')
   expect(p.locator('#f_variant')).to_have_value('Wechselkopfbohrer')
@@ -87,17 +113,22 @@ with sync_playwright() as pw:
   expect(p.locator('#app .art-thumb [data-tool-art="schaftfraeser"]').first).to_be_visible()
   p.get_by_role('button',name='Neues Teil mit Bild').click()
   expect(picker).to_have_value('drill')
-  picker.select_option('mill')
+  pick('mill')
   p.get_by_role('button',name='Planmesserkopf',exact=True).click()
   expect(p.locator('#f_toolKind')).to_have_value('Messerkopf')
   expect(p.locator('#f_variant')).to_have_value('Planmesserkopf')
   expect(p.locator('#toolPreview')).to_be_visible()
   p.locator('#closeModal').click()
   p.get_by_role('button',name='Neues Teil mit Bild').click()
-  picker.select_option('spindle')
+  pick('spindle')
   p.get_by_role('button',name='Spindeltaster',exact=True).click()
   expect(p.locator('#f_stockGroup')).to_have_value('general')
   expect(p.locator('#f_variant')).to_have_value('Spindeltaster')
+  p.locator('#closeModal').click()
+  p.get_by_role('button',name='Neues Teil mit Bild').click()
+  expect(p.locator('.tool-gallery .modal-footer')).not_to_be_visible()
+  p.get_by_role('button',name='Anderes Werkzeug anlegen').click()
+  expect(p.locator('#f_toolKind')).to_be_visible()
   p.locator('#closeModal').click()
   assert not errors,errors
   c.close()
