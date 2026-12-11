@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 236">
+<defs><linearGradient id="coral" x2="1" y2="1"><stop stop-color="#ffc191"/><stop offset="1" stop-color="#de7854"/></linearGradient></defs>
+<ellipse cx="191" cy="193" rx="106" ry="11" fill="#4e413325"/>
+<g transform="rotate(-16 170 130)">
+<path d="M80 119l25-21h171a16 16 0 0 1 16 16v49a16 16 0 0 1-16 16H105l-25-20z" fill="#85503e"/>
+<path d="M75 111l26-21h175a16 16 0 0 1 16 16v47a16 16 0 0 1-16 16H101l-26-21z" fill="url(#coral)" stroke="#a9573e" stroke-width="2"/>
+<path d="M115 96h158a12 12 0 0 1 12 12m-170 53h159a12 12 0 0 0 12-12" fill="none" stroke="#fff1d2" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+<circle cx="102" cy="129" r="10" fill="#8d5140" stroke="#ffd8aa" stroke-width="3"/>
+<path d="M89 103c-13-24-45-32-58-10-11 18 2 42 21 47 17 5 35-1 53-11" fill="none" stroke="#486c66" stroke-width="10" stroke-linecap="round"/>
+<path d="M89 101c-13-24-45-32-58-10-11 18 2 42 21 47 17 5 35-1 53-11" fill="none" stroke="#d8e5d8" stroke-width="6" stroke-linecap="round"/>
+<path d="M51 135q11 6 22 3" fill="none" stroke="#f8fff8" stroke-width="2.5" stroke-linecap="round"/>
+<text x="192" y="136" text-anchor="middle" fill="#553126" font-family="system-ui,sans-serif" font-size="22" font-weight="850" letter-spacing="2">DEIN NAME</text>
+<path d="M242 146h20m-132 0h10" stroke="#b67352" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g stroke="#6b826b" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M60 63v14m-7-7h14m244 46v14m-7-7h14m-11 34 8 5m-205 25-7 8"/><circle cx="281" cy="51" r="2"/></g>
+</svg>

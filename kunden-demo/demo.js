@@ -51,13 +51,28 @@
     id('material-field').hidden=!withMat;id('stl-field').hidden=select.value!=='print';if(select.value!=='print')clearStl();
     material.disabled=!withMat;
     if(withMat){id('material-label').textContent=select.value==='cnc'?'Werkstoff (freiwillig)':'Druckmaterial (freiwillig)';bindMaterial();const first=pm.choices(supplies,select.value==='cnc'?'metal':'printing')[0];keep(material,'mat',select.value==='cnc'?((pm.choices(supplies,'metal').find(o=>/6082/.test(o.label))||first||{}).label||''):((pm.choices(supplies,'printing').find(o=>o.label==='PETG')||first||{}).label||''));material.placeholder=select.value==='cnc'?'z. B. Aluminium 6082':'z. B. PETG';matNote();}
-    const service=adviceRequested && (!select.value||select.value==='cad') ? adviceSample : (tests[select.value]||tests.cad);
+    const service=personalized && select.value==='print' ? personalized : adviceRequested && (!select.value||select.value==='cad') ? adviceSample : (tests[select.value]||tests.cad);
     keep(id('part'),'part',service.title);keep(id('description'),'desc',service.desc);
     const step=id('file').querySelector('[value$=".step"]');
     step.value=select.value==='cnc'?'Muster-Montageplatte.step':'Muster-Sensorhalter.step';
   };
   for(const a of document.querySelectorAll('[data-service]'))a.addEventListener('click',()=>{select.value=a.dataset.service;refresh();});
   const params = new URLSearchParams(location.search);
+  const productKey=params.get('produkt');
+  const products={
+    pokal:{title:'Personalisierter Pokal',desc:'Pokal fürs Vereinsrennen, mit Platzierung und Vereinslogo.',hint:'Für welchen Anlass ist der Pokal? Nenne Name, Platzierung, Wunschfarben und Stückzahl.'},
+    logo:{title:'3D-Firmenlogo',desc:'Erhabenes Firmenlogo als Schild für den Empfang.',hint:'Wo soll das Schild hin? Nenne das Logo, die ungefähre Breite und deine Wunschfarben.'},
+    anhaenger:{title:'Personalisierte Schlüsselanhänger',desc:'Schlüsselanhänger mit Vereinslogo in zwei Farben.',hint:'Nenne Namen oder Logo, Wunschfarben und wie viele Anhänger du brauchst.'}
+  };
+  const personalized=Object.hasOwn(products,productKey)?products[productKey]:null;
+  if(personalized){
+    id('personal-context-title').textContent=personalized.title;
+    id('personal-context-help').textContent=personalized.hint;
+    id('personal-context').hidden=false;
+    id('description').placeholder=personalized.hint;
+    id('quantity').value='';
+    id('file').value='';
+  }
   const adviceRequested = params.get('hilfe') === '1';
   const priceRequested = params.get('sofortpreis') === '1';
   const kinds={einzelteil:'Einzelteil',prototyp:'Prototyp',kleinserie:'Kleinserie'};if(kinds[params.get('art')])id('kind').value=params.get('art');
@@ -176,7 +191,7 @@
     const serviceOpen=!select.value,serviceKey=select.value||'cad';
     const base0=adviceRequested && serviceKey==='cad' ? adviceSample : tests[serviceKey];
     const message=id('description').value.trim();
-    const title=id('part').value.trim()||(live()?(adviceRequested?'Erstgespräch ohne Zeichnung':message.replace(/\s+/g,' ').slice(0,120)):base0.title);
+    const title=id('part').value.trim()||(personalized&&serviceKey==='print'?personalized.title:live()?(adviceRequested?'Erstgespräch ohne Zeichnung':message.replace(/\s+/g,' ').slice(0,120)):base0.title);
     const base={...base0,title,desc:message};
     if(kinds[id('kind').value])base.desc=('Art: '+kinds[id('kind').value]+'.'+(base.desc?' ':'')+base.desc);
     if(stl&&select.value==='print')base.desc=base.desc.slice(0,Math.max(0,1900-stl.est.text.length))+'\n\n'+stl.est.text+' Datei: '+String(stl.file).slice(0,60);
