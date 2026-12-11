@@ -25,6 +25,14 @@ with sync_playwright() as pw:
   expect(tiles).to_have_count(50)
   expect(tiles.locator('.contour-art')).to_have_count(50)
   assert len(set(tiles.locator('.contour-art').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.toolArt)')))==50
+  expect(tiles.locator('img, image, canvas, foreignObject, use')).to_have_count(0)
+  assert tiles.locator('.contour-art').evaluate_all("(nodes)=>nodes.every(n=>n instanceof SVGSVGElement && getComputedStyle(n).shapeRendering==='geometricprecision')")
+  if width >= 1000:
+   p.evaluate("document.body.style.zoom='1.5'")
+   zoomed=tiles.locator('[data-tool-art="schaftfraeser"]')
+   assert zoomed.bounding_box()['width']>300 and zoomed.bounding_box()['height']>175
+   assert zoomed.locator('path').count()>5
+   p.evaluate("document.body.style.removeProperty('zoom')")
   assert p.locator('#actionModal').evaluate('(m)=>m.scrollWidth<=m.clientWidth')
   picker=p.get_by_label('Werkzeuggruppe')
   expect(picker).to_have_value('mill')
@@ -49,7 +57,7 @@ with sync_playwright() as pw:
    'mill':['scheibenfraeser','scheibennutfraeser','sonderwerkzeug','t-nutenfraeser'],
    'drill':['senker'],
    'thread':['gewindeformer'],
-   'spindle':['sonderaufnahme'],
+   'spindle':['sonderaufnahme','spindeltaster','fein-ausdrehkopf'],
    'general':['messschieber','buegelmessschraube'],
    'hand':['messuhr','lehre-pruefmittel','handwerkzeug','sonstiges'],
    'holders':['bohrfutter','schrumpffutter','hydrodehnspannfutter','fraesdorn-fuer-messerkopf','weldon-aufnahme','spannzange','reduzierhuelse','verlaengerung','zubehoer']

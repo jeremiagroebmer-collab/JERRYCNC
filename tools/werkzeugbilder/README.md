@@ -28,3 +28,11 @@ python3 tools/werkzeugbilder/werkzeug_fixes.py /tmp/rohling-katalog-basis.js /tm
 ```
 
 Bohrfutter und Maul-Ringschlüssel entsprechen der freigegebenen Vergleichsvorschau. Für die Spannzange bleibt die Darstellung davor aktiv.
+
+
+## Fräsdorn, Messuhr und Spindelwerkzeuge
+
+Fräsdorn, Messuhr, Spindeltaster, Fein-Ausdrehkopf und Sonderaufnahme wurden
+als eigenständige SVGs nach den Fotovorlagen neu konstruiert. Die Galerie
+rendert alle 50 Abbildungen als Inline-Vektoren und nutzt auf breiten
+Bildschirmen größere Zeichenflächen. Maßzeichnungen wurden nicht verändert.
