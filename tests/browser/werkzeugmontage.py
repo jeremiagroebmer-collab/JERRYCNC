@@ -166,10 +166,10 @@ with sync_playwright() as pw:
   expect(p.get_by_role('heading',name='Werkzeug nach Bild auswählen')).to_be_visible()
   expect(p.locator('.tool-gallery .tool-tile')).to_have_count(50)
   assert p.locator('.tool-gallery').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-  picker=p.get_by_label('Werkzeuggruppe')
   groups=[]
   for key in ['mill','drill','thread','turn','spindle','holders','hand','general']:
-   picker.select_option(key)
+   if width<=720:p.get_by_role("combobox",name="Werkzeuggruppe").select_option(key)
+   else:p.locator(f'[data-gallery-pick="{key}"]').click()
    expect(p.locator('.tool-selection-group:visible')).to_have_count(1)
    shown=p.locator('.tool-selection-group:visible')
    groups.extend(shown.locator('.tool-art .tool-silhouette').evaluate_all("""els => els.map(el=>{
