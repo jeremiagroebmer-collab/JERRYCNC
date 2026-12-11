@@ -114,3 +114,19 @@ for(const key of ['fraesdorn-fuer-messerkopf','messuhr','sonderaufnahme','spinde
  assert.match(geo,/<path[^>]+d="[^"]*[CcQq]/,key);
  assert.doesNotMatch(geo,/PHOTO_CLIP|<image|<canvas|<filter|href=/i,key);
 }
+
+// In the build view the original left-hand cutting end points downward, not up.
+for (const toolKind of ['Schaftfräser','Spannzangenfutter','Spannzange','Fräsdorn','Bohrfutter','Gewindebohrer']){
+ const t=S.normalize({toolKind,stockGroup:A.tiles.find(x=>x.kind===toolKind).group}),key=A.contourKey(t),[w,h,,x,y]=contours[key];
+ const normal=A.icon(t,100),mounted=A.assemblyIcon(t);
+ assert.ok(normal.includes('viewBox="'+[x,y,w,h].join(' ')+'"'));
+ assert.doesNotMatch(normal,/<g class="tool-silhouette" transform=/);
+ assert.ok(mounted.includes('viewBox="'+[y,-(x+w),h,w].join(' ')+'"'));
+ assert.match(mounted,/<g class="tool-silhouette" transform="rotate\(-90\)"/);
+ assert.doesNotMatch(mounted,/<image|<canvas/);
+}
+// The angle head already has an upright taper, and inserts have no shaft to rotate.
+for(const toolKind of ['Sonderaufnahme','Messuhr','Wendeschneidplatte']){
+ const t=S.normalize({toolKind,stockGroup:A.tiles.find(x=>x.kind===toolKind).group});
+ assert.equal(A.assemblyIcon(t),A.icon(t,100));
+}

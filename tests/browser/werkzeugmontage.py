@@ -39,6 +39,16 @@ with sync_playwright() as pw:
   expect(p.get_by_role('heading',name='Werkzeugaufbau')).to_be_visible()
   expect(p.locator('[data-assembly-part="h"]')).to_be_enabled()
   expect(p.locator('[data-assembly-part="h"] .assembly-stock-art svg[data-tool-art="spannzangenfutter-er-futter"]')).to_be_visible()
+  def points_down(locator):
+   expect(locator).to_be_visible()
+   assert locator.evaluate("""svg=>{
+    const g=svg.querySelector('.tool-silhouette'),b=g.getBBox(),m=g.transform.baseVal.getItem(0).matrix,v=svg.viewBox.baseVal;
+    const left=new DOMPoint(b.x,b.y).matrixTransform(m);
+    const right=new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m);
+    return left.y>right.y && right.y>=v.y-.5 && left.y<=v.y+v.height+.5 &&
+      left.x>=v.x-.5 && right.x<=v.x+v.width+.5 && svg.getBoundingClientRect().height>=45;
+   }""")
+  points_down(p.locator('[data-assembly-part="h"] .assembly-stock-art svg'))
   expect(p.locator('.assembly-preview-empty')).to_be_visible()
   p.locator('#componentQuery').fill('nicht vorhanden')
   expect(p.locator('#componentInfo')).to_contain_text('0 verfügbare')
@@ -66,6 +76,10 @@ with sync_playwright() as pw:
   uri=p.evaluate('link=>{const qr=qrcode(0,"M"); qr.addData(link); qr.make(); return qr.createDataURL(8,24)}',url+'?fachrichtung=cnc#record=tools:c')
   p.locator('#scanPhoto').set_input_files({'name':'test-qr.gif','mimeType':'image/gif','buffer':base64.b64decode(uri.split(',',1)[1])})
   expect(p.get_by_role('heading',name='Bereit zur Zuordnung')).to_be_visible()
+  for key in ('spannzangenfutter-er-futter','spannzange','lollipopfraeser'):
+   points_down(p.locator(f'.assembly-visual-list svg[data-tool-art="{key}"]'))
+  out=os.environ.get('ASSEMBLY_SCREENSHOT_DIR')
+  if out:p.locator('.assembly-visual-list').screenshot(path=str(Path(out)/f'aufbau-{width}.png'))
   expect(p.locator('.assembly-workspace')).to_contain_text('109 mm')
   expect(p.locator('[data-t3d-key="assemblyLength"]')).to_contain_text('109')
   p.locator('[data-stickout]').fill('90')
