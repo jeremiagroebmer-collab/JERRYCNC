@@ -26,6 +26,7 @@
     const offset = Math.min(104, Math.round(distance <= THRESHOLD ? distance * .78 : THRESHOLD * .78 + (distance-THRESHOLD)*.27));
     root.dataset.rhPull = state;
     root.style.setProperty('--rh-pull-offset', offset+'px');
+    root.style.setProperty('--rh-band-offset', offset+'px');
     badge.dataset.state = state;
     badge.toggleAttribute('data-room', offset >= 26);
     const message = {
@@ -42,10 +43,14 @@
     clearTimeout(settleTimer);
     badge.dataset.state = 'idle';
     root.style.removeProperty('--rh-pull-offset');
+    const clear = () => {
+      delete root.dataset.rhPull;
+      root.style.removeProperty('--rh-band-offset');
+    };
     if (settle && !reduced.matches && root.dataset.rhPull) {
       root.dataset.rhPull = 'settling';
-      settleTimer = setTimeout(() => { delete root.dataset.rhPull; },215);
-    } else delete root.dataset.rhPull;
+      settleTimer = setTimeout(clear,215);
+    } else clear();
   }
   function cancel() {
     gesture = null;
