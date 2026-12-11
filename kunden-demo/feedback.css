@@ -1,0 +1,13 @@
+/* Visuelle Bestätigung für Tastatur, Maus und Touch. Keine Bewegung nötig. */
+fieldset.mode .check{padding:5px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+fieldset.mode .check:has(input:checked){background:#e2eee3;border-color:#acc4b2;color:#234c38}
+main summary:focus-visible,main .text-link:focus-visible{outline:2px solid #336c58;outline-offset:3px;border-radius:4px}
+main summary:hover{color:#1b6146}
+main summary:active{color:#166747}
+@media (prefers-reduced-motion:no-preference){
+ .personal-link,.advice-link,.company-nav a:not(.button){transition:background-color .18s ease, box-shadow .18s ease, transform .18s ease}
+ .personal-link:active,.advice-link:active,.company-nav a:not(.button):active{transform:translateY(1px);box-shadow:inset 0 1px 5px #102f2826}
+ #cnc-planung,#personalisierte-produkte,#test-eingang{scroll-margin-block-start:18px}
+ :is(#cnc-planung,#personalisierte-produkte,#test-eingang):target{animation:rh-section-accent 680ms ease-out}
+ @keyframes rh-section-accent{from{filter:brightness(.96)}to{filter:none}}
+}

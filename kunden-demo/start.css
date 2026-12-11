@@ -75,11 +75,10 @@
   .launch-actions .button:hover,.launch-path:hover{transform:translateY(-3px);box-shadow:0 12px 25px -15px #24443170}
   .launch-path:hover .launch-link span{transform:translateX(4px)}
  }
- .instant-estimate #stl-result:not(:empty){animation:launch-intro .33s both}
  @keyframes launch-intro{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 }
 
-/* Personalisiertes: warm, plastisch und klar als Entwurf gekennzeichnet. */
+/* Produktbeispiele mit echten, als Symbolfotos gekennzeichneten Fotos. */
 .launch-discover{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:3px;color:#d7f694;font-size:.84rem;font-weight:740;text-decoration:underline;text-underline-offset:.2em}
 .launch-discover:hover{color:#f3ffda}
 .launch-discover:focus-visible{outline:2px solid #fffdf0;outline-offset:3px}
@@ -92,10 +91,9 @@
 .personal-card{--product-bg:#f5e4ce;--product-ink:#754720;min-width:0;display:flex;flex-direction:column;background:#fffdf7;border:1px solid #dadccf;border-radius:15px;overflow:hidden}
 .personal-logo{--product-bg:#deeee1;--product-ink:#275849}
 .personal-ring{--product-bg:#e9eddb;--product-ink:#44582d}
-.personal-card figure{margin:0;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;aspect-ratio:1.6;border-bottom:1px solid #243b291a;background:radial-gradient(ellipse at 42% 28%,#ffffffa1 0,transparent 71%),var(--product-bg)}
-.personal-card figure::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(130deg,transparent 0 36px,#ffffff40 37px 38px,transparent 39px 77px)}
-.personal-card figure img{display:block;width:94%;height:auto;max-height:100%;object-fit:contain}
-.personal-card figcaption{position:absolute;top:8px;right:9px;padding:3px 6px;border-radius:5px;background:#fffdf5d9;color:var(--product-ink);font-size:.57rem;letter-spacing:.08em;font-weight:820}
+.personal-card figure{margin:0;position:relative;display:block;overflow:hidden;aspect-ratio:1.6;border-bottom:1px solid #243b291a;background:var(--product-bg)}
+.personal-card figure img{display:block;width:100%;height:100%;object-fit:cover}
+.personal-card figcaption{position:absolute;top:8px;right:9px;padding:3px 6px;border-radius:5px;background:#fffdf5f0;color:#25382b;font-size:.57rem;letter-spacing:.08em;font-weight:820}
 .personal-copy{display:flex;flex-direction:column;align-items:stretch;flex:1;padding:clamp(12px,1.5vw,19px)}
 .personal-copy .personal-label{margin:0 0 5px;color:var(--product-ink);font-size:.62rem;font-weight:820;letter-spacing:.08em}
 .personal-copy h3{margin:0 0 5px;font-size:clamp(1.15rem,2.1vw,1.62rem);letter-spacing:-.038em;line-height:1.1;overflow-wrap:anywhere}
@@ -109,10 +107,10 @@
 .personal-context span{display:block;font-size:.62rem;font-weight:820;letter-spacing:.08em}
 .personal-context strong{display:block;margin:3px 0;font-size:1.16rem;line-height:1.25}
 .personal-context p{margin:0;font-size:.86rem;line-height:1.45}
-@media(max-width:740px){.personal-grid{grid-template-columns:1fr}.personal-card figure{aspect-ratio:1.95}.personal-card figure img{width:77%;max-height:100%;min-height:0}}
+@media(max-width:740px){.personal-grid{grid-template-columns:1fr}.personal-card figure{aspect-ratio:1.95}}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){
  .personal-card,.personal-card figure img,.personal-link span{transition:transform .23s ease,box-shadow .23s ease}
  .personal-card:hover,.personal-card:focus-within{transform:translateY(-3px);box-shadow:0 16px 27px -22px #203a2b9c}
- .personal-card:hover img,.personal-card:focus-within img{transform:scale(1.05) rotate(-1deg)}
+ .personal-card:hover img,.personal-card:focus-within img{transform:scale(1.025)}
  .personal-link:hover span,.personal-link:focus-visible span{transform:translateX(3px)}
 }
