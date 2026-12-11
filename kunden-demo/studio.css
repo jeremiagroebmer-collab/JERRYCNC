@@ -61,3 +61,10 @@ header .bar{column-gap:9px}
 .price-inline{margin:0 0 15px}
 .instant-estimate{padding:12px;border:1px solid #c8d6ca;border-radius:9px;background:#fbfcf8;scroll-margin-block:14px}
 .instant-estimate input{max-width:100%;margin-bottom:4px}
+
+@media(max-width:530px){
+ .company-nav{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px}
+ .company-nav>a{white-space:nowrap;font-size:clamp(.65rem,2.9vw,.84rem)}
+ .company-nav .button{min-height:44px;padding-inline:6px}
+ .company-nav>a:not(.button){display:inline-flex;align-items:center;min-height:44px;padding:3px 1px}
+}
