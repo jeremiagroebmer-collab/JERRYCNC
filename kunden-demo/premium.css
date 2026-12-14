@@ -90,15 +90,15 @@ html.pm-scrolled header .bar{min-height:64px}
 .launch-lead{font-size:clamp(1.05rem,1.4vw,1.22rem);color:#e2ece0}
 .launch-actions .button{border-radius:999px}
 .launch-picture{border-radius:24px;overflow:hidden;box-shadow:0 40px 70px -40px #000c,0 0 0 1px #ffffff1f}
-.launch-picture img{transition:transform 1.4s var(--pm-expo);transform:scale(1.04) translate3d(var(--pm-px,0),var(--pm-py,0),0)}
+
 
 /* Laufband */
-.pm-marquee{position:relative;overflow:hidden;margin:clamp(28px,4vw,54px) 0 0;padding:15px 0;border-block:1px solid #dcdfd3;background:transparent;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.pm-marquee{grid-column:1/-1;position:relative;overflow:hidden;margin:clamp(4px,1vw,12px) 0 calc(-1*clamp(4px,1.4vw,22px));padding:16px 0 2px;border-top:1px solid #ffffff1f;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .pm-marquee-track{display:flex;width:max-content}
 .pm-marquee-track>div{display:flex;align-items:center;flex:none}
-.pm-marquee span{font-size:.78rem;font-weight:650;letter-spacing:.2em;text-transform:uppercase;color:var(--pm-forest-3);white-space:nowrap;padding-inline:clamp(18px,2.4vw,32px)}
-.pm-marquee i{flex:none;width:5px;height:5px;transform:rotate(45deg);background:var(--pm-brass)}
+.pm-marquee span{font-size:.74rem;font-weight:650;letter-spacing:.22em;text-transform:uppercase;color:#cfe0d6;white-space:nowrap;padding-inline:clamp(16px,2.2vw,28px)}
+.pm-marquee i{flex:none;width:4px;height:4px;border-radius:50%;background:var(--pm-mint);opacity:.7}
 
 /* Kennzahlen */
 .pm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:clamp(28px,4vw,56px) 0;border-top:1px solid #cfd6c8}
@@ -161,6 +161,18 @@ html.pm-scrolled header .bar{min-height:64px}
 input,select,textarea{border-radius:12px;transition:border-color .25s,box-shadow .25s,background-color .25s}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--pm-forest-3);box-shadow:0 0 0 4px #1f4d3f26}
 
+/* ---------- Wasser auf den grünen Flächen ---------- */
+.launch-next,.page-cta{isolation:isolate}
+.pm-water{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}
+.pm-glow>.pm-water{position:absolute;z-index:0}
+.pm-water i{position:absolute;left:var(--x);top:var(--y);width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;
+  border:1.5px solid #c9f3df59;box-shadow:0 0 14px #9be8c81f,inset 0 0 22px #9be8c826;
+  background:radial-gradient(circle,transparent 52%,#ffffff0a 64%,transparent 72%);
+  transform:scale(0);opacity:0;animation:pm-ripple 1.9s cubic-bezier(.2,.7,.3,1) forwards}
+.pm-water i::before,.pm-water i::after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid #c9f3df40}
+.pm-water i::after{inset:36%;border-color:#c9f3df2e}
+@keyframes pm-ripple{0%{transform:scale(.05);opacity:0}12%{opacity:1}100%{transform:scale(var(--s,1));opacity:0}}
+
 /* ---------- Maschinen: Druckerliste ohne Fotos ---------- */
 .printer-list{list-style:none;margin:0;padding:6px clamp(14px,2.4vw,28px);counter-reset:drucker;background:var(--pm-card);border:1px solid #dadfd2;border-radius:var(--pm-radius);box-shadow:var(--pm-shadow)}
 .printer-list li{counter-increment:drucker;display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n name tags" "n text tags";align-items:center;gap:2px 18px;padding:18px 4px;border-top:1px solid #e6e8df}
@@ -203,7 +215,7 @@ footer .footer-links a:hover{color:#fff;text-decoration-color:var(--pm-brass)}
   .page-intro h1{font-size:clamp(2.5rem,11.5vw,4rem)}
   html.pm-scrolled header .bar{min-height:58px}
   .pm-marquee{padding:12px 0}
-  .pm-marquee span{font-size:.7rem;letter-spacing:.16em}
+  .pm-marquee span{font-size:.66rem;letter-spacing:.18em}
 }
 @media(max-width:530px){
   .pm-stats strong{font-size:clamp(2.8rem,15vw,3.6rem)}
@@ -235,7 +247,6 @@ footer .footer-links a:hover{color:#fff;text-decoration-color:var(--pm-brass)}
   .page-intro .lead,.page-intro p:not(.eyebrow){animation:pm-up .9s var(--pm-expo) .8s both}
 
   .pm-marquee-track{animation:pm-marquee 38s linear infinite}
-  .pm-marquee:hover .pm-marquee-track{animation-play-state:paused}
 
   /* Beim Scrollen: gestaffeltes Hereingleiten. Nur Elemente unterhalb des ersten Bildschirms (premium.js). */
   .pm-hide{opacity:0;transform:translate3d(0,34px,0) scale(.985);filter:blur(6px)}

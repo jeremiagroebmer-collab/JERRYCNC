@@ -81,24 +81,45 @@ for(const c of document.querySelectorAll('.pm-stats [data-count]')){
   if(!c.closest('.pm-hide'))countUp(c);
 }
 
+/* Grüne Flächen: Wellen wie auf Wasser, wo Maus oder Finger sie berührt */
+if(!calm.matches){
+  for(const pool of document.querySelectorAll('.launch-hero,.launch-next,.page-cta')){
+    const layer=document.createElement('span');layer.className='pm-water';layer.setAttribute('aria-hidden','true');
+    pool.prepend(layer);
+    let lx=-1e3,ly=-1e3,lt=0;
+    const drop=(e,big)=>{
+      if(layer.childElementCount>12)return;
+      const r=pool.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+      const w=document.createElement('i');
+      w.style.setProperty('--x',x.toFixed(0)+'px');w.style.setProperty('--y',y.toFixed(0)+'px');
+      w.style.setProperty('--s',big?'1.5':(.75+Math.random()*.35).toFixed(2));
+      w.addEventListener('animationend',()=>w.remove(),{once:true});
+      layer.append(w);
+    };
+    pool.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse')return;
+      const now=performance.now(),d=Math.hypot(e.clientX-lx,e.clientY-ly);
+      if(d<46||now-lt<110)return;
+      lx=e.clientX;ly=e.clientY;lt=now;drop(e,false);
+    });
+    pool.addEventListener('pointerdown',e=>drop(e,true));
+  }
+}
+
 if(!finePointer.matches)return;
 
-/* Hero: Licht folgt der Maus, Foto bewegt sich leicht mit */
+/* Hero: Licht folgt der Maus (das Foto bleibt ruhig) */
 const hero=document.querySelector('.launch-hero');
 if(hero){
-  const pic=hero.querySelector('.launch-picture img');
   let raf=0,last=null;
   hero.addEventListener('pointermove',e=>{
     last=e;if(raf)return;
     raf=requestAnimationFrame(()=>{
       raf=0;const r=hero.getBoundingClientRect();
-      const x=(last.clientX-r.left)/r.width,y=(last.clientY-r.top)/r.height;
-      hero.style.setProperty('--pm-hx',(x*100).toFixed(1)+'%');
-      hero.style.setProperty('--pm-hy',(y*100).toFixed(1)+'%');
-      if(pic){pic.style.setProperty('--pm-px',((x-.5)*-14).toFixed(1)+'px');pic.style.setProperty('--pm-py',((y-.5)*-10).toFixed(1)+'px')}
+      hero.style.setProperty('--pm-hx',((last.clientX-r.left)/r.width*100).toFixed(1)+'%');
+      hero.style.setProperty('--pm-hy',((last.clientY-r.top)/r.height*100).toFixed(1)+'%');
     });
   });
-  hero.addEventListener('pointerleave',()=>{if(pic){pic.style.setProperty('--pm-px','0px');pic.style.setProperty('--pm-py','0px')}});
 }
 
 /* Karten: Lichtkegel und leichte 3D-Neigung */
