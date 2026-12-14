@@ -168,10 +168,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 .pm-water i{position:absolute;left:var(--x);top:var(--y);width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;
   border:1.5px solid #c9f3df59;box-shadow:0 0 14px #9be8c81f,inset 0 0 22px #9be8c826;
   background:radial-gradient(circle,transparent 52%,#ffffff0a 64%,transparent 72%);
-  transform:scale(0);opacity:0;animation:pm-ripple 1.9s cubic-bezier(.2,.7,.3,1) forwards}
+  transform:scale(0);opacity:0}
 .pm-water i::before,.pm-water i::after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid #c9f3df40}
 .pm-water i::after{inset:36%;border-color:#c9f3df2e}
-@keyframes pm-ripple{0%{transform:scale(.05);opacity:0}12%{opacity:1}100%{transform:scale(var(--s,1));opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .pm-water i{animation:pm-ripple 1.9s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes pm-ripple{0%{transform:scale(.05);opacity:0}12%{opacity:1}100%{transform:scale(var(--s,1));opacity:0}}
+}
 
 /* ---------- Maschinen: Druckerliste ohne Fotos ---------- */
 .printer-list{list-style:none;margin:0;padding:6px clamp(14px,2.4vw,28px);counter-reset:drucker;background:var(--pm-card);border:1px solid #dadfd2;border-radius:var(--pm-radius);box-shadow:var(--pm-shadow)}
