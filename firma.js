@@ -11,21 +11,30 @@ const vatRate=f=>{const v=num(f.vat);return v===null?(f.type==='Einnahme'?defVat
 const vatOf=f=>net(f)*vatRate(f)/100;
 const gross=f=>net(f)+vatOf(f);
 const isIncome=f=>f.type==='Einnahme';
+const cancelled=f=>f&&f.status==='Storniert';
+const live=db=>({...db,finance:(db.finance||[]).filter(f=>!cancelled(f))});
+const isInvoice=f=>f&&f.docKind==='Rechnung'&&f.type==='Einnahme';
+// Umsatzsteuer: normal ab Rechnungsdatum (fattura), auf Wunsch erst bei Zahlung (IVA per cassa)
+function vatBasis(db){return (db.settings||[]).find(x=>x.id==='cncos-document-profile')?.documentProfile?.vatBasis==='cassa'?'cassa':'fattura'}
+const invoiceMonth=f=>ym(f.invoiceDate||f.dueDate||f.date);
+// Steueranteil eines Monats: bei „fattura“ zählen Rechnungen nach Rechnungsdatum, alles andere wie gebucht
+function vatSplit(db){if(vatBasis(db)==='cassa')return {rest:db,inv:[]};const fin=(db.finance||[]).filter(f=>!cancelled(f));return {rest:{...db,finance:fin.filter(f=>!isInvoice(f))},inv:fin.filter(isInvoice)}}
+const invoiceVat=(inv,key)=>inv.filter(f=>invoiceMonth(f)===key).reduce((s,f)=>s+vatOf(f),0);
 // Kommt eine wiederkehrende Buchung im Monat key vor?
 function occurs(f,key){if(!recurring(f))return false;const start=ym(f.date);if(!start)return false;const d=monthsBetween(start,key);return d>=0&&d%stepOf(f)===0}
 // Beträge eines Monats. mode 'paid': nur Gebuchtes + Vorlagen; 'plan': alles Offene/Geplante + Vorlagen
-function flows(db,key,mode,currentKey){const r={inNet:0,outNet:0,inGross:0,outGross:0,vatIn:0,vatOut:0};const temps=(db.finance||[]).filter(recurring);const same=(a,b)=>a.type===b.type&&String(a.title||'').trim()!==''&&String(a.title).trim().toLowerCase()===String(b.title||'').trim().toLowerCase();for(const f of db.finance||[]){let hit=false;if(recurring(f))hit=occurs(f,key);else{if(temps.some(t=>same(t,f)&&occurs(t,key)))continue;const d=ym(f.date);if(mode==='paid')hit=d===key&&f.status==='Bezahlt';else hit=f.status!=='Bezahlt'&&!!d&&(d===key||(key===currentKey&&d<key))}if(!hit)continue;if(isIncome(f)){r.inNet+=net(f);r.inGross+=gross(f);r.vatIn+=vatOf(f)}else{r.outNet+=net(f);r.outGross+=gross(f);r.vatOut+=vatOf(f)}}
+function flows(db,key,mode,currentKey){db=live(db);const r={inNet:0,outNet:0,inGross:0,outGross:0,vatIn:0,vatOut:0};const temps=(db.finance||[]).filter(recurring);const same=(a,b)=>a.type===b.type&&String(a.title||'').trim()!==''&&String(a.title).trim().toLowerCase()===String(b.title||'').trim().toLowerCase();for(const f of db.finance||[]){let hit=false;if(recurring(f))hit=occurs(f,key);else{if(temps.some(t=>same(t,f)&&occurs(t,key)))continue;const d=ym(f.date);if(mode==='paid')hit=d===key&&f.status==='Bezahlt';else hit=f.status!=='Bezahlt'&&!!d&&(d===key||(key===currentKey&&d<key))}if(!hit)continue;if(isIncome(f)){r.inNet+=net(f);r.inGross+=gross(f);r.vatIn+=vatOf(f)}else{r.outNet+=net(f);r.outGross+=gross(f);r.vatOut+=vatOf(f)}}
 return r}
 const debtRates=(db,key)=>(db.debts||[]).filter(d=>(num(d.balance)??0)>0&&(!key||!d.endDate||ym(d.endDate)>=key)).reduce((s,d)=>s+Math.max(0,num(d.payment)??0),0);
 const debtTotal=db=>(db.debts||[]).reduce((s,d)=>s+Math.max(0,num(d.balance)??0),0);
 // Feste Kosten pro Monat (netto): wiederkehrende Ausgaben + Kreditraten
 function fixedPerMonth(db,today){let s=0;for(const f of db.finance||[])if(recurring(f)&&!isIncome(f))s+=net(f)/stepOf(f);const k=today?ym(today):null;return {costs:s,rates:debtRates(db,k),total:s+debtRates(db,k)}}
 // Umsatzsteuer-Rücklage für das laufende Quartal (aus gebuchten Beträgen)
-function vatReserve(db,today){const cur=ym(today),mo=Number(today.slice(5,7)),q0=Math.floor((mo-1)/3)*3+1,start=today.slice(0,4)+'-'+String(q0).padStart(2,'0');const from=(mo===q0&&Number(today.slice(8,10))<=10)?addMonths(start,-3):start;let due=0;for(let k=from;k<=cur;k=addMonths(k,1)){const f=flows(db,k,'paid');due+=f.vatIn-f.vatOut}return Math.max(0,due)}
+function vatReserve(db,today){const cur=ym(today),mo=Number(today.slice(5,7)),q0=Math.floor((mo-1)/3)*3+1,start=today.slice(0,4)+'-'+String(q0).padStart(2,'0');const from=(mo===q0&&Number(today.slice(8,10))<=10)?addMonths(start,-3):start;const sp=vatSplit(db);let due=0;for(let k=from;k<=cur;k=addMonths(k,1)){const f=flows(sp.rest,k,'paid');due+=f.vatIn-f.vatOut+invoiceVat(sp.inv,k)}return Math.max(0,due)}
 function balance(db){const e=(db.settings||[]).find(s=>String(s.title||'').trim().toLowerCase()==='kontostand');if(!e)return null;const v=num(String(e.value??'').replace(',','.'));return v===null?null:{value:v,date:e.notes||''}}
 // Umsatzsteuer-Zahlung. Modi: IT-Q Italien vierteljährlich (16.5., 20.8., 16.11., 16.3. mit 1 % Zuschlag außer März), IT-M Italien monatlich (16. des Folgemonats), DE-Q Deutschland vierteljährlich (10. Jan/Apr/Jul/Okt)
 function vatMode(db){const m=(db.settings||[]).find(x=>x.id==='cncos-document-profile')?.documentProfile?.vatMode;return ['IT-Q','IT-M','DE-Q'].includes(m)?m:'IT-Q'}
-function vatOfMonth(db,k,cur){let r=flows(db,k,k<cur?'paid':'plan',cur),d=r.vatIn-r.vatOut;if(k===cur){const nr={...db,finance:(db.finance||[]).filter(x=>!recurring(x))},g=flows(nr,k,'paid');d+=g.vatIn-g.vatOut}return d}
+function vatOfMonth(db,k,cur){const sp=vatSplit(db),base=sp.rest;let r=flows(base,k,k<cur?'paid':'plan',cur),d=r.vatIn-r.vatOut;if(k===cur){const nr={...base,finance:(base.finance||[]).filter(x=>!recurring(x))},g=flows(nr,k,'paid');d+=g.vatIn-g.vatOut}return d+invoiceVat(sp.inv,k)}
 // Welche Monate werden im Zahlmonat key abgerechnet, welcher Tag, welcher Zuschlag
 function vatPlan(db,key){const mode=vatMode(db),mo=Number(key.slice(5,7));
  if(mode==='DE-Q')return [1,4,7,10].includes(mo)?{months:[-3,-2,-1].map(n=>addMonths(key,n)),day:10,rate:0}:null;
@@ -54,7 +63,7 @@ function weekly(db,today,start,weeks=10){
  for(let k=cur;k<=ym(last);k=addMonths(k,1)){
   for(const f of db.finance||[]){
    if(recurring(f)){if(!occurs(f,k))continue;const d=clampDay(k,String(f.date).slice(8,10));if(d>=today)push(d,isIncome(f)?gross(f):-gross(f),f.title||'Regelmäßig');continue}
-   if(f.status==='Bezahlt'||!/^\d{4}-\d{2}-\d{2}$/.test(String(f.date||'')))continue;
+   if(f.status==='Bezahlt'||cancelled(f)||!/^\d{4}-\d{2}-\d{2}$/.test(String(f.date||'')))continue;
    if(ym(f.date)!==k&&!(k===cur&&f.date<today))continue;
    if(temps.some(t=>same(t,f)&&occurs(t,ym(f.date))))continue;
    push(f.date,isIncome(f)?gross(f):-gross(f),f.title||'Buchung');
@@ -70,17 +79,19 @@ function weekly(db,today,start,weeks=10){
 }
 // Alle Buchungen eines Monats für den Steuerberater (bezahlt + regelmäßige Vorlagen)
 function monthLines(db,key){
- const temps=(db.finance||[]).filter(recurring),out=[];
+ const accrual=vatBasis(db)==='fattura',temps=(db.finance||[]).filter(recurring),out=[];
  const same=(a,b)=>a.type===b.type&&String(a.title||'').trim()!==''&&String(a.title).trim().toLowerCase()===String(b.title||'').trim().toLowerCase();
  for(const x of db.finance||[]){
   let line=null;
+  if(cancelled(x))continue;
   if(recurring(x)){if(occurs(x,key))line={date:clampDay(key,String(x.date).slice(8,10)),status:'regelmäßig'}}
+  else if(accrual&&isInvoice(x)){if(invoiceMonth(x)===key)line={date:x.invoiceDate||x.date,status:x.status==='Bezahlt'?'bezahlt':'offen (Steuer fällig)'}}
   else if(ym(x.date)===key&&x.status==='Bezahlt'&&!temps.some(t=>same(t,x)&&occurs(t,key)))line={date:x.date,status:'bezahlt'};
   if(!line)continue;
   out.push({...line,number:x.number||'',title:x.title||'',type:x.type,net:net(x),vat:vatOf(x),gross:gross(x),rate:vatRate(x)});
  }
  return out.sort((a,b)=>a.date.localeCompare(b.date));
 }
-const api={setDefaultVat,vatMode,monthLines,weekly,wageMissing,noVat,openPayables,num,ym,addMonths,recurring,net,vatOf,gross,flows,fixedPerMonth,debtRates,debtTotal,vatReserve,balance,forecast,breakEven,nextDue,deadlines,backupAge};
+const api={vatBasis,cancelled,setDefaultVat,vatMode,monthLines,weekly,wageMissing,noVat,openPayables,num,ym,addMonths,recurring,net,vatOf,gross,flows,fixedPerMonth,debtRates,debtTotal,vatReserve,balance,forecast,breakEven,nextDue,deadlines,backupAge};
 if(typeof module!=='undefined')module.exports=api;root.CncFirma=api;
 })(typeof window!=='undefined'?window:globalThis);

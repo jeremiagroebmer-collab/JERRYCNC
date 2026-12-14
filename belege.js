@@ -4,6 +4,10 @@
 const list=v=>Array.isArray(v)?v:[];
 const num=v=>{if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)?n:null};
 const r2=n=>Math.round(n*100+1e-9)/100;
+const rN=(n,d)=>{const f=10**d;return Math.round(n*f+1e-9)/f};
+// Einzelpreis so genau, dass Menge × Preis auf den Cent die Summe ergibt (höchstens 6 Nachkommastellen)
+const unitPrice=(total,qty)=>{for(const d of [2,3,4,5,6]){const u=rN(total/qty,d);if(Math.abs(r2(u*qty)-total)<0.005)return u}return rN(total/qty,6)};
+const eurUnit=n=>{const d=Math.min(6,Math.max(2,(String(n).split('.')[1]||'').length));return (n<0?'-':'')+Math.abs(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:d})+' EUR'};
 const eur=n=>(n<0?'-':'')+Math.abs(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' EUR';
 const dateDE=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v).slice(8,10)+'.'+String(v).slice(5,7)+'.'+String(v).slice(0,4):'';
 function addDays(day,n){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
@@ -30,7 +34,7 @@ function positions(o){
  const qty=num(s?s.qty:o.qty),unitRaw=num(s?s.price:o.price);
  if(!(qty>0)||unitRaw===null||unitRaw<0)return [];
  const total=s&&num(s.revenue)!==null?r2(num(s.revenue)):r2(qty*unitRaw);
- const unit=r2(total/qty);
+ const unit=unitPrice(total,qty);
  const title=[o.title,o.partNumber?('Zeichnung '+o.partNumber+(o.revision?' Rev. '+o.revision:'')):''].filter(Boolean).join(' · ')||'Fertigungsauftrag '+o.number;
  return [{pos:1,title,qty,unit:'Stk',price:unit,total}];
 }
@@ -39,27 +43,32 @@ const isInvoice=f=>f&&f.docKind==='Rechnung'&&f.type==='Einnahme';
 const invoicesFor=(db,o)=>list(db.finance).filter(f=>isInvoice(f)&&f.invoiceFor===o.id&&f.status!=='Storniert');
 const deposits=(db,o)=>invoicesFor(db,o).filter(f=>f.deposit);
 const finalInvoice=(db,o)=>invoicesFor(db,o).find(f=>!f.deposit);
+// Alle Bereiche der Firma: aktive Fachrichtung und die gespeicherten anderen
+const areas=db=>[db,...Object.values(db&&db._disciplines||{})].filter(Boolean);
 function nextInvoiceNumber(db,today){
  const y=today.slice(0,4),re=new RegExp('^RE-'+y+'-(\\d+)$');
- const n=list(db.finance).reduce((m,f)=>{const x=re.exec(String(f.number||''));return x?Math.max(m,Number(x[1])):m},0);
+ const n=areas(db).flatMap(a=>list(a.finance)).reduce((m,f)=>{const x=re.exec(String(f.number||''));return x?Math.max(m,Number(x[1])):m},0);
  return 'RE-'+y+'-'+String(n+1).padStart(3,'0');
 }
 // Legt die Rechnung als Einnahme in den Finanzen an. Fällig am Zahlungsziel; die Vorschau rechnet damit.
 function createInvoice(db,o,today,id,opts={}){
  const p=profile(db),pos=positions(o);
+ if(['Storniert','Abgelehnt','Anfrage'].includes(o.status))throw Error('Der Auftrag ist '+(o.status==='Anfrage'?'noch eine Anfrage':String(o.status).toLowerCase())+'. Dafür kann keine Rechnung erstellt werden.');
  if(!pos.length)throw Error('Stückzahl und Preis im Auftrag fehlen. Zuerst kalkulieren oder den Preis eintragen.');
  if(finalInvoice(db,o))throw Error('Für diesen Auftrag gibt es schon eine Rechnung.');
  const total=r2(pos.reduce((s,x)=>s+x.total,0)),due=addDays(today,p.payDays),deps=deposits(db,o);
  let net=total,extra={},title='Rechnung '+(o.number||'')+' · '+(o.customer||'ohne Kunde');
- if(opts.deposit){const pct=Number(opts.deposit);if(!(pct>0&&pct<=90))throw Error('Anzahlung zwischen 1 und 90 Prozent wählen.');net=r2(total*pct/100);extra={deposit:true,depositPct:pct};title='Anzahlung '+pct+' % · '+(o.number||'')+' · '+(o.customer||'ohne Kunde')}
+ if(opts.deposit){const pct=Number(opts.deposit);if(!(pct>0&&pct<=90))throw Error('Anzahlung zwischen 1 und 90 Prozent wählen.');const before=deps.reduce((s,d)=>s+(Number(d.depositPct)||0),0);if(before+pct>100)throw Error('Zusammen mit den bisherigen Anzahlungen ('+before+' %) wären das mehr als 100 % des Auftragswerts. Höchstens '+Math.max(0,100-before)+' % sind noch möglich.');net=r2(total*pct/100);extra={deposit:true,depositPct:pct};title='Anzahlung '+pct+' % · '+(o.number||'')+' · '+(o.customer||'ohne Kunde')}
  else if(deps.length){const paid=r2(deps.reduce((s,d)=>s+Number(d.amount),0));net=r2(total-paid);if(net<0)throw Error('Die Anzahlungen sind höher als der Auftragswert.');extra={fullNet:total,deductions:deps.map(d=>({number:d.number,net:Number(d.amount)}))}}
  if(vatRate(p)===0&&net>77.47)extra.bollo=2;
  if(p.skontoPct>0&&!opts.deposit){extra.skontoPct=p.skontoPct;extra.skontoUntil=addDays(today,p.skontoDays)}
- const f={id:id||('fin-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),number:nextInvoiceNumber(db,today),title,type:'Einnahme',amount:net,date:due,status:'Offen',category:'Rechnung',vat:String(vatRate(p)),repeat:'Einmalig',docKind:'Rechnung',invoiceFor:o.id,invoiceDate:today,order:o.number||'',...extra};
+ const f={id:id||('fin-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),number:nextInvoiceNumber(db,today),title,type:'Einnahme',amount:net,date:due,status:'Offen',category:'Rechnung',vat:String(vatRate(p)),repeat:'Einmalig',docKind:'Rechnung',invoiceFor:o.id,invoiceDate:today,order:o.number||'',frozen:{positions:pos,customer:customer(db,o),orderTitle:o.title||''},...extra};
  db.finance=list(db.finance);db.finance.push(f);return f;
 }
 function markPaid(db,f,today){if(!isInvoice(f))throw Error('Keine Rechnung.');f.status='Bezahlt';f.dueDate=f.dueDate||f.date;f.date=today;f.paidAt=today;
- const o=list(db.orders).find(x=>x.id===f.invoiceFor);if(o&&o.status==='Ausgeliefert')o.status='Bezahlt';return f}
+ const o=list(db.orders).find(x=>x.id===f.invoiceFor);if(o&&o.status==='Ausgeliefert'&&finalInvoice(db,o)&&invoicesFor(db,o).every(x=>x.status==='Bezahlt'))o.status='Bezahlt';return f}
+// Storno statt Löschen: Nummer bleibt belegt, Betrag zählt nicht mehr
+function cancelInvoice(db,f,today,reason){if(!isInvoice(f))throw Error('Keine Rechnung.');if(f.status==='Bezahlt')throw Error('Eine bezahlte Rechnung kann nicht storniert werden. Erstelle dafür eine Gutschrift beim Steuerberater.');if(f.status==='Storniert')throw Error('Die Rechnung ist schon storniert.');f.status='Storniert';f.cancelledAt=today;f.cancelReason=String(reason||'').trim();return f}
 // Mahnstufe nach Tagen über Fälligkeit: 0 nicht fällig, 1 Erinnerung, 2 erste Mahnung, 3 letzte Mahnung
 function reminderLevel(f,today){if(!f||f.status==='Bezahlt')return 0;const due=f.dueDate||f.date;if(!due)return 0;const d=diffDays(today,due);return d<=0?0:d<=14?1:d<=28?2:3}
 const levelName=['','Zahlungserinnerung','1. Mahnung','2. Mahnung (letzte)'];
@@ -80,13 +89,13 @@ function model(db,kind,orderId,opts={}){
  if(kind==='rechnung'||kind==='mahnung'){
   const all=invoicesFor(db,o),f=(opts.invoiceId&&all.find(x=>x.id===opts.invoiceId))||(kind==='mahnung'?(all.find(x=>reminderLevel(x,today)>0)||all[0]):(finalInvoice(db,o)||all[0]));
   if(!f){if(kind==='mahnung')throw Error('Für diesen Auftrag gibt es noch keine Rechnung.');}
-  if(f){m.rate=Number(f.vat)||0;m.net=r2(Number(f.amount));m.vat=r2(m.net*m.rate/100);m.gross=r2(m.net+m.vat);if(f.deposit){const q=1;m.positions=[{pos:1,title:'Anzahlung '+f.depositPct+' % auf Auftrag '+(o.number||'')+' ('+(o.title||'')+')',qty:q,unit:'psch.',price:m.net,total:m.net}];m.title='Anzahlungsrechnung'}else if(f.deductions){m.fullNet=Number(f.fullNet);m.deductions=f.deductions}else if(m.positions.length===1&&r2(m.positions[0].total)!==m.net){const q=m.positions[0].qty;m.positions=[{...m.positions[0],total:m.net,price:r2(m.net/q)}]}}
+  if(f){if(f.frozen){m.customer={...f.frozen.customer};if(Array.isArray(f.frozen.positions)&&f.frozen.positions.length)m.positions=f.frozen.positions.map(x=>({...x}))}m.rate=Number(f.vat)||0;m.net=r2(Number(f.amount));m.vat=r2(m.net*m.rate/100);m.gross=r2(m.net+m.vat);if(f.deposit){const q=1;m.positions=[{pos:1,title:'Anzahlung '+f.depositPct+' % auf Auftrag '+(o.number||'')+' ('+(f.frozen?f.frozen.orderTitle:(o.title||''))+')',qty:q,unit:'psch.',price:m.net,total:m.net}];m.title='Anzahlungsrechnung'}else if(f.deductions){m.fullNet=Number(f.fullNet);m.deductions=f.deductions}else if(m.positions.length===1&&r2(m.positions[0].total)!==m.net){const q=m.positions[0].qty;m.positions=[{...m.positions[0],total:m.net,price:unitPrice(m.net,q)}]}}
   const invNo=f?f.number:opts.number||nextInvoiceNumber(db,today),invDate=f?.invoiceDate||today,due=f?(f.dueDate||f.date):addDays(today,p.payDays);
   if(kind==='rechnung'){
    if(f?.bollo){m.bollo=f.bollo;m.gross=r2(m.gross+f.bollo)}
    m.number=invNo;m.date=invDate;m.dueDate=due;m.intro=f?.deposit?'für den oben genannten Auftrag berechnen wir Ihnen folgende Anzahlung:':'für die erbrachte Lieferung berechnen wir Ihnen:';
    m.outro=['Bitte überweisen Sie den Betrag bis '+dateDE(due)+' unter Angabe der Rechnungsnummer '+invNo+'.','Bei Zahlungsverzug fallen Verzugszinsen nach D.Lgs. 231/2002 an.'];
-   if(f?.skontoPct>0&&f.skontoUntil)m.outro.push('Bei Zahlung bis '+dateDE(f.skontoUntil)+' gewähren wir '+String(f.skontoPct).replace('.',',')+' % Skonto. Zahlbetrag dann: '+eur(r2(m.gross*(1-f.skontoPct/100)))+'.');
+   if(f?.skontoPct>0&&f.skontoUntil)m.outro.push('Bei Zahlung bis '+dateDE(f.skontoUntil)+' gewähren wir '+String(f.skontoPct).replace('.',',')+' % Skonto. Zahlbetrag dann: '+eur(r2((m.gross-(m.bollo||0))*(1-f.skontoPct/100)+(m.bollo||0)))+'.');
    if(m.rate===0)m.outro.push('Operazione senza applicazione dell\'IVA ai sensi dell\'art. 1, commi 54-89, L. 190/2014 (Regime forfettario).');
    if(m.bollo)m.outro.push('Imposta di bollo assolta in modo virtuale (2,00 EUR).');
    m.outro.push('Rechtsgültig ist die elektronische Rechnung über das Sistema di Interscambio (SdI). Dieses PDF ist die Kopie (copia di cortesia).');
@@ -95,7 +104,7 @@ function model(db,kind,orderId,opts={}){
   }else{
    const lv=Math.min(3,Math.max(1,Number(opts.level)||reminderLevel(f,today)||1));
    m.level=lv;m.title=levelName[lv];m.number='MA-'+invNo+'-'+lv;m.showPrices=false;m.positions=[];
-   const open=m.gross;m.open=open;
+   const open=r2(m.gross+(f?.bollo||0));m.open=open;
    const newDue=addDays(today,lv===3?5:7);m.dueDate=newDue;
    m.intro=lv===1?'zu unserer Rechnung '+invNo+' vom '+dateDE(invDate)+' konnten wir noch keinen Zahlungseingang feststellen. Möglicherweise hat sich Ihre Zahlung mit diesem Schreiben überschnitten oder ist Ihrer Aufmerksamkeit entgangen.'
     :lv===2?'trotz unserer Zahlungserinnerung konnten wir zu unserer Rechnung '+invNo+' vom '+dateDE(invDate)+' noch keinen Zahlungseingang feststellen.'
@@ -111,7 +120,7 @@ function model(db,kind,orderId,opts={}){
  }
  if(cu.number)m.meta.push(['Kunden-Nr.',cu.number]);
  m.meta.push(['Auftrag',o.number||'']);
- m.warnings=[];if(!cu.address)m.warnings.push('Kundenadresse fehlt (beim Kunden eintragen).');
+ m.warnings=[];if(!m.customer.address)m.warnings.push('Kundenadresse fehlt (beim Kunden eintragen).');
  return m;
 }
 
@@ -143,7 +152,7 @@ function render(m,options){
   if(m.showPrices){pdf.text('Menge',cols.qty,y,{align:'right'});pdf.text('Einzelpreis',cols.price,y,{align:'right'});pdf.text('Gesamt',cols.tot,y,{align:'right'})}else pdf.text('Menge',cols.qty,y,{align:'right'});
   y+=7;
   for(const r of m.positions){const t=wrap(r.title,m.showPrices?88:140,10);need(t.length*5+3);font(10);pdf.text(String(r.pos),cols.pos+1,y);pdf.text(t,cols.txt,y);
-   if(m.showPrices){pdf.text(String(r.qty).replace('.',',')+' '+r.unit,cols.qty,y,{align:'right'});pdf.text(eur(r.price),cols.price,y,{align:'right'});pdf.text(eur(r.total),cols.tot,y,{align:'right'})}else pdf.text(String(r.qty).replace('.',',')+' '+r.unit,cols.qty,y,{align:'right'});
+   if(m.showPrices){pdf.text(String(r.qty).replace('.',',')+' '+r.unit,cols.qty,y,{align:'right'});pdf.text(eurUnit(r.price),cols.price,y,{align:'right'});pdf.text(eur(r.total),cols.tot,y,{align:'right'})}else pdf.text(String(r.qty).replace('.',',')+' '+r.unit,cols.qty,y,{align:'right'});
    y+=t.length*5+2;pdf.setDrawColor(214,225,226);pdf.line(15,y-1,195,y-1);y+=3}
   if(m.showPrices){need(26+(m.deductions?6*(m.deductions.length+1):0));font(10);if(m.deductions){pdf.text('Summe netto',150,y,{align:'right'});pdf.text(eur(m.fullNet),195,y,{align:'right'});y+=6;for(const d of m.deductions){pdf.text('abzgl. Anzahlung '+clean(d.number),150,y,{align:'right'});pdf.text(eur(-d.net),195,y,{align:'right'});y+=6}pdf.text('Noch zu zahlen netto',150,y,{align:'right'});pdf.text(eur(m.net),195,y,{align:'right'});y+=6}else{pdf.text('Summe netto',150,y,{align:'right'});pdf.text(eur(m.net),195,y,{align:'right'});y+=6}
    pdf.text(m.rate?'Umsatzsteuer '+m.rate+' %':'Umsatzsteuer',150,y,{align:'right'});pdf.text(eur(m.vat),195,y,{align:'right'});y+=6;
@@ -184,11 +193,11 @@ function monthReport(lines,p,key,open,options){
 function einvoiceData(m,db){
  const p=m.profile,c=m.customer,it=r=>String(r).replace('.',','),ord=p.smallBiz==='Ja'?'RF19 (Regime forfettario)':'RF01 (ordentliches Regime)';
  const L=['DATEN FÜR DIE ELEKTRONISCHE RECHNUNG (zum Eintragen im Portal "Fatture e Corrispettivi" oder für den Steuerberater)','','Lieferant: '+p.company,'Partita IVA: '+(p.taxId||'fehlt'),'Adresse: '+String(p.contact||'fehlt').replace(/\n/g,', '),'Regime fiscale: '+ord,'','Kunde: '+(c.name||'fehlt'),'Partita IVA / Codice fiscale: '+(c.vatId||'fehlt (beim Kunden eintragen)'),'Codice destinatario (7 Zeichen) oder PEC: '+(c.sdi||'fehlt (beim Kunden eintragen)'),'Adresse: '+String(c.address||'fehlt').replace(/\n/g,', '),'','Dokumenttyp: '+(m.title==='Anzahlungsrechnung'?'TD02 (Rechnung über Anzahlung)':'TD01 (Rechnung)'),'Nummer: '+m.number,'Datum: '+dateDE(m.date)];
- m.positions.forEach(r=>L.push('Zeile '+r.pos+': '+r.title+' | Menge '+it(r.qty)+' | Preis '+it(r.price.toFixed(2))+' | '+(m.rate>0?'Steuersatz '+it(m.rate)+' %':'Steuersatz 0 %, Natura N2.2 (nicht steuerbar, Regime forfettario)')));
+ m.positions.forEach(r=>L.push('Zeile '+r.pos+': '+r.title+' | Menge '+it(r.qty)+' | Preis '+it(String(r.price.toFixed(Math.min(6,Math.max(2,(String(r.price).split('.')[1]||'').length)))))+' | '+(m.rate>0?'Steuersatz '+it(m.rate)+' %':'Steuersatz 0 %, Natura N2.2 (nicht steuerbar, Regime forfettario)')));
  if(m.deductions)m.deductions.forEach(d=>L.push('Abzug Anzahlung '+d.number+': -'+it(d.net.toFixed(2))));
  L.push('Bollo virtuale: '+(m.bollo?'Ja, 2,00 EUR':'Nein'),'Zahlung: Überweisung (MP05), IBAN '+(p.iban||'fehlt')+', fällig am '+dateDE(m.dueDate),'Gesamtbetrag: '+it(m.gross.toFixed(2))+' EUR');
  return L.join('\n');
 }
-const api={einvoiceData,monthReport,deposits,finalInvoice,kinds,levelName,profile,missing,customer,positions,invoicesFor,nextInvoiceNumber,createInvoice,markPaid,reminderLevel,overdueInvoices,model,render,addDays,eur,dateDE};
+const api={cancelInvoice,unitPrice,areas,einvoiceData,monthReport,deposits,finalInvoice,kinds,levelName,profile,missing,customer,positions,invoicesFor,nextInvoiceNumber,createInvoice,markPaid,reminderLevel,overdueInvoices,model,render,addDays,eur,dateDE};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CncBelege=api;
 })(typeof window!=='undefined'?window:globalThis);
