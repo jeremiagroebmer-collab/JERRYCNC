@@ -22,7 +22,8 @@ create or replace function public.save_workspace(expected_revision bigint, new_p
 returns bigint language plpgsql security invoker set search_path=public as $$
 declare org uuid; rev bigint;
 begin
- select organization_id into org from public.memberships where user_id=auth.uid() and role='admin' limit 1;
+ -- Gleiche Organisation und gleiche Rollen wie beim Anmelden in der App (admin und geschaeftsfuehrer).
+ select organization_id into org from public.memberships where user_id=auth.uid() and role in ('admin','geschaeftsfuehrer') order by organization_id limit 1;
  if org is null then raise exception 'Keine Administratorberechtigung'; end if;
  update public.workspace_snapshots set payload=new_payload, revision=revision+1,updated_at=now(),updated_by=auth.uid()
  where organization_id=org and revision=expected_revision returning revision into rev;

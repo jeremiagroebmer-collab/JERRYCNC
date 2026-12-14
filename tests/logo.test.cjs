@@ -12,6 +12,6 @@ assert.ok(fs.existsSync(path.join(root,'wortmarke.svg'))&&fs.existsSync(path.joi
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 assert.ok(idx.includes('<title>Rohling · Betriebszentrale</title>')&&idx.includes('src="logo.svg"')&&idx.includes('src="logo.js'));
 assert.ok(JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8')).short_name==='Rohling');
-assert.ok(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("'logo.js'"));
+assert.match(fs.readFileSync(path.join(root,'sw.js'),'utf8'),/'logo\.js(\?v=\d+)?'/);
 for(const f of fs.readdirSync(path.join(root,'kunden-demo')).filter(x=>x.endsWith('.html'))){const h=fs.readFileSync(path.join(root,'kunden-demo',f),'utf8');assert.ok(h.includes('src="logo.svg"')&&h.includes('class="word"')&&h.includes('Rohling · Fertigungsservice')&&!h.includes('⌑')&&!/CNC OS · Fertigungsservice/.test(h),f)}
 console.log('PASS: Rohling Name und Logo (App, Kundenseite, Icons, PDF-Zeichen).');
