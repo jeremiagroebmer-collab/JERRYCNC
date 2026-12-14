@@ -176,22 +176,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
   @keyframes pm-ripple{0%{transform:scale(.05);opacity:0}12%{opacity:1}100%{transform:scale(var(--s,1));opacity:0}}
 }
 
-/* ---------- Maschinen: Druckerliste ohne Fotos ---------- */
-.printer-list{list-style:none;margin:0;padding:6px clamp(14px,2.4vw,28px);counter-reset:drucker;background:var(--pm-card);border:1px solid #dadfd2;border-radius:var(--pm-radius);box-shadow:var(--pm-shadow)}
-.printer-list li{counter-increment:drucker;display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n name tags" "n text tags";align-items:center;gap:2px 18px;padding:18px 4px;border-top:1px solid #e6e8df}
-.printer-list li:first-child{border-top:0}
-.printer-list li::before{content:counter(drucker,decimal-leading-zero);grid-area:n;font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--pm-brass);font-variant-numeric:tabular-nums}
-.printer-list h3{grid-area:name;margin:0;font-size:clamp(1.05rem,1.6vw,1.25rem);letter-spacing:-.02em;line-height:1.25}
-.printer-list p{grid-area:text;margin:0;font-size:.92rem;line-height:1.45;color:var(--pm-muted)}
-.printer-tags{grid-area:tags;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-.printer-tag{padding:4px 11px;border-radius:99px;background:#e7ece2;color:var(--pm-forest-3);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.printer-tag.is-resin{background:#f1e6d4;color:#6b5434}
-.printer-tag.is-count{background:var(--pm-forest);color:#f6f3e8}
-@media(max-width:600px){
-  .printer-list li{grid-template-columns:32px minmax(0,1fr);grid-template-areas:"n name" "n text" "n tags";gap:4px 12px;padding:16px 2px}
-  .printer-list li::before{align-self:start;margin-top:3px}
-  .printer-tags{justify-content:flex-start;margin-top:6px}
-}
+/* ---------- Maschinen: Drucker als kleine Karten im Stil der X1 ---------- */
+.printer-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.printer-card-x{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);overflow:hidden;border:1px solid #d5e5dc;border-radius:20px;background:#f0f7f1;
+  box-shadow:0 18px 36px -30px #1b3a2f80;transition:transform .5s var(--pm-expo),box-shadow .5s var(--pm-ease)}
+.printer-card-x:hover{transform:translateY(-3px);box-shadow:0 26px 44px -30px #1b3a2fa6}
+.pcx-copy{padding:18px 20px;min-width:0}
+.pcx-status{display:inline-block;margin-bottom:12px;padding:3px 9px;border-radius:99px;background:#dfebbe;color:#283b16;font-size:.66rem;letter-spacing:.08em;font-weight:800}
+.pcx-copy h3{margin:0 0 6px;font-size:clamp(1.05rem,1.6vw,1.22rem);letter-spacing:-.025em;line-height:1.2}
+.pcx-copy p{margin:0;font-size:.88rem;line-height:1.45;color:#355449}
+.pcx-data{display:grid;align-content:center;margin:0;padding:14px 18px;background:#153a2e;color:#eef6ef;border-left:1px solid #254d3f}
+.pcx-data>div{padding:8px 0;border-top:1px solid #cfe7d737}
+.pcx-data>div:first-child{border-top:0}
+.pcx-data dt{font-size:.72rem;color:#c7ddce}
+.pcx-data dd{margin:2px 0 0;font-size:1rem;font-weight:750;line-height:1.2}
+@media(max-width:900px){.printer-list{grid-template-columns:1fr}}
+@media(max-width:430px){.printer-card-x{grid-template-columns:1fr}.pcx-data{grid-template-columns:1fr 1fr;gap:0 14px;border-left:0;border-top:1px solid #254d3f}.pcx-data>div:first-child{border-top:0}.pcx-data>div{border-top:0}}
 
 /* ---------- Fußzeile mit großem Schriftzug ---------- */
 footer{position:relative;overflow:hidden;isolation:isolate;margin-top:clamp(40px,6vw,90px);padding:clamp(34px,5vw,64px) 0 clamp(96px,15vw,210px);
