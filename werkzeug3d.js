@@ -120,7 +120,7 @@ function assembly(db,a,Tooling,opts={}){
   const t=r.part,A=Art(),k=A?A.kind(t):'generic',id='p'+i,g=GROUP(k);
   if(g==='holder'&&first){const p=buildPart(t,{asm:true});if(!p)return;m.parts.push(shift(p,0,id,t,['totalLength']));zNose=p.L;holderNose=p.L;carrierNose=p.L;first=false;holderT=t;if(!(num(t.projection)>0))m.est.push('Futterlänge ab Messebene');return}
   first=false;
-  if(g==='collet'){const p=buildPart(t,{});if(!p)return;let pc=num(t.projection);if(pc===null){pc=2;m.est.push('Spannzange ragt ca. 2 mm heraus')}const x=shift(p,zNose+pc-p.L,id,t,['totalLength','interface','minDiameter']);x.hiddenTo=holderNose??zNose;m.parts.push(x);zNose+=pc;carrierNose=zNose;return}
+  if(g==='collet'){const p=buildPart(t,{});if(!p)return;let pc=num(t.projection);if(pc===null)pc=0;const x=shift(p,zNose+pc-p.L,id,t,['totalLength','interface','minDiameter']);x.hiddenTo=holderNose??zNose;m.parts.push(x);zNose+=pc;carrierNose=zNose;return}
   if(g==='cutter'){
    const p=buildPart(t,{asm:true});if(!p)return;let A_=so;const pr=num(t.projection);
    if(A_===null&&pr>0)A_=pr;if(A_===null){A_=Math.min(p.L-Math.min(p.L*0.4,2.5*p.S),p.l*1.2+p.S);if(!(A_>0))A_=p.L*0.6;m.est.push('Ausspannlänge geschätzt')}

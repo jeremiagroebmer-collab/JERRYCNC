@@ -94,7 +94,8 @@ function planVsActual(db,o){
 }
 // Werkzeuge, deren Standzeit (life, min) fast aufgebraucht ist (usedMin = bisher gelaufen).
 function toolWear(db,from=0.8){
- return list(db.tools).map(t=>({t,life:num(t.life),used:num(t.usedMin)})).filter(x=>x.life>0&&x.used!==null&&x.used>=0&&x.used/x.life>=from).map(x=>({id:x.t.id,title:x.t.title||x.t.number||'Werkzeug',life:x.life,used:x.used,pct:Math.round(x.used/x.life*100),level:x.used>=x.life?'over':'soon'})).sort((a,c)=>c.pct-a.pct);
+ const per=t=>{const e=num(t.edges);return t.role==='Wendeschneidplatte'&&Number.isSafeInteger(e)&&e>=1&&e<=20?e:1};
+ return list(db.tools).map(t=>({t,life:num(t.life)>0?num(t.life)*per(t):num(t.life),used:num(t.usedMin)})).filter(x=>x.life>0&&x.used!==null&&x.used>=0&&x.used/x.life>=from).map(x=>({id:x.t.id,title:x.t.title||x.t.number||'Werkzeug',life:x.life,used:x.used,pct:Math.round(x.used/x.life*100),level:x.used>=x.life?'over':'soon'})).sort((a,c)=>c.pct-a.pct);
 }
 
 const api={planVsActual,toolWear,sheetModel,render,copyOrder,remnant,nextRemnantNumber,locCode,locFromCode,locations,atLocation};

@@ -90,6 +90,8 @@ function length(db,a){
  const parts=(a.components||[]).map(c=>(db.tools||[]).find(t=>t.id===c.id)),so=num(a.stickout),last=parts.at(-1);
  const val=t=>{if(!t)return null;const pr=num(t.projection),L=num(t.totalLength);
   if(t===last&&so>0&&t.role==='Schneidwerkzeug')return L>0?Math.min(so,L):so;
+  // Spannzange oder Reduzierhülse sitzt im Futter und verlängert nicht; ohne Angabe zählt sie mit 0 mm
+  if(pr===null&&t.role==='Spannmittel')return 0;
   if(pr===null||pr<0)return null;
   if(t.role==='Schneidwerkzeug'&&t.inKind==='Zylinderschaft'&&(pr<=0||(L>0&&pr>=L)))return null;
   return pr;
@@ -97,5 +99,8 @@ function length(db,a){
  const values=parts.map(val),known=values.filter(v=>v!==null),total=Number(known.reduce((n,v)=>n+v,0).toFixed(4));
  return {value:parts.length&&known.length===parts.length?total:null,known:total,missing:parts.length-known.length};
 }
-const api={groups,roles,kinds,systems,num,norm,search,isCutting,materialGroup,suitability,name,missing,fit,chain,candidate,machineFor,connection,assemblyName,length,stickout,allocation,balance,pick,readiness,assignment};if(typeof module!=='undefined')module.exports=api;root.CncTooling=api;
+// Wendeschneidplatte: Standzeit gilt je Schneidecke, die Platte ist erst nach allen Ecken verbraucht
+function edges(t){const e=num(t&&t.edges);return t&&t.role==='Wendeschneidplatte'&&Number.isSafeInteger(e)&&e>=1&&e<=20?e:1}
+function lifePerPiece(t,override){const l=num(override)>0?num(override):num(t&&t.life);return l>0?l*edges(t):null}
+const api={edges,lifePerPiece,groups,roles,kinds,systems,num,norm,search,isCutting,materialGroup,suitability,name,missing,fit,chain,candidate,machineFor,connection,assemblyName,length,stickout,allocation,balance,pick,readiness,assignment};if(typeof module!=='undefined')module.exports=api;root.CncTooling=api;
 })(typeof window!=='undefined'?window:globalThis);
