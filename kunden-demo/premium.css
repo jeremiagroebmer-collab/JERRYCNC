@@ -161,6 +161,23 @@ html.pm-scrolled header .bar{min-height:64px}
 input,select,textarea{border-radius:12px;transition:border-color .25s,box-shadow .25s,background-color .25s}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--pm-forest-3);box-shadow:0 0 0 4px #1f4d3f26}
 
+/* ---------- Maschinen: Druckerliste ohne Fotos ---------- */
+.printer-list{list-style:none;margin:0;padding:6px clamp(14px,2.4vw,28px);counter-reset:drucker;background:var(--pm-card);border:1px solid #dadfd2;border-radius:var(--pm-radius);box-shadow:var(--pm-shadow)}
+.printer-list li{counter-increment:drucker;display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n name tags" "n text tags";align-items:center;gap:2px 18px;padding:18px 4px;border-top:1px solid #e6e8df}
+.printer-list li:first-child{border-top:0}
+.printer-list li::before{content:counter(drucker,decimal-leading-zero);grid-area:n;font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--pm-brass);font-variant-numeric:tabular-nums}
+.printer-list h3{grid-area:name;margin:0;font-size:clamp(1.05rem,1.6vw,1.25rem);letter-spacing:-.02em;line-height:1.25}
+.printer-list p{grid-area:text;margin:0;font-size:.92rem;line-height:1.45;color:var(--pm-muted)}
+.printer-tags{grid-area:tags;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.printer-tag{padding:4px 11px;border-radius:99px;background:#e7ece2;color:var(--pm-forest-3);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.printer-tag.is-resin{background:#f1e6d4;color:#6b5434}
+.printer-tag.is-count{background:var(--pm-forest);color:#f6f3e8}
+@media(max-width:600px){
+  .printer-list li{grid-template-columns:32px minmax(0,1fr);grid-template-areas:"n name" "n text" "n tags";gap:4px 12px;padding:16px 2px}
+  .printer-list li::before{align-self:start;margin-top:3px}
+  .printer-tags{justify-content:flex-start;margin-top:6px}
+}
+
 /* ---------- Fußzeile mit großem Schriftzug ---------- */
 footer{position:relative;overflow:hidden;isolation:isolate;margin-top:clamp(40px,6vw,90px);padding:clamp(34px,5vw,64px) 0 clamp(96px,15vw,210px);
   background:radial-gradient(800px 400px at 90% 0%,#1f4d3f 0,transparent 65%),var(--pm-forest);border-top:0}
