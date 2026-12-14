@@ -11,7 +11,7 @@ for(const n of I.names()){
  assert.ok(/stroke-width="2.1"/.test(I.svg(n,56,true)));
 }
 // alle in der App genutzten Namen gibt es
-const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+const html=require('./quelle.cjs')();
 const used=new Set([...html.matchAll(/icon:'([a-z-]+)'/g)].map(m=>m[1]).concat([...html.matchAll(/iconSvg\('([a-z-]+)'/g)].map(m=>m[1])));
 for(const u of used)assert.ok(I.P[u],'Symbol fehlt: '+u);
 assert.ok(/icons\.js/.test(html)&&/icons\.js/.test(fs.readFileSync(__dirname+'/../sw.js','utf8')));

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./quelle.cjs')();
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const storage=new Map([['cncos_demo_cleanup_v1','1']]);const toasts=[];
 const el={innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},insertAdjacentElement(_,p){this.child=p},querySelectorAll(){return []}};

@@ -2,6 +2,8 @@
 
 Persönliche Werkstattverwaltung für Anfrage, Kalkulation, Arbeitsvorbereitung, Fertigung und Auslieferung. Statische Web-App für GitHub Pages, ohne Build-Schritt.
 
+`index.html` enthält nur noch das Seitengerüst. Die Gestaltung liegt in `app.css`, das Hauptprogramm in `app.js`. Alle Bibliotheken (Supabase, QR-Code, jsPDF, jsQR) liegen mit Lizenz und fester Version unter `vendor`; die App lädt keine Skripte von fremden Servern. Bei einer Änderung an `app.js` oder `app.css` die Versionsnummer (`?v=`) in `index.html` und in `sw.js` gemeinsam erhöhen. Tests lesen die Seite über `tests/quelle.cjs`, das beide Dateien wieder zusammensetzt.
+
 ## Ablauf
 
 1. Anfrage mit Kunde, Stückzahl und Termin anlegen.
@@ -12,7 +14,7 @@ Persönliche Werkstattverwaltung für Anfrage, Kalkulation, Arbeitsvorbereitung,
 
 ## Speicherung und Sicherung
 
-Datensätze werden lokal im Browser gespeichert, Anhänge in IndexedDB. Ein anderer Browser oder ein anderes Gerät hat diese Daten nicht automatisch. Browserdaten deshalb nicht ohne Sicherung löschen.
+Datensätze werden lokal im Browser gespeichert, Anhänge in IndexedDB. Sind die gespeicherten Daten beschädigt und ist keine Kopie möglich, sperrt die App das Speichern, bis eine Sicherung importiert oder wiederhergestellt ist. Ist der Speicher voll, werden zuerst die Daten des Demo-Kontos entfernt. Der automatische Cloud-Abgleich lädt keinen neuen Stand, solange auf der Seite ungespeicherte Eingaben stehen. Ein anderer Browser oder ein anderes Gerät hat diese Daten nicht automatisch. Browserdaten deshalb nicht ohne Sicherung löschen.
 
 „Daten & Sicherung“ bietet JSON-Export, geprüften Import und einen Wiederherstellungspunkt vor dem Import. **JSON-Sicherungen enthalten Datensätze und Dateiverweise, keine CAD-, PDF- oder sonstigen Anhangdateien.** Diese müssen zusätzlich separat aufbewahrt werden.
 

@@ -9,10 +9,15 @@ create table public.organizations (
 create table public.memberships (
  organization_id uuid not null references public.organizations(id) on delete cascade,
  user_id uuid not null references auth.users(id) on delete cascade,
- role text not null check(role in ('admin','manager','employee','viewer')),
+ role text not null check(role in ('admin','geschaeftsfuehrer','manager','employee','viewer')),
+ titel text,
  created_at timestamptz not null default now(),
  primary key(organization_id,user_id)
 );
+-- Bestehende Datenbank (Rolle geschaeftsfuehrer nachträglich erlauben, siehe workspace.sql):
+-- alter table public.memberships drop constraint if exists memberships_role_check;
+-- alter table public.memberships add constraint memberships_role_check check(role in ('admin','geschaeftsfuehrer','manager','employee','viewer'));
+-- alter table public.memberships add column if not exists titel text;
 create table public.orders (
  id uuid primary key default gen_random_uuid(),
  organization_id uuid not null references public.organizations(id) on delete cascade,

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./quelle.cjs')();
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function boot(url,initial={}){
 const store={};for(const [k,v] of Object.entries(initial))store[k]=v;
