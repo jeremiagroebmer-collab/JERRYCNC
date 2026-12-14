@@ -6,7 +6,7 @@ assert.equal(g('Aluminiumguss'),'N');assert.equal(g('Stahlguss'),'P');assert.equ
 assert.equal(g('Duplex 1.4462'),'M');assert.equal(g('X5CrNi18-10 1.4301'),'M');assert.equal(g('42CrMo4 vergütet'),'P');
 assert.equal(g('Edelstahl V2A'),'M');assert.equal(g('Titan Grad 5'),'S');assert.equal(g('EN AW-6082'),'N');
 // Programm
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./quelle.cjs')();
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const storage=new Map([['cncos_demo_cleanup_v1','1'],['cncos_v03','{"orders":[{"id":"x"']]);const alerts=[],timers=[];
 const element=()=>({innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},querySelectorAll(){return []}});

@@ -1,7 +1,7 @@
 // Code-Prüfung Dezember 2026: beschädigter Speicher, Tagessicherung, Cloud-Abgleich, Offline-Cache.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const R=p=>path.join(__dirname,'..',p);
-const html=fs.readFileSync(R('index.html'),'utf8');
+const html=require('./quelle.cjs')();
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const element=()=>({innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},querySelectorAll(){return []}});
 function boot(storage,{quota=false}={}){
@@ -45,6 +45,26 @@ assert.match(html,/syncDirty=false;const snapshot=JSON\.parse/);
 assert.doesNotMatch(html,/setRev\(data\);syncDirty=false;/);
 // 4 Offline-Cache enthält genau die Skriptversionen, die index.html lädt
 const sw=fs.readFileSync(R('sw.js'),'utf8'),core=new Set(sw.match(/const CORE=\[(.*?)\]/)[1].match(/'[^']*'/g).map(x=>x.slice(1,-1)));
-const local=[...html.matchAll(/(?:src|href)="((?!https?:)[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)].map(m=>m[1]);
+const page=fs.readFileSync(R('index.html'),'utf8');
+const local=[...page.matchAll(/(?:src|href)="((?!https?:)[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)].map(m=>m[1]);
 for(const u of local)assert.ok(core.has(u),'fehlt im Offline-Cache: '+u);
-console.log('PASS: beschädigter Speicher, Tagessicherung, Cloud-Abgleich, Offline-Cache.');
+for(const u of ['app.js?v=1','app.css?v=1'])assert.ok(local.includes(u),'index.html lädt '+u);
+// 5 Keine Skripte von fremden Servern: alles liegt unter vendor/
+assert.doesNotMatch(page,/<script[^>]+src="https?:/,'kein Skript von einem CDN');
+for(const f of ['vendor/supabase-js-2.120.0.js','vendor/qrcodejs-1.0.0.min.js','vendor/supabase-js-LICENSE.txt','vendor/qrcodejs-LICENSE.txt'])assert.ok(fs.existsSync(R(f)),f);
+assert.match(fs.readFileSync(R('vendor/supabase-js-2.120.0.js'),'utf8').slice(0,40),/^var supabase=/);
+// 6 Hintergrund-Abgleich überschreibt keine ungespeicherten Eingaben
+assert.equal((html.match(/pageEdited\(\)\)return;/g)||[]).length,2);
+// 7 Speicher voll: Demo-Daten machen Platz für echte Daten
+{
+ const sb={CncPack:require(R('speicher.js')),CncWorkflow:require(R('workflow.js')),CncDisciplines:require(R('disciplines.js')),CncGuide:require(R('app-guide.js')),CncStock:require(R('inventory-model.js')),CncTooling:require(R('tooling.js')),CncIcons:require(R('icons.js')),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return true},
+  document:{getElementById:element,addEventListener(){}},window:{addEventListener(){}},location:{hash:'',href:'https://example.com/'}};
+ const store=Object.assign(Object.create(null),{cncos_demo_cleanup_v1:'1',cncos_v03:'{"orders":[]}','demo:cncos_v03':'x'.repeat(10),'demo:cncos_demo_seeded':'1'});Object.defineProperties(store,{getItem:{value:k=>k in store?store[k]:null},setItem:{value:(k,v)=>{if(k==='cncos_v03'&&('demo:cncos_v03' in store))throw Error('QuotaExceededError');store[k]=String(v)}},removeItem:{value:k=>{delete store[k]}}});
+ sb.localStorage=store;vm.createContext(sb);
+ vm.runInContext(source.slice(0,source.indexOf('// Workspace enhancements share'))+'globalThis.t={save,getDB(){return db}};})();',sb);
+ sb.t.getDB().customers.push({id:'k',title:'Echt'});sb.t.save();
+ assert.match(store.cncos_v03,/"Echt"/);assert.ok(!('demo:cncos_v03' in store),'Demo-Daten wurden entfernt');
+}
+// 8 Sicherungsdatei trägt den App-Namen
+assert.ok(html.includes("a.download='Rohling_Sicherung_'")&&!html.includes('CNC_OS_'));
+console.log('PASS: beschädigter Speicher, Tagessicherung, Cloud-Abgleich, Offline-Cache, eigene Bibliotheken, Eingabeschutz, Demo-Speicher.');
