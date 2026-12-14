@@ -32,7 +32,7 @@ if(calm.matches)return;
 const revealSel=[
   '.pm-marquee','.pm-stats>div','.launch-section-head','.launch-path','.personal-heading','.personal-card','.personal-foot',
   '.launch-steps .pm-steps-head','.launch-steps>div','.launch-next',
-  '.cards article','.story-panel','.printer-card','.machine-photos figure','.advice-steps li','.page-cta','.faq',
+  '.cards article','.story-panel','.printer-card','.printer-list li','.machine-photos figure','.advice-steps li','.page-cta','.faq',
   '.contact>form','.contact>div','.inbox-disclosure','.section>h2','.section>.lead','.details article','.detail-list>*'
 ].join(',');
 const hashTarget=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
