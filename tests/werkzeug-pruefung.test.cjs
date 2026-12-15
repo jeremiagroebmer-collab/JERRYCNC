@@ -42,3 +42,10 @@ assert.equal(T.lifePerPiece({role:'Schneidwerkzeug',life:90,edges:4}),90,'Ecken 
 assert.equal(T.lifePerPiece({role:'Wendeschneidplatte',life:25,edges:4},10),40,'Standzeit aus der Kalkulation hat Vorrang');
 assert.equal(require('../blaetter.js').toolWear({tools:[{role:'Wendeschneidplatte',life:25,edges:4,usedMin:90,title:'P'}]})[0].pct,90);
 console.log('PASS: Wendeschneidplatten-Standzeit je Ecke.');
+// Spannzange: ER-Form mit Normmaßen (ISO 15488)
+{const K=require('../werkzeugskizze.js');const d=K.draw({toolKind:'Spannzange',componentType:'Spannzange',role:'Spannmittel',interface:'ER32',minDiameter:11,maxDiameter:12},'collet');
+ const r=Object.fromEntries(d.rows.map(x=>[x.key,x.value]));
+ require('node:assert/strict').equal(r.outerDiameter,'33 mm (ER32)');require('node:assert/strict').equal(r.totalLength,'40 mm (Norm ER32)');require('node:assert/strict').equal(r.minDiameter,'11–12 mm');
+ require('node:assert/strict').match(d.svg,/30°/);
+ const own=K.draw({toolKind:'Spannzange',componentType:'Spannzange',interface:'ER16',minDiameter:6,totalLength:27},'collet');require('node:assert/strict').equal(own.rows.find(x=>x.key==='totalLength').value,'27 mm');
+ console.log('PASS: Spannzange ER-Zeichnung.')}

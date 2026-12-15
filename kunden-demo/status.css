@@ -1,5 +1,5 @@
 /* Anfrage-Status: Fortschritt in Schritten. */
-#st-result .st-label{margin:0 0 12px;font-weight:600}
+#st-result .st-label,.demo-track .st-label{margin:0 0 12px;font-weight:600}
 .st-steps{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;counter-reset:st}
 .st-steps li{counter-increment:st;position:relative;padding-top:30px;font-size:.78rem;line-height:1.25;color:#6b7370;text-align:center}
 .st-steps li::before{content:counter(st);position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;background:#fff;border:1.5px solid #c9d3cf;color:#6b7370}
@@ -9,3 +9,7 @@
 .st-steps li.now::before{background:#fff;border:2px solid var(--green,#126b62);color:var(--green,#126b62);box-shadow:0 0 0 4px rgba(18,107,98,.14)}
 .st-note{margin:0 0 6px;padding:8px 10px;background:#fff;border-radius:3px}
 .st-date{margin:0;font-size:.8rem;color:#6b7370}
+.demo-track{margin:14px 0 4px;padding:14px 14px 10px;border:1px solid #d5e0dc;border-radius:10px;background:#f4f8f6}
+.demo-track>.eyebrow{margin:0 0 8px}
+.demo-track .st-steps{margin-bottom:6px}
+@media (min-width:760px){.demo-track .st-steps{grid-template-columns:repeat(6,1fr)}}

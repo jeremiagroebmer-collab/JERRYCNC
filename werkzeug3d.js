@@ -63,8 +63,9 @@ function holder(t,k,o){
 function collet(t,k){
  const est=[],er=erOf(t.interface||t.system);let L=num(t.totalLength);if(!(L>0)){L=er?er.l:30;est.push('Länge')}
  const maxD=num(t.maxDiameter)||num(t.minDiameter)||8,minD=num(t.minDiameter)||maxD,od=er?er.od:Math.max(maxD+8,num(t.shaftDiameter)||0);
- const rn=Math.min(od/2,maxD/2+3);
- const pts=[[0,od/2*0.92,'collet'],[L*0.2,od/2,'collet'],[L*0.8,od/2,'collet'],[L,rn,'collet']];
+ // ER-Form: 8°-Kegel zum Futter, kurzer Bund mit größtem Ø, 30°-Kegel zur Mutter (z wächst zur Schneide)
+ const R=od/2,zMax=L*0.81,zLand=L*0.86,rBack=Math.max(maxD/2+1,R-zMax*Math.tan(8*Math.PI/180)),rFront=Math.max(maxD/2+1,R-(L-zLand)*Math.tan(30*Math.PI/180));
+ const pts=[[0,rBack,'collet'],[zMax,R,'collet'],[zLand,R,'collet'],[L,rFront,'collet']];
  const dims=[{key:'totalLength',type:'len',z0:0,z1:L,text:'Länge '+fmt(L),hl:{}},{key:'minDiameter',type:'dia',z:L*0.5,r:od/2,text:'Spannbereich Ø'+fmt(minD)+(maxD!==minD?'–'+fmt(maxD):''),hl:{tags:['collet']}}];
  if(t.interface)dims.push({key:'interface',type:'dia',z:L*0.2,r:od/2,text:String(t.interface),hl:{tags:['collet']}});
  return {kind:k,group:'collet',pts,L,rMax:od/2,dims,est};

@@ -217,14 +217,31 @@ function chuck(o,t){
  o.vd('projection','l2',cx+122,70,nose,cx+40,cx+22,1);
  return nose+56;
 }
+// ER-Spannzange nach ISO 15488: 8°-Kegel zum Futter (oben), 30°-Kegel zur Mutter (unten), Schlitze abwechselnd von beiden Enden.
+const ERN={ER8:[8.5,13.5],ER11:[11.5,18],ER16:[17,27.5],ER20:[21,31.5],ER25:[26,34],ER32:[33,40],ER40:[41,46],ER50:[52,60]};
+function erNorm(t){const m=String(t&&(t.interface||t.inSize||t.system)||'').toUpperCase().match(/ER[- ]?(\d+)/);const n=m&&ERN['ER'+m[1]];return n?{name:'ER'+m[1],D:n[0],L:n[1]}:null}
 function collet(o,t){
- const cx=150,yt=60,yb=230;o.axis(cx,yt-20,yb+14);
- o.poly([[cx-24,yt+8],[cx-30,yt+22],[cx-30,yb-30],[cx-22,yb],[cx+22,yb],[cx+30,yb-30],[cx+30,yt+22],[cx+24,yt+8]],'collet',['interface']);
- for(let i=-2;i<=2;i++)o.line(cx+i*10,yb-80,cx+i*10,yb,.3);
- o.bore(cx-11,cx+11,yt+8,yb,['minDiameter']);
- o.hin('minDiameter','d4',yb+28,cx-11,cx+11,yb);
- o.vd('totalLength','l1',cx+66,yt+8,yb,cx+30,cx+22,1);
- o.tag('interface',String(t.interface||'ER'),cx-26,yt+16,cx-76,yt-2,'end');
+ const n=erNorm(t),D=n?n.D:33,Lmm=num(t.totalLength)>0?num(t.totalLength):n?n.L:40;
+ const cx=150,yt=58,H=176,sc=H/Lmm,yb=yt+H;
+ const R=Math.min(76,D/2*sc),front=Lmm*.14,land=Lmm*.05;
+ const yMax=yb-(front+land)*sc,yLand=yb-front*sc;
+ const rBack=Math.max(R*.55,R-(yMax-yt)*Math.tan(8*Math.PI/180)),rFront=Math.max(R*.5,R-front*sc*Math.tan(30*Math.PI/180));
+ const c=4;
+ o.axis(cx,yt-20,yb+14);
+ o.poly([[cx-rBack+c,yt],[cx+rBack-c,yt],[cx+rBack,yt+c],[cx+R,yMax],[cx+R,yLand],[cx+rFront,yb],[cx-rFront,yb],[cx-R,yLand],[cx-R,yMax],[cx-rBack,yt+c]],'collet',['interface','totalLength']);
+ // Auszugsnut für den Exzenterring der Mutter
+ o.line(cx-R,yMax+2,cx+R,yMax+2,.55);o.line(cx-R+1,yLand-2,cx+R-1,yLand-2,.35);
+ // Schlitze: abwechselnd von oben und von unten
+ const slots=[-.74,-.4,.4,.74];
+ slots.forEach((f,i)=>{const fromTop=i%2===0,x=cx+f*rBack*.92,y1=fromTop?yt:yt+H*.18,y2=fromTop?yb-H*.16:yb;
+  o.out.push('<rect x="'+(x-1.3).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="2.6" height="'+(y2-y1).toFixed(1)+'" rx="1.3" fill="var(--drawing-ink,#172129)" fill-opacity=".55"/>')});
+ const dmin=num(t.minDiameter),dmax=num(t.maxDiameter)||dmin,rb=Math.max(5,Math.min(rFront-8,(dmax||D*.35)/2*sc));
+ o.bore(cx-rb,cx+rb,yt,yb,['minDiameter']);
+ o.hin('outerDiameter','D',yMax-6,cx-R,cx+R,yMax);
+ o.hin('minDiameter','d4',yb+28,cx-rb,cx+rb,yb);
+ o.vd('totalLength','l1',cx+R+58,yt,yb,cx+rBack+4,cx+rFront+4,1);
+ o.tag('interface',n?n.name:String(t.interface||'ER'),cx-rBack-2,yt+10,cx-rBack-40,yt-14,'end');
+ o.out.push('<text x="'+(cx-R-8).toFixed(1)+'" y="'+((yt+yMax)/2).toFixed(1)+'" text-anchor="end" font-size="13" fill="var(--drawing-ink,#172129)" fill-opacity=".75">8°</text><text x="'+(cx-R-8).toFixed(1)+'" y="'+(yb-4).toFixed(1)+'" text-anchor="end" font-size="13" fill="var(--drawing-ink,#172129)" fill-opacity=".75">30°</text>');
  return yb+56;
 }
 function reducer(o){
@@ -263,7 +280,7 @@ const ROWS={
  arbor:[['interface','Anschluss','Maschinenaufnahme',''],['outSize','d4','Dorn-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['projection','l2','Länge ab Messebene','mm']],
  erchuck:[['interface','Anschluss','Maschinenaufnahme',''],['outSize','ER','Spannzangengröße',''],['totalLength','l1','Gesamtlänge','mm'],['projection','l2','Länge ab Messebene','mm']],
  bore:[['interface','Anschluss','Maschinenaufnahme',''],['minDiameter','d4','Aufnahme-Ø','mm'],['totalLength','l1','Gesamtlänge','mm'],['projection','l2','Länge ab Messebene','mm']],
- collet:[['interface','ER','Spannzangentyp',''],['minDiameter','d4','Spannbereich','mm'],['totalLength','l1','Länge','mm']],
+ collet:[['interface','ER','Spannzangentyp',''],['outerDiameter','D','Außen-Ø (Norm)','mm'],['minDiameter','d4','Spannbereich','mm'],['totalLength','l1','Länge','mm']],
  reducer:[['shaftDiameter','d2','Außen-Ø','mm'],['minDiameter','d4','Innen-Ø','mm'],['totalLength','l1','Länge','mm']],
  extension:[['diameter','d1','Außen-Ø','mm'],['totalLength','l1','Länge','mm']],
  insert:[['inSize','Form','Plattenform und Größe','']]
@@ -283,6 +300,7 @@ function type(k,t){
  return null;
 }
 function value(t,key,unit){
+ if(key==='outerDiameter'){const n=erNorm(t);return n?fmt(n.D)+' mm ('+n.name+')':null}
  if(key==='minDiameter'){const a=num(t.minDiameter),b=num(t.maxDiameter);if(a===null)return null;return (b!==null&&b!==a?fmt(a)+'–'+fmt(b):fmt(a))+' mm'}
  const v=t[key];if(v===''||v===null||v===undefined)return null;const n=num(v);return n===null?String(v):fmt(n)+(unit?' '+unit:'');
 }
@@ -296,7 +314,8 @@ function draw(t,kindKey){
   case 'extension':H=extension(o);break;case 'insert':H=insert(o,t);break;
  }
  const keys=[...ROWS[ty==='ball'?'mill':ty]];if(ty==='mill'&&shaftTool(t))keys.push(['cornerChamfer','C','Eckenfase 45°','mm']);
- const rows=keys.filter(r=>!(t.toolKind==='Reibahle'&&r[0]==='pointAngle')&&!(ty==='turn'&&r[0]==='outSize'&&t.role!=='Plattenhalter')).map(([key,abbr,name,unit])=>({key,abbr,name,value:value(t,key,unit)}));
+ const rows0=keys.filter(r=>!(t.toolKind==='Reibahle'&&r[0]==='pointAngle')&&!(ty==='turn'&&r[0]==='outSize'&&t.role!=='Plattenhalter')).map(([key,abbr,name,unit])=>({key,abbr,name,value:value(t,key,unit)}));
+ const rows=ty!=='collet'?rows0:rows0.map(r=>{const n=erNorm(t);return r.key==='totalLength'&&r.value===null&&n?{...r,value:fmt(n.L)+' mm (Norm '+n.name+')'}:r});
  return {svg:o.svg(H),rows,type:ty};
 }
 function legend(rows,on){

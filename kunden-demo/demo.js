@@ -119,6 +119,9 @@
         if(rq.kind==='new')card.append(el('p','Neues Material: bei Bedarf in Rohling anlegen. Es wird nicht automatisch ins Lager gebucht.','minor'));
       }
       if(order.file)card.append(el('p','Virtueller Anhang: '+order.file,'minor'));
+      // Kundenansicht: so sähe der Kunde diesen Stand unter Anfrage-Status.
+      if(window.CncStatus&&CncStatus.view){const row={'Neue Anfrage':{status:'neu'},'In Kalkulation':{status:'uebernommen',stage:'geprueft'},'Angebot erstellt':{status:'uebernommen',stage:'angebot'},'Demo-Auftrag':{status:'uebernommen',stage:'fertigung'},'Versandbereit (Demo)':{status:'uebernommen',stage:'versandbereit'},'Abgeschlossen (Demo)':{status:'uebernommen',stage:'abgeschlossen'},'Abgelehnt (Demo)':{status:'abgelehnt'}}[order.stage]||{status:'neu'};
+        const track=el('div','','demo-track');track.append(el('p','Kundenansicht · so sieht der Kunde den Stand unter „Anfrage-Status“','eyebrow'),CncStatus.view({...row,created_at:order.createdAt}));card.append(track);}
       if(order.stage==='Neue Anfrage'){
         actions.append(button('Zur Kalkulation übernehmen',()=>{order.stage='In Kalkulation';render(order.id);},true));
       }else if(order.stage==='In Kalkulation'){
@@ -137,7 +140,9 @@
           actions.append(button('Annahme simulieren',()=>{order.stage='Demo-Auftrag';render(order.id);},true),button('Absage simulieren',()=>{order.stage='Abgelehnt (Demo)';render(order.id);}));
         }else if(order.stage==='Demo-Auftrag'){
           card.append(el('p','Nächster Schritt im echten Rohling: Arbeitsplan freigeben. Diese Demo startet keine Fertigung.','minor'));
-          actions.append(button('Demo-Auftrag drucken',()=>window.print()));
+          actions.append(button('Versandbereit simulieren',()=>{order.stage='Versandbereit (Demo)';render(order.id);},true),button('Demo-Auftrag drucken',()=>window.print()));
+        }else if(order.stage==='Versandbereit (Demo)'){
+          actions.append(button('Abschluss simulieren',()=>{order.stage='Abgeschlossen (Demo)';render(order.id);},true));
         }
       }
       {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,qtyOpen:order.qtyOpen,serviceOpen:order.serviceOpen,customer:order.company||order.person,contact:order.person,email:order.email||'',phone:order.phone||'',material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In Rohling übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
@@ -201,7 +206,7 @@
     // Die vorhandene Datenbank verlangt eine positive Zahl. Der Hinweis kennzeichnet den Platzhalter für die interne Übernahme.
     const quantity=qtyOpen?1:Number(id('quantity').value);
     const printing=select.value==='print';
-    if(!live())orders.push({...base,id:reference,stage:'Neue Anfrage',quantity,qtyOpen,service:serviceKey,serviceOpen,
+    if(!live())orders.push({...base,id:reference,stage:'Neue Anfrage',createdAt:new Date().toISOString(),quantity,qtyOpen,service:serviceKey,serviceOpen,
       file:id('file').value,customerType:id('customer-type').value,person:id('cname').value.trim(),email:id('cemail').value.trim(),phone:id('cphone').value.trim(),company:id('customer-type').value==='business'?id('ccompany').value.trim():'',
       material:(printing||select.value==='cnc')?pm.resolve(supplies,match(),material.value.trim(),select.value==='cnc'?'metal':'printing'):null,need:printing?Math.round(quantity*60)/1000:null});
     const a=el('a','Im Demo-Eingang ansehen');a.className='button secondary';a.href='#'+reference; a.addEventListener('click',()=>{disclosure.open=true;});
