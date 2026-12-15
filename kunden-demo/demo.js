@@ -140,7 +140,7 @@
           actions.append(button('Demo-Auftrag drucken',()=>window.print()));
         }
       }
-      {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,qtyOpen:order.qtyOpen,serviceOpen:order.serviceOpen,customer:order.company||order.person,material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In Rohling übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
+      {const j=JSON.stringify({v:1,ref:order.id,service:order.service,title:order.title,desc:order.desc,qty:order.quantity,qtyOpen:order.qtyOpen,serviceOpen:order.serviceOpen,customer:order.company||order.person,contact:order.person,email:order.email||'',phone:order.phone||'',material:order.material?order.material.label||'':'',materialKind:order.material?order.material.kind:'open'});const b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const a=el('a','In Rohling übernehmen','button secondary');a.href='../index.html#anfrage='+b;a.target='_blank';a.rel='noopener';actions.append(a);}
       card.append(actions);inbox.append(card);
     }
     if(focusId)id(focusId)?.focus();
@@ -202,7 +202,7 @@
     const quantity=qtyOpen?1:Number(id('quantity').value);
     const printing=select.value==='print';
     if(!live())orders.push({...base,id:reference,stage:'Neue Anfrage',quantity,qtyOpen,service:serviceKey,serviceOpen,
-      file:id('file').value,customerType:id('customer-type').value,person:id('cname').value.trim(),company:id('customer-type').value==='business'?id('ccompany').value.trim():'',
+      file:id('file').value,customerType:id('customer-type').value,person:id('cname').value.trim(),email:id('cemail').value.trim(),phone:id('cphone').value.trim(),company:id('customer-type').value==='business'?id('ccompany').value.trim():'',
       material:(printing||select.value==='cnc')?pm.resolve(supplies,match(),material.value.trim(),select.value==='cnc'?'metal':'printing'):null,need:printing?Math.round(quantity*60)/1000:null});
     const a=el('a','Im Demo-Eingang ansehen');a.className='button secondary';a.href='#'+reference; a.addEventListener('click',()=>{disclosure.open=true;});
     const mat=(printing||select.value==='cnc')?material.value.trim():'';
@@ -217,7 +217,7 @@
     try{
       const a=new Uint8Array(8);crypto.getRandomValues(a);const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ref='WEB-'+Array.from(a,x=>chars[x%chars.length]).join('');payload.reference=ref;
       const r=await fetch(sendUrl,{method:'POST',headers:{apikey:sendKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
-      if(r.ok){const l=el('a','Stand ansehen');l.href='status.html';output.replaceChildren(el('span','Danke, deine Anfrage ist bei uns angekommen. Deine Anfragenummer: '+ref+'. Notiere sie, damit kannst du hier den Stand ansehen: '),l);}
+      if(r.ok){const l=el('a','Stand ansehen');l.href='status.html?ref='+encodeURIComponent(ref);output.replaceChildren(el('span','Danke, deine Anfrage ist bei uns angekommen. Deine Anfragenummer: '+ref+'. Notiere sie, damit kannst du hier den Stand ansehen: '),l);}
       else{const t=await r.text();output.textContent=/Zu viele/.test(t)?'Gerade sind zu viele Anfragen eingegangen. Bitte versuche es später noch einmal.':'Senden hat nicht geklappt (Fehler '+r.status+'). Bitte prüfe die Angaben oder melde dich telefonisch.';}
     }catch(err){output.textContent='Senden hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.';}
     btn.disabled=false;

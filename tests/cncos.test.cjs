@@ -159,6 +159,8 @@ console.log('PASS: Anfrage aus Datenbankzeile.')}
   assert.throws(()=>sandbox.actionSubmit({}),/Stückzahl klären/);
   assert.throws(()=>sandbox.actionSubmit({confirmedQty:'3'}),/Leistung klären/);
   assert.equal(a.getDB().orders.length,0);
+  sandbox.history={replaceState(){}};
   assert.equal(sandbox.actionSubmit({confirmedQty:'3',confirmedService:'print'}),true);
+  assert.equal(a.getDB()._discipline,'printing','Druckanfrage landet im Bereich 3D-Druck');
   assert.equal(a.getDB().orders[0].qty,3);assert.equal(a.getDB().orders[0].partKind,'3D-Druck');
 }

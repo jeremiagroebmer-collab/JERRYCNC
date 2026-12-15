@@ -1,0 +1,67 @@
+// Auftrag anlegen und Verbindung zur Kundenseite: Prüfungen, Anfrage-Übernahme, Kundenstatus.
+const vm=require('node:vm'),assert=require('node:assert/strict');
+const A=require('../anfragen.js'),S=require('../kunden-demo/status.js');
+
+// 1) Kundenstand folgt dem Auftragsstatus
+{const f=(status,x={})=>A.stageFor({status,...x});
+ assert.deepEqual(f('Anfrage'),{status:'uebernommen',stage:'geprueft'});
+ assert.equal(f('Anfrage',{offerSnapshot:{}}).stage,'angebot');
+ assert.equal(f('Angebot').stage,'angebot');
+ assert.equal(f('Bestätigt').stage,'fertigung');
+ assert.equal(f('Wartet auf Material').stage,'geprueft','ohne Annahme noch keine Fertigung');
+ assert.equal(f('Wartet auf Material',{acceptedAt:'x'}).stage,'fertigung');
+ assert.equal(f('Verpacken').stage,'fertigung');
+ assert.equal(f('Versandbereit').stage,'versandbereit');
+ assert.equal(f('Ausgeliefert').stage,'abgeschlossen');assert.equal(f('Bezahlt').stage,'abgeschlossen');
+ assert.deepEqual(f('Storniert'),{status:'abgelehnt',stage:null});
+ for(const k of ['geprueft','angebot','fertigung','versandbereit','abgeschlossen'])assert.ok(S.STAGES[k]&&A.STAGE_TEXT[k],k);}
+// 2) Dieselbe Anfrage wird nur einmal übernommen; Demo-Testnummern zählen mit Bezeichnung
+{assert.equal(A.sameInquiry({inquiryRef:'WEB-1',title:'A'},{ref:'WEB-1',title:'B'}),true);
+ assert.equal(A.sameInquiry({inquiryRef:'TEST-001',title:'A'},{ref:'TEST-001',title:'B'}),false);
+ assert.equal(A.sameInquiry({inquiryRef:'TEST-001',title:'A'},{ref:'TEST-001',title:'A'}),true);
+ assert.equal(A.sameInquiry({},{ref:''}),false);}
+// 3) Statusseite: Fortschritt
+{assert.equal(S.step({status:'neu'}),0);assert.equal(S.step({status:'uebernommen'}),1);
+ assert.equal(S.step({status:'uebernommen',stage:'fertigung'}),3);assert.equal(S.step({status:'abgelehnt'}),-1);}
+
+// App starten
+const html=require('./quelle.cjs')();const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const storage=new Map([['cncos_demo_cleanup_v1','1']]),elements=new Map();
+const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},querySelectorAll(){return []}});return elements.get(id)};
+class FD{constructor(e){this.e=e}get(k){return this.e[k]??null}*[Symbol.iterator](){yield* Object.entries(this.e)}}
+const sandbox={atob,TextDecoder,Uint8Array,FormData:FD,CncPack:require('../speicher.js'),CncAnfragen:A,CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},scrollTo(){},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},window:{addEventListener(){},CncAnfragen:A},location:{hash:'',href:'https://example.com/'}};
+vm.createContext(sandbox);
+const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.t={quickOrderBase,inquiryDialog,custStageTick,custCard,localDay,setDB(d){db=Object.assign(Object.fromEntries(keys.map(k=>[k,d[k]||[]])),d._disciplines?{_disciplines:d._disciplines}:{})},getDB(){return db},setCloud(c,u){cloudClient=c;cloudUser=u},quiet(){render=()=>{};toast=m=>{globalThis.lastToast=m};openAction=(title,html,submit)=>{globalThis.submit=submit;globalThis.html=html}}};})();`;
+vm.runInContext(boot,sandbox);const t=sandbox.t;t.quiet();
+const today=t.localDay(),past='2020-01-01';
+
+// 4) Auftrag anlegen: Prüfungen und Kunde
+{t.setDB({customers:[{id:'c1',title:'Müller GmbH'}],orders:[{id:'o0',number:'CNC-2026-001',title:'Welle',customer:'Müller GmbH',status:'Anfrage'}],_disciplines:{printing:{orders:[{id:'p1',number:'CNC-2026-007',title:'Halter',status:'Anfrage'}]}}});
+ t.quickOrderBase();const go=x=>sandbox.submit({title:'Platte',customer:'',qty:'2',number:'CNC-2026-099',...x});
+ assert.throws(()=>go({number:'cnc-2026-007'}),/vergeben/,'Nummer aus dem anderen Bereich');
+ assert.throws(()=>go({qty:'0'}),/Stückzahl/);assert.throws(()=>go({qty:'1.5'}),/Stückzahl/);
+ assert.throws(()=>go({due:past}),/Vergangenheit/);
+ assert.equal(go({customer:'  müller gmbh ',due:today}),true);
+ const db=t.getDB(),o=db.orders.at(-1);assert.equal(o.customer,'Müller GmbH','Schreibweise des vorhandenen Kunden');assert.equal(db.customers.length,1);assert.equal(o.due,today);
+ t.quickOrderBase();sandbox.submit({title:'Deckel',customer:'Neu AG',qty:'1',number:'CNC-2026-100',due:''});
+ assert.equal(t.getDB().customers.length,2,'neuer Kunde in der Kundenliste');assert.equal('due' in t.getDB().orders.at(-1),false);}
+// 5) Anfrage übernehmen: Kunde per E-Mail erkannt, Kontakt am Auftrag, keine Doppelübernahme
+{t.setDB({customers:[{id:'c1',title:'Rossi Srl',email:'info@rossi.it'}],orders:[]});
+ const q={ref:'WEB-ABCD1234',service:'cnc',title:'Flansch',desc:'Bitte bis Monatsende',qty:5,customer:'Rossi S.r.l.',contact:'Marco',email:'INFO@rossi.it',phone:'0471',material:'',materialKind:'open'};
+ t.inquiryDialog(q);assert.match(sandbox.html,/schon in der Kundenliste/);
+ assert.throws(()=>sandbox.submit({due:past}),/Vergangenheit/);
+ assert.equal(sandbox.submit({}),true);const o=t.getDB().orders[0];
+ assert.equal(o.customer,'Rossi Srl');assert.equal(o.contactEmail,'INFO@rossi.it');assert.equal(o.contactName,'Marco');assert.equal(o.inquiryRef,'WEB-ABCD1234');
+ assert.equal(t.getDB().customers[0].phone,'0471','fehlende Telefonnummer ergänzt');assert.equal(t.getDB().customers.length,1);
+ let got=null;t.inquiryDialog({...q,title:'Anderer Titel'},o2=>{got=o2});assert.equal(got,o);assert.match(sandbox.lastToast,/schon als CNC-/);}
+// 6) Kundenstatus wird automatisch übertragen, wenn sich der Auftragsstatus ändert
+{const sent=[];const cloud={from(){return {update(v){return {eq(k,ref){return {select(){sent.push({...v,ref});return Promise.resolve({data:[{id:1}],error:null})}}}}}}}};
+ t.setDB({orders:[{id:'o1',number:'CNC-2026-001',title:'A',status:'Anfrage',inquiryRef:'WEB-1'},{id:'o2',number:'CNC-2026-002',title:'B',status:'Anfrage',inquiryRef:'TEST-001'},{id:'o3',number:'CNC-2026-003',title:'C',status:'Anfrage'}]});
+ t.setCloud(cloud,{id:'u'});t.custStageTick();
+ assert.deepEqual(sent,[{status:'uebernommen',customer_stage:'geprueft',ref:'WEB-1'}],'nur echte Anfragen, Testlinks nicht');
+ setImmediate(()=>{const o=t.getDB().orders[0];assert.equal(o.custSync,'uebernommen|geprueft');
+  t.custStageTick();assert.equal(sent.length,1,'unverändert: nichts erneut senden');
+  o.status='Versandbereit';t.custStageTick();assert.equal(sent[1].customer_stage,'versandbereit');
+  setImmediate(()=>{assert.match(t.custCard(o),/Bereit zur Abholung/);
+   t.setCloud(null,null);o.status='Storniert';t.custStageTick();assert.equal(sent.length,2);assert.match(t.custCard(o),/sobald du angemeldet bist/);
+   console.log('PASS: Auftrag anlegen und Kundenseite.')})})}

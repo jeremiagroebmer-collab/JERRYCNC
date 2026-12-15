@@ -23,7 +23,22 @@ function readDetails(value){
  if((qtyOpen||serviceOpen)&&!lines[0])lines.shift();
  return {qtyOpen,serviceOpen,desc:lines.join('\n')};
 }
-const api={fresh,remember,message,readSeen,writeSeen,KEY,encodeDetails,readDetails};
+// Was der Kunde auf der Statusseite sieht, folgt dem Auftragsstatus in Rohling.
+const STAGE_TEXT={'':'Eingegangen, wird geprüft',geprueft:'Geprüft, Angebot in Arbeit',angebot:'Angebot unterwegs oder liegt beim Kunden',fertigung:'In Fertigung',versandbereit:'Bereit zur Abholung oder zum Versand',abgeschlossen:'Abgeschlossen'};
+const MAKING=['Bestätigt','CAM offen','Bereit','In Fertigung','Qualitätsprüfung','Fertig','Verpacken','Wartet auf Material'];
+function stageFor(o){
+ const st=String(o&&o.status||'');
+ if(st==='Abgelehnt'||st==='Storniert')return {status:'abgelehnt',stage:null};
+ if(st==='Ausgeliefert'||st==='Bezahlt')return {status:'uebernommen',stage:'abgeschlossen'};
+ if(st==='Versandbereit')return {status:'uebernommen',stage:'versandbereit'};
+ if(MAKING.includes(st)&&(o.acceptedAt||o.productionReleased||st!=='Wartet auf Material'))return {status:'uebernommen',stage:'fertigung'};
+ if(st==='Angebot'||o.offerSnapshot)return {status:'uebernommen',stage:'angebot'};
+ return {status:'uebernommen',stage:'geprueft'};
+}
+const stageKey=x=>x.status+'|'+(x.stage||'');
+// Testlinks aus der Demo heißen bei jedem Neuladen wieder TEST-001: dort zählt auch die Bezeichnung.
+function sameInquiry(o,q){if(!o||!q||!q.ref||o.inquiryRef!==q.ref)return false;return /^TEST-/.test(q.ref)?o.title===q.title:true}
+const api={fresh,remember,message,readSeen,writeSeen,KEY,encodeDetails,readDetails,STAGE_TEXT,stageFor,stageKey,sameInquiry};
 if(typeof module!=='undefined')module.exports=api;
 root.CncAnfragen=api;
 })(typeof window!=='undefined'?window:globalThis);
