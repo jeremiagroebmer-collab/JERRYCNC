@@ -325,29 +325,21 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
  #app .money-hero strong{font-size:clamp(1.1rem,5.25vw,1.43rem)}
  #app .practice-coach[aria-label="Demo-Konto"]{padding:10px 12px}
 }
-/* Seitenleiste: ganz links, schmaler, einklappbar */
+/* Seitenleiste: ganz links, immer eingeklappt, klappt beim Drüberfahren als Overlay aus */
 @media(min-width:901px){
-.shell{max-width:none;margin:0;grid-template-columns:200px minmax(0,1fr);transition:grid-template-columns .18s ease}
-#sidebar{padding:18px 10px 12px}
-#sidebar .navbtn{min-height:40px;padding:4px 7px;gap:9px;margin:1px 0}
+.shell{max-width:none;margin:0;grid-template-columns:64px minmax(0,1fr)}
+main{max-width:1880px}
+#sidebar{width:64px;z-index:15;padding:14px 8px 10px;overflow-x:hidden;transition:width .14s ease,box-shadow .14s ease}
+#sidebar:hover,#sidebar:has(:focus-visible){width:252px;box-shadow:12px 0 32px #0b26323d;transition-delay:.08s}
+#sidebar .navbtn{min-height:40px;padding:4px 10px;gap:10px;margin:1px 0;position:relative;white-space:nowrap}
 #sidebar .nav-icon-tile{width:28px;height:28px;border-radius:8px}
 #sidebar .nav-icon-tile .cnc-icon{width:18px;height:18px}
-#sidebar .discipline-trigger{padding:7px 6px;margin-bottom:10px}
-#sidebar .nav-caption{padding:0 8px 6px}
+#sidebar .nav-entry-label{overflow:hidden;text-overflow:ellipsis}
+#sidebar .discipline-trigger{padding:7px 10px;margin-bottom:10px}
+#sidebar .nav-caption{padding:0 8px 6px;white-space:nowrap}
 #sidebar .sidebar-bottom{padding-top:10px}
-.nav-collapse{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:8px 9px;min-height:36px;background:none;border:1px solid transparent;border-radius:10px;color:var(--nav-subtle,#adc6cd);font-size:.78rem;font-weight:600;text-align:left}
-.nav-collapse:hover{border-color:#ffffff21;color:#fff}
-.nav-collapse:focus-visible{outline:2px solid var(--nav-focus,#9ce7cd);outline-offset:1px}
-.nav-collapse .cnc-icon{transform:rotate(180deg);flex:none;transition:transform .18s}
-html.nav-mini .shell{grid-template-columns:64px minmax(0,1fr)}
-html.nav-mini #sidebar{padding:14px 8px 10px;overflow-x:hidden}
-html.nav-mini #sidebar .navbtn{justify-content:center;padding:6px 0;position:relative}
-html.nav-mini #sidebar .nav-entry-label,html.nav-mini #sidebar .nav-caption,html.nav-mini #sidebar .local-note,html.nav-mini #sidebar .discipline-trigger>.cnc-icon,html.nav-mini .nav-collapse span{display:none}
-html.nav-mini #sidebar .nav-order-count{position:absolute;top:2px;right:2px;min-width:18px;padding:0 4px;font-size:.65rem;line-height:16px}
-html.nav-mini #sidebar .discipline-trigger{margin-bottom:12px}
-html.nav-mini .nav-collapse{justify-content:center;padding:8px 0}
-html.nav-mini .nav-collapse .cnc-icon{transform:none}
+#sidebar .local-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sidebar:not(:hover):not(:has(:focus-visible)) .nav-entry-label,#sidebar:not(:hover):not(:has(:focus-visible)) .nav-caption,#sidebar:not(:hover):not(:has(:focus-visible)) .local-note,#sidebar:not(:hover):not(:has(:focus-visible)) .discipline-trigger>.cnc-icon{display:none}
+#sidebar:not(:hover):not(:has(:focus-visible)) .nav-order-count{position:absolute;top:2px;left:34px;min-width:18px;padding:0 4px;font-size:.65rem;line-height:16px}
 }
-@media (prefers-reduced-motion:reduce){.shell,.nav-collapse .cnc-icon{transition:none}}
-@media(max-width:900px){.nav-collapse{display:none}}
-@media(min-width:901px){main{max-width:1880px}}
+@media (prefers-reduced-motion:reduce){#sidebar{transition:none}}
