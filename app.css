@@ -185,3 +185,26 @@ main{min-width:0}
 .flow-steps li.now::before{background:var(--accent,#126b62);border-color:var(--accent,#126b62);color:var(--on-accent,#fff)}
 /* Fortschrittsleiste am Handy: alle sechs Schritte sichtbar statt seitlich abgeschnitten. */
 @media (max-width:560px){main .order-progress{overflow:visible;gap:3px}main .order-progress span{min-width:0;font-size:.6rem;letter-spacing:-.15px;white-space:nowrap}}
+/* Startseite: Hinweis zum nächsten Schritt in der Auftragszeile, Warnzeilen */
+.quick-order-next{display:block;margin-top:3px;color:var(--muted)}
+.quick-order-next b{color:var(--accent);font-weight:650}
+.home-alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 18px}
+.home-alert{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.home-alert b{font-size:22px;min-width:28px}
+.home-alert span{flex:1}
+.home-alert.red{border-color:var(--danger);background:var(--danger-bg)}
+.home-alert.red b{color:var(--danger)}
+.home-alert.yellow{border-color:var(--warning);background:var(--warning-bg)}
+.home-alert.yellow b{color:var(--warning)}
+@media (min-width:900px){.filter-chips{flex-wrap:wrap;overflow:visible}}
+.load-bar{height:8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin-top:6px;width:100%}
+.load-bar i{display:block;height:100%;background:var(--accent)}
+.load-bar i.yellow{background:var(--warning)}.load-bar i.red{background:var(--danger)}
+.tile-warn{color:var(--warning);font-weight:650}
+.due-over{color:var(--danger)}
+.due-soon{color:var(--warning)}
+.hub-live{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.hub-live .tile-warn{color:var(--warning)}
+.cust-inq{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--warning);background:var(--warning-bg)}
+.cust-inq>b{color:var(--warning);flex-basis:100%}
+@media (max-width:700px){.wp-table th button,.wp-table .wp-link{min-height:36px;padding:4px 0}}
