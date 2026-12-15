@@ -15,4 +15,5 @@ const fc=F.forecast(db,'2026-11-20',F.balance(db).value,3);assert.equal(fc.lengt
 assert.ok(F.fixedPerMonth(db,'2026-11-20').total>0);assert.equal(F.wageMissing(db),false);
 const dl=F.deadlines(db,'2026-11-20',60);assert.ok(dl.some(x=>x.level==='over')&&dl.some(x=>x.level==='soon'));
 assert.ok(db.orders.some(o=>o.status==='Abgelehnt')&&db.orders.some(o=>o.status==='Anfrage'));
+{const P=db._disciplines&&db._disciplines.printing;assert.ok(P&&P.machines.length===1&&/^DEMO /.test(P.machines[0].title)&&P.machines[0].rate>0,'Demo-Drucker fehlt');assert.ok(keys.every(k=>Array.isArray(P[k])));const sw=require('../disciplines.js').switchTo(db,'printing',keys);assert.strictEqual(sw.machines[0].title,'DEMO 3D-Drucker FDM');assert.strictEqual(sw._disciplines.cnc.machines.length,db.machines.length)}
 console.log('demo ok',db.tools.length,'Werkzeuge',db.orders.length,'Aufträge');

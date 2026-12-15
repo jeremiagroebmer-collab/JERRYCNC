@@ -110,6 +110,11 @@ add('deadlines','FR',{title:'DEMO Versicherung prüfen',date:day(-2),repeat:'Ein
 add('deadlines','FR',{title:'DEMO Maschinenprüfung',date:day(40),repeat:'Jährlich',notes:'Fiktiv.'});
 db.settings.push({id:'demo-set-1',number:'EI-D001',title:'Kontostand',value:'6400',notes:today,createdAt:iso(-1)});
 db.settings.push({id:'cncos-document-profile',title:'Demo-Dokumentprofil',documentProfile:{appName:'Rohling · DEMO',company:'Demo-Firma · keine echten Firmendaten',contact:'Demostraße 1\n00000 Demostadt',taxId:'DEMO-00000000000',iban:'IT00 X000 0000 0000 0000 0000 000',payDays:'30',smallBiz:'Nein',vatStd:'22',vatMode:'IT-Q',lateRate:'10.4',generalNote:'Nur Beispieldaten. Nicht zur Fertigung oder Abrechnung verwenden.'}});
+// ---------- Bereich 3D-Druck: ein Beispieldrucker, damit CAD + 3D-Druck auch im CNC-Bereich einen Drucker findet
+{const P=Object.fromEntries(keys.map(k=>[k,[]]));let pn=0;const padd=(k,p,o)=>{const r={id:'demo-pr-'+k+'-'+(P[k].length+1),number:p+'-P'+String(++pn).padStart(3,'0'),createdAt:iso(-30),...o};P[k].push(r);return r};
+padd('machines','MA',{title:'DEMO 3D-Drucker FDM',type:'FDM',status:'Verfügbar',rate:8,notes:'Beispieldrucker. Satz 8 €/h für Strom, Verschleiß und Abschreibung (fiktiv).'});
+padd('materials','MAT',{title:'DEMO PLA Filament schwarz 1 kg',materialCategory:'plastic',grade:'PLA',dimensions:'1,75 mm',qty:4,reserved:0,min:2,cost:22,location:'DEMO Regal D1',unit:'Rolle'});
+db._disciplines={printing:P}}
 return db}
 const api={build};if(typeof module!=='undefined')module.exports=api;root.CncDemoData=api;
 })(typeof window!=='undefined'?window:globalThis);
