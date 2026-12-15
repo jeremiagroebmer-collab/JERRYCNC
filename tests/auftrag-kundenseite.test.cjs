@@ -29,11 +29,11 @@ const html=require('./quelle.cjs')();const source=html.match(/<script>([\s\S]*?)
 const storage=new Map([['cncos_demo_cleanup_v1','1']]),elements=new Map();
 const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},querySelectorAll(){return []}});return elements.get(id)};
 class FD{constructor(e){this.e=e}get(k){return this.e[k]??null}*[Symbol.iterator](){yield* Object.entries(this.e)}}
-const sandbox={atob,TextDecoder,Uint8Array,FormData:FD,CncPack:require('../speicher.js'),CncAnfragen:A,CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},scrollTo(){},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},window:{addEventListener(){},CncAnfragen:A},location:{hash:'',href:'https://example.com/'}};
+const sandbox={atob,TextDecoder,Uint8Array,FormData:FD,CncPack:require('../speicher.js'),CncAnfragen:A,CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncAuftragsart:require('../auftragsart.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},scrollTo(){},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},window:{addEventListener(){},CncAnfragen:A},location:{hash:'',href:'https://example.com/'}};
 vm.createContext(sandbox);
 const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.t={quickOrderBase,inquiryDialog,custStageTick,custCard,localDay,setDB(d){db=Object.assign(Object.fromEntries(keys.map(k=>[k,d[k]||[]])),d._disciplines?{_disciplines:d._disciplines}:{})},getDB(){return db},setCloud(c,u){cloudClient=c;cloudUser=u},quiet(){render=()=>{};toast=m=>{globalThis.lastToast=m};openAction=(title,html,submit)=>{globalThis.submit=submit;globalThis.html=html}}};})();`;
 vm.runInContext(boot,sandbox);const t=sandbox.t;t.quiet();
-const today=t.localDay(),past='2020-01-01';
+const today=t.localDay(),past='2020-01-01',eq=(a,b,m)=>assert.equal(JSON.stringify(a),JSON.stringify(b),m);
 
 // 4) Auftrag anlegen: Prüfungen und Kunde
 {t.setDB({customers:[{id:'c1',title:'Müller GmbH'}],orders:[{id:'o0',number:'CNC-2026-001',title:'Welle',customer:'Müller GmbH',status:'Anfrage'}],_disciplines:{printing:{orders:[{id:'p1',number:'CNC-2026-007',title:'Halter',status:'Anfrage'}]}}});
@@ -44,7 +44,15 @@ const today=t.localDay(),past='2020-01-01';
  assert.equal(go({customer:'  müller gmbh ',due:today}),true);
  const db=t.getDB(),o=db.orders.at(-1);assert.equal(o.customer,'Müller GmbH','Schreibweise des vorhandenen Kunden');assert.equal(db.customers.length,1);assert.equal(o.due,today);
  t.quickOrderBase();sandbox.submit({title:'Deckel',customer:'Neu AG',qty:'1',number:'CNC-2026-100',due:''});
- assert.equal(t.getDB().customers.length,2,'neuer Kunde in der Kundenliste');assert.equal('due' in t.getDB().orders.at(-1),false);}
+ assert.equal(t.getDB().customers.length,2,'neuer Kunde in der Kundenliste');assert.equal('due' in t.getDB().orders.at(-1),false);
+ // Auftragsart: ohne Auswahl CNC-Standard, mit Auswahl genau dieser Plan; Satz wird gemerkt, nichts landet als Feld im Auftrag
+ const d=t.getDB(),first=d.orders.at(-1);eq(d.planning.filter(x=>x.orderId===first.id).map(x=>x.title),['CAM-Programmierung','Zuschnitt','Fräsen','Prüfen','Verpacken','Versand']);
+ t.quickOrderBase();sandbox.submit({title:'Halter',customer:'',qty:'4',number:'CNC-2026-101',job:JSON.stringify({services:['cad','print'],options:{finish:true},rate:'45'})});
+ const o2=d.orders.at(-1),st=d.planning.filter(x=>x.orderId===o2.id);assert.equal('job' in o2&&!!o2.job.services,true);assert.equal('rate' in o2,false);
+ eq(st.map(x=>x.title),['CAD-Zeichnung','3D-Druck','Nacharbeit','Prüfen','Verpacken','Versand']);
+ assert.equal(st[0].rateOverride,45,'Handarbeit-Satz an Schritten ohne Maschine');assert.equal(new Set(st.map(x=>x.number)).size,st.length,'eindeutige Nummern');
+ eq(st[1].dependsOn,[st[0].id]);assert.equal(d.settings.find(x=>x.id==='order-presets').manualRate,45);
+ t.quickOrderBase();assert.throws(()=>sandbox.submit({title:'X',customer:'',qty:'1',number:'CNC-2026-102',job:JSON.stringify({services:[]})}),/mindestens eine Leistung/);}
 // 5) Anfrage übernehmen: Kunde per E-Mail erkannt, Kontakt am Auftrag, keine Doppelübernahme
 {t.setDB({customers:[{id:'c1',title:'Rossi Srl',email:'info@rossi.it'}],orders:[]});
  const q={ref:'WEB-ABCD1234',service:'cnc',title:'Flansch',desc:'Bitte bis Monatsende',qty:5,customer:'Rossi S.r.l.',contact:'Marco',email:'INFO@rossi.it',phone:'0471',material:'',materialKind:'open'};
@@ -52,6 +60,7 @@ const today=t.localDay(),past='2020-01-01';
  assert.throws(()=>sandbox.submit({due:past}),/Vergangenheit/);
  assert.equal(sandbox.submit({}),true);const o=t.getDB().orders[0];
  assert.equal(o.customer,'Rossi Srl');assert.equal(o.contactEmail,'INFO@rossi.it');assert.equal(o.contactName,'Marco');assert.equal(o.inquiryRef,'WEB-ABCD1234');
+ eq(t.getDB().planning.filter(x=>x.orderId===o.id).map(x=>x.title),['CAM-Programmierung','Zuschnitt','Fräsen','Prüfen','Verpacken','Versand'],'CNC-Anfrage bekommt den groben Plan');
  assert.equal(t.getDB().customers[0].phone,'0471','fehlende Telefonnummer ergänzt');assert.equal(t.getDB().customers.length,1);
  let got=null;t.inquiryDialog({...q,title:'Anderer Titel'},o2=>{got=o2});assert.equal(got,o);assert.match(sandbox.lastToast,/schon als CNC-/);}
 // 6) Kundenstatus wird automatisch übertragen, wenn sich der Auftragsstatus ändert
