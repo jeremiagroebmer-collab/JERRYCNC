@@ -274,3 +274,36 @@ main{min-width:0}
 @media (max-width:600px){.qo-line>span:first-child{flex-basis:100%}}
 .qo-line>b{flex:0 0 auto}
 .qo-line>div.qo-mat{flex:1 1 300px}
+/* Plan-Knöpfe in einer Zeile, Wiederholteil-Hinweis leise */
+.wf-plan-actions{flex-wrap:wrap}
+.rep-hint{margin:0 0 10px}
+.rep-hint .link-btn{margin-left:4px}
+/* Schnellangebot: Staffel */
+.qo-tiers{margin:4px 0 12px}
+.qo-tiers>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.qo-tier{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);min-width:84px}
+.qo-tier small{color:var(--muted);font-size:12px}
+.qo-tier b{font-size:14px}
+.qo-tier.cur{border-color:var(--accent);background:var(--accent-soft)}
+/* Gemessen statt geschätzt */
+.learn-rows{display:grid;gap:8px}
+.learn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.learn-row>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.learn-row.learn-suggest{border-color:var(--warning);background:var(--warning-bg)}
+/* Wochenplan der Maschinen */
+.wk-scroll{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.wk-table{border-collapse:separate;border-spacing:3px;min-width:760px;width:100%;font-size:13px}
+.wk-table th{font-weight:600;color:var(--muted);text-align:left;white-space:nowrap;padding:4px 6px;font-size:12px}
+.wk-table tbody th{color:var(--ink);font-size:13px;max-width:160px;white-space:normal}
+.wk-table tbody th small{display:block;font-weight:600;font-size:11px}
+.wk-table td{vertical-align:top;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);min-width:64px}
+.wk-table td b{display:block;font-size:13px}
+.wk-table td .link-btn{display:block;font-size:12px;padding:1px 0;text-align:left;white-space:nowrap}
+.wk-table td span{color:var(--muted);font-size:12px}
+.wk-table .wk-low{background:var(--accent-soft)}
+.wk-table .wk-mid{background:var(--accent-soft);border-color:var(--accent)}
+.wk-table .wk-full{background:var(--warning-bg);border-color:var(--warning)}
+.wk-table .wk-over{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.wk-table .wk-mon{box-shadow:-3px 0 0 var(--line)}
+.wk-table tr>th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+@media (max-width:640px){.wk-table tbody th{max-width:96px;font-size:12px}.wk-table td .link-btn{min-height:44px;display:flex;align-items:center}}

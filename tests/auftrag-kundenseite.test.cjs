@@ -29,9 +29,9 @@ const html=require('./quelle.cjs')();const source=html.match(/<script>([\s\S]*?)
 const storage=new Map([['cncos_demo_cleanup_v1','1']]),elements=new Map();
 const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},querySelectorAll(){return []}});return elements.get(id)};
 class FD{constructor(e){this.e=e}get(k){return this.e[k]??null}*[Symbol.iterator](){yield* Object.entries(this.e)}}
-const sandbox={atob,TextDecoder,Uint8Array,FormData:FD,CncPack:require('../speicher.js'),CncAnfragen:A,CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncAuftragsart:require('../auftragsart.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},scrollTo(){},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},window:{addEventListener(){},CncAnfragen:A},location:{hash:'',href:'https://example.com/'}};
+const sandbox={atob,TextDecoder,Uint8Array,FormData:FD,CncPack:require('../speicher.js'),CncAnfragen:A,CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncAuftragsart:require('../auftragsart.js'),CncBlaetter:require('../blaetter.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},scrollTo(){},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},window:{addEventListener(){},CncAnfragen:A},location:{hash:'',href:'https://example.com/'}};
 vm.createContext(sandbox);
-const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.t={quickOrderBase,inquiryDialog,custStageTick,custCard,localDay,setDB(d){db=Object.assign(Object.fromEntries(keys.map(k=>[k,d[k]||[]])),d._disciplines?{_disciplines:d._disciplines}:{})},getDB(){return db},setCloud(c,u){cloudClient=c;cloudUser=u},quiet(){render=()=>{};toast=m=>{globalThis.lastToast=m};openAction=(title,html,submit)=>{globalThis.submit=submit;globalThis.html=html}}};})();`;
+const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.t={orderCopy,jobLearn,quickOfferCard,quoteCalc,quickOrderBase,inquiryDialog,custStageTick,custCard,localDay,setDB(d){db=Object.assign(Object.fromEntries(keys.map(k=>[k,d[k]||[]])),d._disciplines?{_disciplines:d._disciplines}:{})},getDB(){return db},setCloud(c,u){cloudClient=c;cloudUser=u},quiet(){render=()=>{};toast=m=>{globalThis.lastToast=m};openAction=(title,html,submit)=>{globalThis.submit=submit;globalThis.html=html}}};})();`;
 vm.runInContext(boot,sandbox);const t=sandbox.t;t.quiet();
 const today=t.localDay(),past='2020-01-01',eq=(a,b,m)=>assert.equal(JSON.stringify(a),JSON.stringify(b),m);
 
@@ -81,3 +81,27 @@ const today=t.localDay(),past='2020-01-01',eq=(a,b,m)=>assert.equal(JSON.stringi
   setImmediate(()=>{assert.match(t.custCard(o),/Bereit zur Abholung/);
    t.setCloud(null,null);o.status='Storniert';t.custStageTick();assert.equal(sent.length,2);assert.match(t.custCard(o),/sobald du angemeldet bist/);
    console.log('PASS: Auftrag anlegen und Kundenseite.')})})}
+
+setTimeout(()=>{
+sandbox.window.CncBlaetter=require('../blaetter.js');
+// Kopieren übernimmt Auftragsart, Plan, gemessene Zeiten und freigegebene NC-Programme
+{t.setDB({orders:[{id:'k1',number:'CNC-2026-050',title:'Flansch',qty:20,status:'Ausgeliefert',workflowVersion:1,job:{services:['cam','cnc']},productionReleased:true,acceptedAt:'x'}],
+ planning:[{id:'p1',orderId:'k1',order:'CNC-2026-050',title:'CAM',kind:'CAM-Programmierung',setupMin:0,runMin:60,timeBasis:'lot',status:'Abgeschlossen',dependsOn:[]},
+  {id:'p2',orderId:'k1',order:'CNC-2026-050',title:'Zuschnitt',kind:'Sägen',jobKey:'saw',setupMin:10,runMin:3,timeBasis:'piece',status:'Abgeschlossen',dependsOn:[]},
+  {id:'p3',orderId:'k1',order:'CNC-2026-050',title:'Fräsen',kind:'Fräsen',setupMin:30,runMin:6,timeBasis:'piece',status:'Abgeschlossen',dependsOn:['p1','p2'],requiresProgram:true}],
+ time:[{stepId:'p1',hours:1,planTime:true},{stepId:'p2',hours:1.5,pieceMin:4},{stepId:'p3',hours:3}],
+ cam:[{id:'c1',stepId:'p1',order:'CNC-2026-050',status:'Freigegeben'}]});
+ t.orderCopy('k1');const db=t.getDB(),c=db.orders.at(-1),st=db.planning.filter(p=>p.orderId===c.id);
+ assert.equal(c.workflowVersion,1);assert.equal(c.status,'Anfrage');assert.ok(!c.productionReleased&&!c.acceptedAt);eq(c.job,{services:['cam','cnc']});
+ assert.equal(st.length,3);assert.ok(st.every(p=>p.status==='Geplant'&&p.order===c.number));
+ const [a,b,f]=st;assert.equal(a.runMin,60,'Planzeit nicht als Messung');assert.ok(!a.measuredFrom);eq(a.programIds,['c1']);
+ assert.equal(b.runMin,4);assert.equal(b.setupMin,10);assert.equal(b.measuredFrom,'CNC-2026-050');
+ assert.equal(f.runMin,7.5,'(180-30)/20');eq(f.dependsOn,[a.id,b.id]);assert.ok(/gemessener Zeit/.test(sandbox.lastToast));
+ const L=t.jobLearn();assert.equal(L.saw.avg,4);assert.equal(L.saw.n,1);assert.equal(L.saw.suggest,false);}
+// Schnellangebot zeigt Staffel, Lose zählen als Fixkosten
+{t.setDB({orders:[{id:'q1',number:'CNC-2026-060',title:'Teil',qty:10,status:'Anfrage',workflowVersion:1,noMaterial:true}],
+ planning:[{id:'s1',orderId:'q1',title:'Fräsen',setupMin:60,runMin:6,timeBasis:'piece',rateOverride:60,status:'Geplant',dependsOn:[]},{id:'s2',orderId:'q1',title:'Versand',kind:'Versand',setupMin:0,runMin:30,timeBasis:'lot',rateOverride:60,status:'Geplant',dependsOn:['s1']}]});
+ const o=t.getDB().orders[0],c=t.quoteCalc(o);assert.equal(c.total,60+60+30);assert.equal(c.fixed,90,'Rüsten + Versand');
+ const h=t.quickOfferCard(o);assert.ok(/qo-tier cur/.test(h));assert.ok(/Staffel/.test(h));}
+console.log('PASS: Kopieren mit Plan, Lernen, Staffel');
+},300);

@@ -71,7 +71,13 @@ function preview(sel,own){let steps;try{steps=build(sel,own)}catch(e){return ''}
 function label(sel){const s=normalize(sel);return s.services.map(k=>services.find(x=>x[0]===k)[1]).join(' + ')}
 // Aus einer Leistung der Kundenseite (cad, print, cnc) die Auswahl ableiten.
 function fromInquiry(service){return normalize({services:service==='cad'?['cad']:service==='print'?['print']:service==='cnc'?['cam','cnc']:[]})}
-const api={services,options,standard,times,available,defaults,normalize,check,build,preview,label,fromInquiry,physical};
+// Gemessene Zeiten auswerten: samples = [{key, hours, pieceMin, qty, setupMin, planTime}] je abgeschlossenem Schritt.
+// Planzeit-Buchungen zählen nicht (sie bestätigen nur die Schätzung). Vorschlag ab 3 Messungen und 15 % Abweichung.
+function learn(samples,own){const T=times(own),acc={};for(const s of samples||[]){if(!s||s.planTime||!T[s.key]||!options.some(([k])=>k===s.key))continue;const t=T[s.key];let v=null;if(t.timeBasis==='piece'){const pm=Number(s.pieceMin),h=Number(s.hours),q=Number(s.qty);if(Number.isFinite(pm)&&pm>0)v=pm;else if(Number.isFinite(h)&&h>0&&q>0){const x=(h*60-(Number(s.setupMin)||0))/q;if(x>0)v=x}}else{const h=Number(s.hours);if(Number.isFinite(h)&&h>0)v=h*60}if(v===null)continue;(acc[s.key]=acc[s.key]||[]).push(v)}
+const out={};for(const [k,vals] of Object.entries(acc)){const t=T[k],avg=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10,cur=t.timeBasis==='piece'?t.runMin:t.setupMin+t.runMin,diff=cur>0?Math.round((avg-cur)/cur*100):null;out[k]={avg,n:vals.length,current:cur,basis:t.timeBasis,diffPct:diff,suggest:vals.length>=3&&(diff===null||Math.abs(diff)>=15)}}return out}
+// Vorschlag übernehmen: liefert neue eigene Zeiten (nur der eine Schlüssel ändert sich).
+function adopt(own,key,avg){const T=times(own),r={};for(const [k] of options)r[k]={setupMin:T[k].setupMin,runMin:T[k].runMin};r.cncSetupMin=T.cncSetupMin;r.printSetupMin=T.printSetupMin;if(!r[key])throw Error('Unbekannter Schritt.');const v=Math.round(Number(avg)*10)/10;if(!Number.isFinite(v)||v<0)throw Error('Ungültige Zeit.');if(T[key].timeBasis==='piece')r[key].runMin=v;else r[key]={setupMin:0,runMin:v};return r}
+const api={services,options,standard,times,available,defaults,normalize,check,build,preview,label,fromInquiry,physical,learn,adopt};
 if(typeof module!=='undefined')module.exports=api;
 root.CncAuftragsart=api;
 })(typeof window!=='undefined'?window:globalThis);

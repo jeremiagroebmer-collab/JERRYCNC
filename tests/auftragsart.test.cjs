@@ -30,3 +30,12 @@ assert.deepEqual(A.fromInquiry('cnc').services,['cam','cnc']);assert.deepEqual(A
 // Plan ist gültig für den Workflow (keine Kreise, alle Vorgänger vorhanden)
 {const W=require('../workflow.js');for(const s of [['cad'],['cnc'],['cad','cam','cnc'],['cad','print'],['print','cnc']]){const b=A.build({services:s,options:{finish:true}});W.validate(b.map(p=>({id:p.key,dependsOn:p.after})))}}
 console.log('PASS: Auftragsart.');
+{// Gemessene Zeiten lernen
+const L=A.learn([{key:'saw',pieceMin:5,qty:10},{key:'saw',hours:(10+4*20)/60,qty:20,setupMin:10},{key:'saw',pieceMin:6,qty:3},{key:'saw',hours:9,planTime:true,qty:10},{key:'pack',hours:0.5},{key:'cnc',hours:3}]);
+assert.strictEqual(L.saw.n,3);assert.strictEqual(L.saw.avg,5);assert.strictEqual(L.saw.current,3);assert.strictEqual(L.saw.diffPct,67);assert.strictEqual(L.saw.suggest,true);
+assert.strictEqual(L.pack.avg,30);assert.strictEqual(L.pack.suggest,false);assert.ok(!L.cnc);
+const L2=A.learn([{key:'check',pieceMin:1.05},{key:'check',pieceMin:1},{key:'check',pieceMin:0.95}]);assert.strictEqual(L2.check.suggest,false,'kleine Abweichung kein Vorschlag');
+const own=A.adopt({finish:{setupMin:7,runMin:2}},'saw',5);assert.strictEqual(own.saw.runMin,5);assert.strictEqual(own.saw.setupMin,10);assert.strictEqual(own.finish.setupMin,7);assert.strictEqual(A.times(own).saw.runMin,5);
+const own2=A.adopt(null,'ship',22);assert.strictEqual(A.times(own2).ship.runMin,22);assert.strictEqual(A.times(own2).ship.setupMin,0);
+assert.throws(()=>A.adopt(null,'cnc',3));
+console.log('PASS: Zeiten lernen');}
