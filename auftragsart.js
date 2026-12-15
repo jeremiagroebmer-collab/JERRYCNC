@@ -51,25 +51,27 @@ function check(sel){
  return s;
 }
 // Grober Arbeitsplan: Liste von Schritten mit Schlüssel, Name, Zeiten und Vorgängern (als Schlüssel).
-function build(sel){
- const s=check(sel),d=s.details,has=k=>s.services.includes(k),on=k=>s.options[k],out=[];
+// Eigene Standardzeiten (aus den Einstellungen) über die festen Werte legen. Ungültige Werte werden ignoriert.
+function times(own){const o=own||{},ok=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0,t={};for(const k of ['saw','finish','check','pack','ship']){const x=o[k]||{};t[k]={setupMin:ok(x.setupMin)?Number(x.setupMin):standard[k].setupMin,runMin:ok(x.runMin)?Number(x.runMin):standard[k].runMin,timeBasis:standard[k].timeBasis}}t.cncSetupMin=ok(o.cncSetupMin)?Number(o.cncSetupMin):standard.cncSetupMin;t.printSetupMin=ok(o.printSetupMin)?Number(o.printSetupMin):standard.printSetupMin;return t}
+function build(sel,own){
+ const T=times(own),s=check(sel),d=s.details,has=k=>s.services.includes(k),on=k=>s.options[k],out=[];
  const add=(key,title,kind,t,after,extra)=>{out.push({key,title,kind,setupMin:t.setupMin,runMin:t.runMin,timeBasis:t.timeBasis,after:after.filter(Boolean),...(extra||{})});return key};
  const cad=has('cad')?add('cad','CAD-Zeichnung','CAD-Konstruktion',{setupMin:0,runMin:d.cadHours===null?null:Math.round(d.cadHours*60),timeBasis:'lot'},[],{office:true}):null;
  const cam=has('cam')?add('cam','CAM-Programmierung','CAM-Programmierung',{setupMin:0,runMin:d.camHours===null?null:Math.round(d.camHours*60),timeBasis:'lot'},[cad],{office:true}):null;
- const saw=has('cnc')&&on('saw')?add('saw','Zuschnitt','Sägen',standard.saw,[]):null;
+ const saw=has('cnc')&&on('saw')?add('saw','Zuschnitt','Sägen',T.saw,[]):null;
  const prod=[];
- if(has('cnc'))prod.push(add('cnc',d.cncProcess,d.cncProcess,{setupMin:d.cncSetupMin===null?standard.cncSetupMin:d.cncSetupMin,runMin:d.cncMin,timeBasis:'piece'},[cam||cad,saw],{requiresProgram:!!cam,machineId:d.cncMachineId,station:'cnc'}));
- if(has('print'))prod.push(add('print','3D-Druck','3D-Druck',{setupMin:standard.printSetupMin,runMin:d.printMin,timeBasis:'piece'},[cad],{machineId:d.printMachineId,station:'print'}));
+ if(has('cnc'))prod.push(add('cnc',d.cncProcess,d.cncProcess,{setupMin:d.cncSetupMin===null?T.cncSetupMin:d.cncSetupMin,runMin:d.cncMin,timeBasis:'piece'},[cam||cad,saw],{requiresProgram:!!cam,machineId:d.cncMachineId,station:'cnc'}));
+ if(has('print'))prod.push(add('print','3D-Druck','3D-Druck',{setupMin:T.printSetupMin,runMin:d.printMin,timeBasis:'piece'},[cad],{machineId:d.printMachineId,station:'print'}));
  let last=prod.length?prod:[cam||cad];
- for(const [k,title,kind] of [['finish','Nacharbeit','Entgraten'],['check','Prüfen','Prüfen'],['pack','Verpacken','Verpacken'],['ship','Versand','Versand']])if(on(k)){add(k,title,kind,standard[k],last);last=[k]}
+ for(const [k,title,kind] of [['finish','Nacharbeit','Entgraten'],['check','Prüfen','Prüfen'],['pack','Verpacken','Verpacken'],['ship','Versand','Versand']])if(on(k)){add(k,title,kind,T[k],last);last=[k]}
  return out;
 }
 // Kurzer Text für Vorschau und Übersicht, z. B. "CAD-Zeichnung → CAM-Programmierung + Zuschnitt → Fräsen → Prüfen".
-function preview(sel){let steps;try{steps=build(sel)}catch(e){return ''}const done=new Set(),rows=[];let left=steps.slice();while(left.length){const ready=left.filter(p=>p.after.every(a=>done.has(a)));if(!ready.length)break;rows.push(ready.map(p=>p.title).join(' + '));ready.forEach(p=>done.add(p.key));left=left.filter(p=>!done.has(p.key))}return rows.join(' → ')}
+function preview(sel,own){let steps;try{steps=build(sel,own)}catch(e){return ''}const done=new Set(),rows=[];let left=steps.slice();while(left.length){const ready=left.filter(p=>p.after.every(a=>done.has(a)));if(!ready.length)break;rows.push(ready.map(p=>p.title).join(' + '));ready.forEach(p=>done.add(p.key));left=left.filter(p=>!done.has(p.key))}return rows.join(' → ')}
 function label(sel){const s=normalize(sel);return s.services.map(k=>services.find(x=>x[0]===k)[1]).join(' + ')}
 // Aus einer Leistung der Kundenseite (cad, print, cnc) die Auswahl ableiten.
 function fromInquiry(service){return normalize({services:service==='cad'?['cad']:service==='print'?['print']:service==='cnc'?['cam','cnc']:[]})}
-const api={services,options,standard,available,defaults,normalize,check,build,preview,label,fromInquiry,physical};
+const api={services,options,standard,times,available,defaults,normalize,check,build,preview,label,fromInquiry,physical};
 if(typeof module!=='undefined')module.exports=api;
 root.CncAuftragsart=api;
 })(typeof window!=='undefined'?window:globalThis);
