@@ -1,5 +1,6 @@
 -- Rohling: Anmeldung und Registrierung für Mitarbeiter (mit Einladungscode) und freiwillige Kundenkonten.
 -- Einmal im Supabase SQL-Editor ausführen, NACH schema.sql, anfragen.sql und workspace.sql.
+-- Erster Schritt danach: In der App registrieren (Einladungscode leer lassen), anmelden und "Neuen Betrieb anlegen".
 -- Es werden keine bestehenden Daten gelöscht. Mehrfaches Ausführen ist unschädlich.
 --
 -- Danach im Supabase-Dashboard einstellen (Authentication):
@@ -196,3 +197,20 @@ begin
 end $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- ---------- Ersten Betrieb anlegen (Chef) ----------
+-- Wer ein Konto hat, aber noch zu keinem Betrieb gehört, kann genau einen eigenen Betrieb anlegen und ist dort Admin (Chef).
+-- Mitarbeiter kommen danach nur über einen Einladungscode dazu.
+create or replace function public.create_company(p_name text) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare me uuid:=auth.uid(); org uuid; n text:=left(trim(coalesce(p_name,'')),150);
+begin
+ if me is null then raise exception 'Bitte zuerst anmelden'; end if;
+ if exists(select 1 from public.memberships where user_id=me) then raise exception 'Du gehörst schon zu einem Betrieb'; end if;
+ if char_length(n)<2 then raise exception 'Bitte den Namen des Betriebs eintragen'; end if;
+ insert into public.organizations(name) values(n) returning id into org;
+ insert into public.memberships(organization_id,user_id,role,titel) values(org,me,'admin','Büro & Leitung');
+ return org;
+end $$;
+revoke all on function public.create_company(text) from public, anon;
+grant execute on function public.create_company(text) to authenticated;
