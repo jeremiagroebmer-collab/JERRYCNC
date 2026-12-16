@@ -67,6 +67,13 @@ language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function public.team_name(uuid) from public, anon, authenticated;
 
+-- Berechtigung "viewer" = nur lesen: im Chat nur mitlesen, keine Einladungen verschicken.
+create or replace function public.team_is_viewer(org uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.memberships m where m.user_id=auth.uid() and m.organization_id=org and m.role='viewer')
+$$;
+revoke all on function public.team_is_viewer(uuid) from public, anon, authenticated;
+
 -- Alle Mitglieder des eigenen Betriebs (Name, Rohling-Rolle, Berechtigung). Keine E-Mail-Adressen.
 create or replace function public.team_members() returns jsonb
 language plpgsql stable security definer set search_path='' as $$
@@ -133,7 +140,7 @@ begin
  -- Gäste: nur Mitglieder desselben Betriebs; bisherige Antworten bleiben erhalten.
  delete from public.team_event_attendees where event_id=eid and user_id not in (select (jsonb_array_elements_text(coalesce(p->'attendees','[]'::jsonb)))::uuid);
  for u in select (jsonb_array_elements_text(coalesce(p->'attendees','[]'::jsonb)))::uuid loop
-  if u<>me and exists(select 1 from public.memberships m where m.user_id=u and m.organization_id=org) then
+  if u<>me and not public.team_is_viewer(org) and exists(select 1 from public.memberships m where m.user_id=u and m.organization_id=org) then
    insert into public.team_event_attendees(event_id,user_id) values(eid,u) on conflict do nothing;
   end if;
  end loop;
@@ -199,9 +206,11 @@ declare org uuid:=public.team_my_org(); me uuid:=auth.uid(); other uuid:=public.
 begin
  if org is null then raise exception 'Kein Betrieb'; end if;
  if other is not null and not exists(select 1 from public.memberships m where m.user_id=other and m.organization_id=org) then raise exception 'Diese Person ist nicht im Betrieb'; end if;
+ if public.team_is_viewer(org) then raise exception 'Mit der Berechtigung „nur lesen“ kann man im Chat nur mitlesen'; end if;
  if (select count(*) from public.team_messages where sender=me and created_at>now()-interval '1 minute')>=30 then raise exception 'Zu viele Nachrichten in kurzer Zeit'; end if;
  if p_event is not null and not exists(select 1 from public.team_events e where e.id=p_event and e.organization_id=org and e.owner=me) then p_event:=null; end if;
  insert into public.team_messages(organization_id,sender,recipient,body,event_id) values(org,me,other,left(trim(p_body),2000),p_event) returning * into r;
+ delete from public.team_typing where user_id=me;
  return jsonb_build_object('id',r.id,'channel',p_channel,'sender',r.sender,'senderName',public.team_name(r.sender),'text',r.body,'eventId',r.event_id,'at',r.created_at);
 end $$;
 revoke all on function public.team_send(text,text,uuid) from public, anon;
@@ -257,3 +266,44 @@ language sql security definer set search_path='' as $$
 $$;
 revoke all on function public.team_leave() from public, anon;
 grant execute on function public.team_leave() to authenticated;
+
+-- ---------- Wer schreibt gerade ----------
+-- Beim Tippen meldet die App höchstens alle 3 Sekunden "ich schreibe in Kanal X". Angezeigt wird es 6 Sekunden lang.
+-- Gespeichert wird nur Kanal und Zeit, nie der Text. Beim Absenden wird der Eintrag gelöscht.
+create table if not exists public.team_typing (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ organization_id uuid not null references public.organizations(id) on delete cascade,
+ channel text not null,
+ at timestamptz not null default now()
+);
+alter table public.team_typing enable row level security;
+revoke all on public.team_typing from anon, authenticated;
+
+create or replace function public.team_typing_set(p_channel text) returns void
+language plpgsql security definer set search_path='' as $$
+declare org uuid:=public.team_my_org(); me uuid:=auth.uid();
+begin
+ if org is null then raise exception 'Kein Betrieb'; end if;
+ if p_channel is null or p_channel='' then delete from public.team_typing where user_id=me; return; end if;
+ if public.team_is_viewer(org) then return; end if;
+ perform public.team_partner(p_channel);  -- prüft, dass man zu dieser Unterhaltung gehört
+ insert into public.team_typing(user_id,organization_id,channel,at) values(me,org,p_channel,now())
+ on conflict (user_id) do update set organization_id=excluded.organization_id,channel=excluded.channel,at=now();
+end $$;
+revoke all on function public.team_typing_set(text) from public, anon;
+grant execute on function public.team_typing_set(text) to authenticated;
+
+-- Wer tippt gerade in diesem Kanal (ohne einen selbst)? Liefert auch die Zeit der neuesten Nachricht, damit die App weiß, ob sie nachladen muss.
+create or replace function public.team_typing_get(p_channel text) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare org uuid:=public.team_my_org(); me uuid:=auth.uid(); other uuid:=public.team_partner(p_channel);
+begin
+ if org is null then raise exception 'Kein Betrieb'; end if;
+ return jsonb_build_object(
+  'typing',coalesce((select jsonb_agg(jsonb_build_object('user_id',t.user_id,'name',public.team_name(t.user_id)))
+    from public.team_typing t where t.organization_id=org and t.channel=p_channel and t.user_id<>me and t.at>now()-interval '6 seconds'),'[]'::jsonb),
+  'last',(select max(m.created_at) from public.team_messages m where m.organization_id=org
+    and ((other is null and m.recipient is null) or (other is not null and ((m.sender=me and m.recipient=other) or (m.sender=other and m.recipient=me))))));
+end $$;
+revoke all on function public.team_typing_get(text) from public, anon;
+grant execute on function public.team_typing_get(text) to authenticated;
