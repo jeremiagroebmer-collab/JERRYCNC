@@ -221,3 +221,39 @@ begin
 end $$;
 revoke all on function public.team_recent(timestamptz) from public, anon;
 grant execute on function public.team_recent(timestamptz) to authenticated;
+
+-- ---------- Wer ist online ----------
+-- Die App meldet sich alle 30 Sekunden ("Herzschlag"), solange sie sichtbar offen ist. Online = Herzschlag in den letzten 90 Sekunden.
+-- Wer "unsichtbar" wählt, erscheint für andere nie als online und ohne "zuletzt aktiv".
+create table if not exists public.team_presence (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ organization_id uuid not null references public.organizations(id) on delete cascade,
+ last_seen timestamptz not null default now(),
+ online boolean not null default true,
+ visible boolean not null default true
+);
+alter table public.team_presence enable row level security;
+revoke all on public.team_presence from anon, authenticated;
+
+-- Herzschlag senden und dabei den Status aller anderen im Betrieb holen.
+create or replace function public.team_ping(p_visible boolean default true) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare org uuid:=public.team_my_org(); me uuid:=auth.uid();
+begin
+ if org is null then raise exception 'Kein Betrieb'; end if;
+ insert into public.team_presence(user_id,organization_id,last_seen,online,visible) values(me,org,now(),true,coalesce(p_visible,true))
+ on conflict (user_id) do update set organization_id=excluded.organization_id,last_seen=now(),online=true,visible=excluded.visible;
+ return coalesce((select jsonb_agg(jsonb_build_object('user_id',p.user_id,'online',p.online and p.last_seen>now()-interval '90 seconds','ago',extract(epoch from now()-p.last_seen)::int))
+  from public.team_presence p join public.memberships m on m.user_id=p.user_id and m.organization_id=org
+  where p.organization_id=org and p.user_id<>me and p.visible and p.last_seen>now()-interval '30 days'),'[]'::jsonb);
+end $$;
+revoke all on function public.team_ping(boolean) from public, anon;
+grant execute on function public.team_ping(boolean) to authenticated;
+
+-- Beim Schließen der App oder Abmelden sofort als offline melden.
+create or replace function public.team_leave() returns void
+language sql security definer set search_path='' as $$
+ update public.team_presence set online=false, last_seen=now() where user_id=auth.uid()
+$$;
+revoke all on function public.team_leave() from public, anon;
+grant execute on function public.team_leave() to authenticated;

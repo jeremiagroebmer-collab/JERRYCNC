@@ -28,6 +28,7 @@ Ein Betriebs-Chat für alle und Direktnachrichten zwischen zwei Personen. Meetin
 3. „Meeting einladen“: Titel, Tag, Uhrzeit und Gäste wählen. Überschneidungen (Urlaub, andere Termine) zeigt Rohling sofort an.
 4. Die Einladung erscheint als Karte im Chat und unter Kalender → Einladungen. Zusagen/Absagen schickt automatisch eine kurze Antwort in den Chat.
 5. Rote Zahlen zeigen ungelesene Nachrichten, auch auf der Startseite.
+6. Ein grüner Punkt am Bild zeigt, wer gerade online ist; sonst steht dort „aktiv vor 25 Min.“ oder „im Urlaub“. Mit „Online sichtbar / Unsichtbar“ oben entscheidest du selbst, ob andere das bei dir sehen.
 
 **Hinweis:** Ohne Team-Anmeldung funktioniert der Chat nur auf diesem Gerät (z. B. Werkstatt-Tablet, oben „Ich bin“ wählen). Mit Team-Konto lesen Direktnachrichten nur die zwei Beteiligten, auch der Chef nicht. Nachrichten werden bei geöffnetem Chat alle 10 Sekunden abgerufen.
 

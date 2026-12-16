@@ -475,7 +475,7 @@ main{min-width:0}
 .chat-ch:hover{background:var(--surface)}
 .chat-ch.on{background:var(--surface);border-color:var(--line);box-shadow:0 1px 4px #0b263214}
 [data-theme=dark] .chat-ch.on{background:var(--accent-soft);border-color:transparent}
-.chat-ch>span:not(.avatar){flex:1;min-width:0}
+.chat-ch>span:not(.avatar):not(.avatar-wrap){flex:1;min-width:0}
 .chat-ch b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-ch small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-sep{margin:12px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -544,3 +544,13 @@ main{min-width:0}
 #bottom button{position:relative}
 .bottom-badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font:700 10px/17px Inter,sans-serif;font-style:normal;box-shadow:0 0 0 2px var(--surface)}
 [data-theme=dark] .bottom-badge{color:#2a1212}
+/* Online-Status */
+.avatar-wrap{position:relative;display:inline-flex;flex:none}
+.pres{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px var(--surface);background:#9aa8b0}
+.pres.on{background:#1fa35c}
+[data-theme=dark] .pres.on{background:#4fd98c}
+[data-theme=dark] .pres{background:#6d7f89}
+.chat-ch .pres{box-shadow:0 0 0 2px var(--bg)}
+.chat-ch.on .pres,.chat-ch:hover .pres{box-shadow:0 0 0 2px var(--surface)}
+.pres-toggle .pres,.team-bit .pres{position:static;display:inline-block;box-shadow:none;width:9px;height:9px;flex:none}
+.pres-toggle{display:inline-flex;align-items:center;gap:7px}
