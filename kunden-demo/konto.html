@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://hhtarwvodqiszfmlrtiu.supabase.co; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="i18n.js?v=3"></script>
+<meta name="theme-color" content="#102f28"><title>Mein Konto | Rohling · Fertigungsservice</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="portal.css?v=10">
+<script src="status.js?v=5" defer></script><script src="konto-client.js?v=1" defer></script><script src="konto.js?v=1" defer></script><link rel="stylesheet" href="motion.css?v=11" blocking="render"><link rel="stylesheet" href="studio.css?v=3"><link rel="stylesheet" href="feedback.css?v=1"><script src="motion.js?v=11" defer></script><script src="feedback.js?v=1" defer></script><link rel="stylesheet" href="pull-refresh.css?v=3"><script src="pull-refresh.js?v=4" defer></script><link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="premium.css?v=6">
+<link rel="stylesheet" href="status.css?v=2"><link rel="stylesheet" href="konto.css?v=2"><script src="premium.js?v=4" defer></script></head>
+<body><div class="rh-stage rh-enter" aria-hidden="true"><div class="rh-stamp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" focusable="false"><polygon points="32,4 56.2,18 44.1,25 32,18 19.9,25 7.8,18" fill="#4fb8a8"/><polygon points="7.8,18 19.9,25 19.9,39 32,46 32,60 7.8,46" fill="#126b62"/><polygon points="56.2,18 44.1,25 44.1,39 32,46 32,60 56.2,46" fill="#0b4d47"/><polygon points="19.9,25 32,18 32,32 19.9,39" fill="#0a4540"/><polygon points="44.1,25 32,18 32,32 44.1,39" fill="#0e5a53"/><polygon points="32,46 19.9,39 32,32 44.1,39" fill="#8fdccf"/></svg><span>ROHLING</span></div></div><div class="rh-page"><a class="skip" href="#main">Zum Inhalt</a><div class="demo-banner"><b>TESTVERSION</b><span>Nur „Echte Anfrage“ sendet Daten.</span><a class="text-link" href="../">Zur Betriebszentrale <span aria-hidden="true">↗</span></a></div>
+<header><div class="frame bar"><a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span class="word" role="img" aria-label="Rohling"></span><small>Fertigungsservice</small></a><nav class="company-nav" aria-label="Hauptnavigation"><a href="./">Start</a><a href="leistungen.html">Leistungen</a><a href="ueber-uns.html">Über uns</a><a href="maschinen.html">Maschinen</a><a href="konto.html" class="nav-account" aria-current="page">Mein Konto</a><a href="anfrage.html" class="button secondary">Kontakt</a></nav></div></header>
+<main id="main">
+<section class="frame page-intro"><p class="eyebrow">MEIN KONTO</p><h1>Alle Anfragen <em>an einem Ort.</em></h1><p class="lead">Ein Konto ist freiwillig. Damit siehst du alle deine Anfragen und ihren Stand, ohne Nummer, und das Formular ist schon ausgefüllt.</p></section>
+<section class="frame section contact konto">
+<div id="k-out">
+<div class="k-tabs" role="tablist" aria-label="Anmelden oder registrieren"><button type="button" role="tab" id="k-tab-in" aria-selected="true">Anmelden</button><button type="button" role="tab" id="k-tab-up" aria-selected="false">Konto anlegen</button></div>
+<form id="k-form" novalidate>
+<div class="fields">
+<label id="k-name-row" hidden>Name <input id="k-name" maxlength="120" autocomplete="name"></label>
+<label>E-Mail <input id="k-mail" type="email" required maxlength="200" autocomplete="email"></label>
+<label id="k-pw-row">Passwort <input id="k-pw" type="password" required autocomplete="current-password"></label>
+</div>
+<label class="check" id="k-consent-row" hidden><input type="checkbox" id="k-consent"> <span>Ich bin einverstanden, dass mein Konto mit Name und E-Mail gespeichert wird. <a href="datenschutz.html#konto">Datenschutzhinweis</a></span></label>
+<div class="k-actions"><button type="submit" class="button primary" id="k-go">Anmelden</button><button type="button" class="text-link" id="k-forgot">Passwort vergessen?</button></div>
+<p class="result" id="k-result" role="status" aria-live="polite"></p>
+</form>
+<p class="k-guest">Lieber ohne Konto? Kein Problem: <a href="anfrage.html">Anfrage ohne Konto stellen</a> oder <a href="status.html">Stand mit Anfragenummer ansehen</a>.</p>
+</div>
+<form id="k-newpw" hidden><h2>Neues Passwort festlegen</h2><div class="fields"><label>Neues Passwort <input id="k-np1" type="password" minlength="10" autocomplete="new-password" required></label><label>Wiederholen <input id="k-np2" type="password" minlength="10" autocomplete="new-password" required></label></div><button type="submit" class="button primary">Passwort speichern</button><p class="result" id="k-np-result" role="status" aria-live="polite"></p></form>
+<div id="k-in" hidden>
+<div class="k-hello"><div><p class="eyebrow">ANGEMELDET</p><h2 id="k-hello-name">Hallo</h2><p id="k-hello-mail" class="k-muted"></p></div><div class="k-actions"><a class="button primary" href="anfrage.html">Neue Anfrage</a><button type="button" class="button secondary" id="k-logout">Abmelden</button></div></div>
+<p class="result" id="k-in-msg" role="status" aria-live="polite"></p>
+<h3>Meine Anfragen</h3>
+<div id="k-list" aria-live="polite"><p class="k-muted">Wird geladen …</p></div>
+<details class="k-box"><summary>Meine Angaben</summary>
+<form id="k-profile"><div class="fields"><label>Name <input id="kp-name" maxlength="120" autocomplete="name"></label><label>Firma (freiwillig) <input id="kp-company" maxlength="120" autocomplete="organization"></label><label>Telefon (freiwillig) <input id="kp-phone" maxlength="40" autocomplete="tel" inputmode="tel"></label><label>Ich frage an als <select id="kp-type"><option value="private">Privatperson</option><option value="business">Firma</option></select></label></div><button type="submit" class="button secondary">Speichern</button><p class="result" id="kp-result" role="status" aria-live="polite"></p></form>
+</details>
+<details class="k-box"><summary>Passwort ändern oder Konto löschen</summary>
+<form id="k-pwchange"><div class="fields"><label>Neues Passwort <input id="kc-pw" type="password" minlength="10" autocomplete="new-password" required></label></div><button type="submit" class="button secondary">Passwort ändern</button><p class="result" id="kc-result" role="status" aria-live="polite"></p></form>
+<div class="k-danger"><p>Konto löschen: Dein Konto und deine Anmeldedaten werden entfernt. Anfragen, zu denen es schon ein Angebot oder eine Rechnung gibt, bewahren wir so lange auf, wie es das Gesetz verlangt.</p><button type="button" class="button secondary" id="k-delete">Konto löschen</button><p class="result" id="kd-result" role="status" aria-live="polite"></p></div>
+</details>
+</div>
+<noscript><p>Für das Konto bitte JavaScript aktivieren.</p></noscript>
+</section>
+</main>
+<footer><div class="frame footer-inner"><div><strong>Rohling · Fertigungsservice</strong><p>Raum Sterzing, Südtirol</p></div><div class="footer-links"><a href="anfrage.html">Kontakt &amp; Anfrage</a><a href="status.html">Anfrage-Status</a><a href="konto.html">Mein Konto</a><a href="datenschutz.html">Datenschutz</a></div></div></footer>
+</div></body></html>

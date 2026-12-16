@@ -2,6 +2,21 @@
 
 Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
+## Anmelden, registrieren und Mitarbeiter einladen
+
+**Weg:** Oben rechts → Anmelden · Einstellungen & Daten → Rollen & Nachrichten → Team & Konten
+
+Jeder im Betrieb kann ein eigenes Konto haben. Der Chef erstellt einen Einladungscode, der Mitarbeiter registriert sich damit und sieht danach den gemeinsamen Datenstand in seiner Rolle.
+
+1. Als Chef anmelden und Rollen & Nachrichten öffnen. Unten unter Team & Konten auf „+ Mitarbeiter einladen“ tippen.
+2. Rolle in Rohling (z. B. Fertigung) und Berechtigung wählen und „Code erstellen“. Den Code (ROH-XXXX-XXXX) per E-Mail schicken oder kopieren.
+3. Der Mitarbeiter öffnet Rohling, tippt auf „Anmelden“ → „Registrieren“ und trägt Name, E-Mail, Passwort und den Code ein.
+4. Nach dem Bestätigen der E-Mail meldet er sich an. Rohling lädt den Datenstand des Betriebs und zeigt nur die Bereiche seiner Rolle.
+5. Passwort vergessen? Im Anmeldefenster auf „Passwort vergessen?“ tippen, es kommt ein Link per E-Mail.
+6. Unter Team & Konten kann der Chef Rolle und Berechtigung ändern, Einladungen zurückziehen und Konten entfernen.
+
+**Hinweis:** Damit Registrieren funktioniert, muss einmal supabase/konten.sql in Supabase ausgeführt und das Registrieren in Supabase eingeschaltet sein. Wer ein Konto im Betrieb hat, kann technisch den ganzen Datenstand laden; die Rolle steuert nur die Anzeige. Kunden haben getrennte Konten auf der Kundenseite und sehen nur ihre eigenen Anfragen.
+
 ## Rollen: wer was sieht und welche Nachrichten bekommt
 
 **Weg:** Menü → Einstellungen & Daten → Rollen & Nachrichten

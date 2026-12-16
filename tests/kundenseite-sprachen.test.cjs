@@ -26,8 +26,8 @@ for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.html'))){
   assert.deepEqual([...new Set(miss)],[],f+': ohne Übersetzung');
 }
 // Texte, die die Skripte einsetzen
-for(const f of ['status.js','print-material.js']){
+for(const f of ['status.js','print-material.js','konto.js','konto-client.js']){
   const s=fs.readFileSync(path.join(dir,f),'utf8');
-  for(const m of s.matchAll(/'([A-ZÄÖÜ][^'{}]*[a-zäöüß.][^']*)'/g))if(/\s|^[A-ZÄÖÜ][a-zäöüß]+$/.test(m[1])&&!/^(Content-Type|application\/json|POST|use strict)/.test(m[1]))assert.ok(keys.has(m[1].trim())||[...keys].some(k=>k.includes('{')&&k.startsWith(m[1].trim())),f+': ohne Übersetzung: '+m[1]);
+  for(const m of s.matchAll(/'([A-ZÄÖÜ][^'{}]*[a-zäöüß.][^']*)'/g))if(/\s|^[A-ZÄÖÜ][a-zäöüß]+$/.test(m[1])&&!/^(Content-Type|application\/json|POST|GET|PUT|Bearer |use strict)/.test(m[1]))assert.ok(keys.has(m[1].trim())||[...keys].some(k=>k.includes('{')&&k.startsWith(m[1].trim())),f+': ohne Übersetzung: '+m[1]);
 }
 console.log('PASS: Kundenseite Sprachen DE/EN/IT.');

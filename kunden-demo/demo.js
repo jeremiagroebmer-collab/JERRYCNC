@@ -226,11 +226,22 @@
     const btn=id('submit');btn.disabled=true;output.textContent='Wird gesendet …';
     try{
       const a=new Uint8Array(8);crypto.getRandomValues(a);const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ref='WEB-'+Array.from(a,x=>chars[x%chars.length]).join('');payload.reference=ref;
-      const r=await fetch(sendUrl,{method:'POST',headers:{apikey:sendKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
-      if(r.ok){const l=el('a','Stand ansehen');l.href='status.html?ref='+encodeURIComponent(ref);output.replaceChildren(el('span','Danke, deine Anfrage ist bei uns angekommen. Deine Anfragenummer: '+ref+'. Notiere sie, damit kannst du hier den Stand ansehen: '),l);}
+      const post=tok=>fetch(sendUrl,{method:'POST',headers:{apikey:sendKey,'Content-Type':'application/json',Prefer:'return=minimal',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(payload)});
+      // Angemeldet: mit Konto senden. Klappt das nicht (Konten in der Datenbank noch nicht eingerichtet), ohne Konto senden.
+      const tok=window.RohKonto?await window.RohKonto.token().catch(()=>null):null;let r=await post(tok),withAccount=!!tok&&r.ok;if(tok&&(r.status===401||r.status===403)){r=await post(null);withAccount=false}
+      if(r.ok){const l=el('a','Stand ansehen');l.href='status.html?ref='+encodeURIComponent(ref);if(withAccount){l.textContent=T('Mein Konto');l.href='konto.html';output.replaceChildren(el('span',T('Danke, deine Anfrage ist bei uns angekommen. Anfragenummer: {ref}. Du findest sie jederzeit in deinem Konto:',{ref})+' '),l)}else output.replaceChildren(el('span','Danke, deine Anfrage ist bei uns angekommen. Deine Anfragenummer: '+ref+'. Notiere sie, damit kannst du hier den Stand ansehen: '),l);}
       else{const t=await r.text();output.textContent=/Zu viele/.test(t)?'Gerade sind zu viele Anfragen eingegangen. Bitte versuche es später noch einmal.':'Senden hat nicht geklappt (Fehler '+r.status+'). Bitte prüfe die Angaben oder melde dich telefonisch.';}
     }catch(err){output.textContent='Senden hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.';}
     btn.disabled=false;
   }
+  // Kundenkonto (freiwillig): angemeldet → Angaben vorausfüllen, die Anfrage erscheint im Konto.
+  const K=window.RohKonto;
+  if(K){const bar=el('p','','k-signed'),u=K.user(),link=el('a',T(u?'Mein Konto':'Anmelden oder Konto anlegen'));link.href='konto.html';
+    if(u){const p=K.profile(),put=(key,v)=>{const f=id(key);if(v&&f){f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}))}};
+      if(p.customer_type==='business'){id('customer-type').value='business';toggleCompany()}
+      put('cname',p.name);put('cemail',p.email);put('ccompany',p.company);put('cphone',p.phone);
+      bar.append(el('span',T('Angemeldet als {mail}. Die Anfrage erscheint in deinem Konto.',{mail:p.email})),link)}
+    else bar.append(el('span',T('Mit Kundenkonto siehst du alle Anfragen an einem Ort. Freiwillig.')),link);
+    form.prepend(bar)}
   id('submit').disabled=false;
 })();

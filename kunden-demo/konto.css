@@ -1,0 +1,37 @@
+/* Mein Konto (Kundenseite) */
+.contact.konto{display:block}
+.konto>div,.konto>form{max-width:760px}
+.konto #k-out,.konto #k-in,.konto #k-newpw{background:var(--pm-card,#fffdf8);border:1px solid var(--pm-line,#dcdfd3);border-radius:18px;padding:24px}
+.konto [hidden]{display:none!important}
+.konto form{padding:0}
+.k-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 20px;border-radius:12px;background:var(--pm-paper,#f6f3ec);border:1px solid var(--pm-line,#dcdfd3)}
+.k-tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--pm-muted,#55635b);font:inherit;font-weight:650;cursor:pointer}
+.k-tabs button[aria-selected=true]{background:#fff;color:var(--pm-ink,#0f1d18);box-shadow:0 1px 4px rgba(15,29,24,.12)}
+.konto .check{margin:16px 0 4px;font-size:.92rem}
+.konto .check input{margin-top:3px;width:18px;height:18px;flex:none}
+.k-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:18px}
+.k-actions .text-link{background:none;border:0;padding:6px 0;font:inherit;color:var(--green,#245541);text-decoration:underline;cursor:pointer}
+.k-guest{margin:18px 0 0;font-size:.92rem;color:var(--pm-muted,#55635b)}
+.k-guest a{color:var(--green,#245541)}
+.k-muted{color:var(--pm-muted,#55635b);font-size:.9rem;margin:4px 0 0}
+.k-hello{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--pm-line,#dcdfd3);margin-bottom:18px}
+.k-hello h2{margin:4px 0 0}
+.k-hello .k-actions{margin:0}
+.konto h3{margin:22px 0 10px}
+.k-item{border:1px solid var(--pm-line,#dcdfd3);border-radius:14px;padding:16px;margin:0 0 12px;background:#fff}
+.k-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.k-item h4{margin:0;font-size:1.02rem;overflow-wrap:anywhere}
+.k-item .st-view{margin-top:12px}
+.k-tag{flex:none;font-size:.75rem;font-weight:700;letter-spacing:.02em;padding:4px 9px;border-radius:999px;background:var(--sage,#e6eee0);color:var(--green,#245541)}
+.k-tag.done{background:var(--green,#245541);color:#fff}
+.k-tag.off{background:#fbe8da;color:#662714}
+.k-box{margin-top:16px;border:1px solid var(--pm-line,#dcdfd3);border-radius:14px;padding:4px 16px;background:#fff}
+.k-box summary{cursor:pointer;font-weight:650;padding:12px 0;min-height:44px}
+.k-box[open]{padding-bottom:16px}
+.k-box form+.k-danger{margin-top:18px;padding-top:16px;border-top:1px solid var(--pm-line,#dcdfd3)}
+.k-danger p{font-size:.9rem;color:var(--pm-muted,#55635b)}
+#k-delete{border-color:#9c4a31;color:#7a2e18}
+.k-signed{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--sage,#e6eee0);font-size:.92rem}
+.k-signed a{color:var(--green,#245541);font-weight:650}
+.company-nav .nav-account{font-weight:600}
+@media (max-width:640px){.konto #k-out,.konto #k-in,.konto #k-newpw{padding:18px 15px}}
