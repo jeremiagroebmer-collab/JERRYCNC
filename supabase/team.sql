@@ -181,7 +181,7 @@ begin
 end $$;
 revoke all on function public.team_partner(text) from public, anon, authenticated;
 
-create or replace function public.team_channel(s uuid, r uuid) returns text language sql immutable as $$
+create or replace function public.team_channel(s uuid, r uuid) returns text language sql immutable set search_path='' as $$
  select case when r is null then 'team' else 'dm:'||least(s::text,r::text)||':'||greatest(s::text,r::text) end
 $$;
 

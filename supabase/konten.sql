@@ -208,7 +208,13 @@ begin
  if me is null then raise exception 'Bitte zuerst anmelden'; end if;
  if exists(select 1 from public.memberships where user_id=me) then raise exception 'Du gehörst schon zu einem Betrieb'; end if;
  if char_length(n)<2 then raise exception 'Bitte den Namen des Betriebs eintragen'; end if;
- insert into public.organizations(name) values(n) returning id into org;
+ -- Der erste Betrieb bekommt die feste ID aus anfragen.sql, damit Anfragen der Kundenseite bei ihm ankommen.
+ lock table public.organizations in share row exclusive mode;
+ if not exists(select 1 from public.organizations where id='19441386-52e3-4c98-8db2-7c053f42945d') then
+  insert into public.organizations(id,name) values('19441386-52e3-4c98-8db2-7c053f42945d',n) returning id into org;
+ else
+  insert into public.organizations(name) values(n) returning id into org;
+ end if;
  insert into public.memberships(organization_id,user_id,role,titel) values(org,me,'admin','Büro & Leitung');
  return org;
 end $$;
