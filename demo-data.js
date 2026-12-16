@@ -40,6 +40,7 @@ add('suppliers','LF',{title:'DEMO Werkzeughandel Süd',contact:'Verkauf',email:'
 add('employees','PE',{title:'DEMO Mitarbeiter A',role:'Zerspaner',hourly:28,notes:'Fiktiv.'});
 add('employees','PE',{title:'DEMO Mitarbeiter B',role:'Programmierer',hourly:32,notes:'Fiktiv.'});
 // ---------- Zeichnungen, NC-Programme
+add('pdm','ZE',{title:'DEMO Flanschplatte FP-80',revision:'A',drawing:'FP-80',file:'',status:'Freigegeben',notes:'Schematisch.'});
 add('pdm','ZE',{title:'DEMO Montageplatte MP-120',revision:'A',drawing:'MP-120',file:'',status:'Freigegeben',notes:'Schematisch.'});
 add('pdm','ZE',{title:'DEMO Welle W-25',revision:'B',drawing:'W-25',file:'',status:'Freigegeben',notes:'Schematisch.'});
 const cam1=add('cam','NC',{title:'DEMO MP-120 Op10',machine:mill.title,revision:'A',file:'',status:'Freigegeben',notes:'Kein echtes Programm.'});

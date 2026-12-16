@@ -2,7 +2,7 @@
 // Arbeitsplatz-Ansicht (wie SAP): pro Arbeitsplatz Fortschritt, Ampel, spätester Start und das, was dieser Arbeitsbereich braucht.
 const known=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
 const list=v=>Array.isArray(v)?v:[];
-const RANK={red:3,yellow:2,green:1,idle:0};
+const RANK={red:4,yellow:3,wait:2,green:1,idle:0};
 const worst=(a,b)=>RANK[b]>RANK[a]?b:a;
 const dayAdd=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0')}
@@ -74,7 +74,7 @@ function analyze(db,today,wf){
       const due=p.date||'';
       const sched=lsFor(o),ls=sched.get(p.id)||'';
       const checks={},info={},C=(key,light,text)=>{checks[key]={light,text}};
-      let reasons=[],hints=[],light='green',nextText='';
+      let reasons=[],hints=[],light='green',nextText='',waitsText=[];
       if(done){light='done'}
       else{
         const urgent=(!!due&&due<=today)||(!!ls&&ls<=today),all=o?orderSteps(o):[];
@@ -103,16 +103,20 @@ function analyze(db,today,wf){
           if(need!==null&&Math.round((need-free)*10000)>0)return [urgent?'red':'yellow','Material reicht nicht: '+name+' · '+((need-free).toFixed(4)*1).toLocaleString('de-DE',{maximumFractionDigits:4})+' '+(m.unit||'Stk.')+' fehlen'];
           return ['green','Material verfügbar: '+name];
         };
-        if(!ids.length)C('material',o&&o.noMaterial?'na':urgent?'red':'yellow',o&&o.noMaterial?'Kein Material nötig':'Material nicht zugeordnet');
-        else{
+        const sawInOrder=all.some(q=>q.id!==p.id&&classify(q.kind||q.title)==='saege');
+        if(['cam','pruefen','entgraten','verpacken','versand'].includes(type))C('material','na','Kein Material nötig');
+        else if(MACHINE_TYPES.includes(type)&&sawInOrder)C('material','na','Material kommt über den Zuschnitt');
+        else if(!ids.length)C('material',o&&o.noMaterial?'na':urgent?'red':'yellow',o&&o.noMaterial?'Kein Material nötig':'Material nicht zugeordnet');
+        else if(ids.length){
           const states=mats.map(materialStatus);
           if(mats.length<ids.length)states.push([urgent?'red':'yellow','Verknüpftes Material fehlt im Lager']);
           states.sort((a,b)=>RANK[b[0]]-RANK[a[0]]);
           C('material',states[0][0],states.filter(c=>c[0]!=='green').map(c=>c[1]).join(' · ')||states[0][1]);
         }
         // Zeichnung
-        const hasDrawing=list(p.drawingIds).length>0||(o&&o.partNumber&&list(db.pdm).some(x=>Rp?Rp.norm(x.number)===Rp.norm(o.partNumber):x.number===o.partNumber));
-        C('drawing',hasDrawing?'green':(urgent?'red':'yellow'),hasDrawing?'Zeichnung zugeordnet':'Zeichnung fehlt');
+        const hasDrawing=list(p.drawingIds).length>0||!!(o&&(o.drawing||list(o.documents).length))||!!(o&&o.partNumber&&(Rp&&Rp.findPart?Rp.findPart(db,o.partNumber):list(db.pdm).find(x=>x.number===o.partNumber||x.drawing===o.partNumber)));
+        const needsDrawing=!['verpacken','versand'].includes(type);
+        if(!needsDrawing)C('drawing','na','Keine Zeichnung nötig');else C('drawing',hasDrawing?'green':(urgent?'red':'yellow'),hasDrawing?'Zeichnung da':'Zeichnung fehlt');
         // Werkzeuge hergerichtet (Baugruppen einsatzbereit)
         if(!isMachine&&!MACHINE_TYPES.includes(type))C('tool','na','Kein Werkzeug nötig');
         else{
@@ -131,10 +135,10 @@ function analyze(db,today,wf){
         // Material zugeschnitten (Säge)
         const saw=all.filter(q=>q.id!==p.id&&classify(q.kind||q.title)==='saege');
         if(!['fraesen','drehen','schleifen'].includes(type))C('cut','na','Kein Zuschnitt nötig');
-        else if(!saw.length)C('cut',(['green','na'].includes(checks.material.light)?'green':'yellow'),['green','na'].includes(checks.material.light)?'Kein Zuschnitt geplant':'Weder Zuschnitt noch Material geplant');
+        else if(!saw.length)C('cut','na','Kein Zuschnitt geplant');
         else{const open=saw.filter(q=>q.status!=='Abgeschlossen');
           if(!open.length)C('cut','green','Material zugeschnitten');
-          else{const q=open[0],s=sched.get(q.id);C('cut',q.status==='Läuft'?'yellow':(s&&s<today)?'red':'yellow',(q.status==='Läuft'?'Zuschnitt läuft':'Zuschnitt offen')+stepWhen(q))}}
+          else{const q=open[0],s=sched.get(q.id);C('cut',(s&&s<today)?'red':'wait',(q.status==='Läuft'?'Zuschnitt läuft':'Wartet auf Zuschnitt')+stepWhen(q))}}
         // Programm gemacht
         const cams=all.filter(q=>q.id!==p.id&&classify(q.kind||q.title)==='cam');
         const progs=o&&wf&&wf.programIds?wf.programIds(shim(o),o,p):[];
@@ -144,9 +148,9 @@ function analyze(db,today,wf){
         if(!['fraesen','drehen','schleifen','cam'].includes(type))C('prog','na','Kein Programm nötig');
         else{
           const fr=progList.map(id=>list(db.cam).find(c=>c.id===id)).filter(Boolean),notFree=fr.filter(c=>c.status!=='Freigegeben'),openCam=cams.filter(q=>q.status!=='Abgeschlossen');
-          if(fr.length&&!notFree.length&&(type==='cam'||!openCam.length))C('prog','green','Programm gemacht und freigegeben');
-          else if(fr.length)C('prog','yellow','Programm '+(notFree.length?'nicht freigegeben':'wird noch geprüft'));
-          else if(openCam.length){const q=openCam[0],s=sched.get(q.id);C('prog',(s&&s<today)?'red':'yellow','Programm wird noch erstellt'+stepWhen(q))}
+          if(fr.length&&!notFree.length&&(type==='cam'||!openCam.length))C('prog','green','Programm fertig und freigegeben');
+          else if(fr.length)C('prog',notFree.length?'yellow':'wait',notFree.length?'Programm noch nicht freigegeben':'Wartet auf Programm');
+          else if(openCam.length){const q=openCam[0],s=sched.get(q.id);C('prog',(s&&s<today)?'red':'wait','Wartet auf Programm'+stepWhen(q))}
           else if(type==='cam')C('prog',urgent?'red':'yellow','Programm noch nicht erstellt');
           else C('prog',urgent?'red':'yellow','Programm fehlt');
         }
@@ -157,19 +161,19 @@ function analyze(db,today,wf){
         // Vorarbeiten
         const waitFor=list(p.dependsOn).map(id=>list(db.planning).find(x=>x.id===id)).filter(x=>x&&x.status!=='Abgeschlossen');
         if(!list(p.dependsOn).length)C('pred','na','Keine Vorarbeit nötig');
-        else if(waitFor.length)C('pred','yellow','Wartet auf: '+waitFor.map(x=>x.title).join(', '));
+        else if(waitFor.length)C('pred','wait','Wartet auf '+waitFor.map(x=>x.title).join(', '));
         else C('pred','green','Vorarbeiten fertig');
         // Prüfung dokumentiert
         {const q=list(db.quality).filter(x=>o&&x.order===o.number&&x.kind!=='Reklamation');
-          if(!['pruefen','versand','verpacken'].includes(type))C('qual','na','Keine Prüfung nötig');
+          if(!['versand','verpacken'].includes(type))C('qual','na','Keine Prüfung nötig');
           else if(q.length)C('qual','green','Prüfung dokumentiert');
-          else C('qual',type==='pruefen'?'yellow':'yellow','Keine Prüfung dokumentiert')}
+          else C('qual','yellow','Prüfprotokoll fehlt')}
         // Freigabe
-        if(o&&o.workflowVersion){if(!o.productionReleased)C('release','yellow','Plan noch nicht freigegeben');else if(/Plan prüfen/.test(state))C('release','yellow','Plan prüfen');else C('release','green','Plan freigegeben')}
+        if(o&&o.workflowVersion){if(!o.productionReleased)C('release','wait','Auftrag noch nicht freigegeben');else if(/Plan prüfen/.test(state))C('release','yellow','Arbeitsplan prüfen');else C('release','green','Auftrag freigegeben')}
         else C('release','na','Keine Freigabe nötig');
         C('time',h?'green':'yellow',h?'Zeit geplant':'Zeit nicht geplant');
         // Revision
-        if(Rp&&o&&o.partNumber&&o.revision){const rc=checksOf(o),bad=rc.checks.filter(x=>x.light!=='green');if(!bad.length)C('rev','green','Revision '+o.revision+' passt');else C('rev',rc.light==='red'?'red':'yellow','Revision: '+bad.map(x=>x.text).join(' '))}else C('rev','na','Keine Revision');
+        if(Rp&&o&&o.partNumber&&o.revision&&needsDrawing){const rc=checksOf(o),bad=rc.checks.filter(x=>x.light!=='green'&&!(x.id==='pdm'&&/^Keine Zeichnung/.test(x.text)));if(!bad.length)C('rev','green','Revision '+o.revision+' passt');else C('rev',bad.some(x=>x.light==='red')&&!rc.ack?'red':'yellow',bad.map(x=>x.text).join(' '))}else C('rev','na','Keine Revision');
         // Maschine
         if(machine&&machine.status==='Störung')C('machine','red','Maschine gestört');
         else if(machine&&machine.status==='Wartung')C('machine','yellow','Maschine in Wartung');
@@ -179,9 +183,11 @@ function analyze(db,today,wf){
         nextText=nx.map(q=>placeName(db,q)+(sched.get(q.id)?' ab '+dde(sched.get(q.id)):'')).join(', ');
         const ranked=Object.entries(checks).filter(([,c])=>['red','yellow'].includes(c.light)).sort((a,b)=>RANK[b[1].light]-RANK[a[1].light]);
         for(const [k,c] of ranked){if(c.light==='yellow'&&HINT_ONLY.includes(k)){hints.push(c.text);continue}light=worst(light,c.light);reasons.push(c.text)}
+        const waits=Object.values(checks).filter(c=>c.light==='wait').map(c=>c.text);
+        if(waits.length){light=worst(light,'wait');waitsText=waits}
       }
-      const waiting=[...reasons];
-      rows.push({place:name,type,repeat:Rp&&o?previousOf(o).length:0,p,order:o,state,hours:h,booked,due,ls,done,light,reasons,hints,checks,info,nextText,waiting,missing:done?[]:Object.entries(checks).filter(([k,c])=>['material','drawing','tool'].includes(k)&&(c.light==='yellow'||c.light==='red')).map(([k])=>({material:'Material',drawing:'Zeichnung',tool:'Werkzeug'}[k]))});
+      const waiting=[...reasons,...waitsText];
+      rows.push({place:name,type,repeat:Rp&&o?previousOf(o).length:0,p,order:o,state,hours:h,booked,due,ls,done,light,reasons,waits:waitsText,hints,checks,info,nextText,waiting,missing:done?[]:Object.entries(checks).filter(([k,c])=>['material','drawing','tool'].includes(k)&&(c.light==='yellow'||c.light==='red')).map(([k])=>({material:'Material',drawing:'Zeichnung',tool:'Werkzeug'}[k]))});
     });
     const open=rows.filter(r=>!r.done).sort((a,b)=>(a.ls||a.due||'9999').localeCompare(b.ls||b.due||'9999')||(Number(a.p.sequence)||0)-(Number(b.p.sequence)||0));
     const doneRows=rows.filter(r=>r.done);
@@ -192,21 +198,22 @@ function analyze(db,today,wf){
     const maint=list(db.maintenance).filter(m=>m.machine===name&&m.status!=='Erledigt'&&m.due).sort((a,b)=>a.due.localeCompare(b.due));
     const reasons=[];let light=open.length?'green':'idle';
     open.forEach(r=>{light=worst(light,r.light)});
-    const nRed=open.filter(r=>r.light==='red').length,nYel=open.filter(r=>r.light==='yellow').length;
-    if(nRed)reasons.push(nRed+(nRed===1?' Arbeitsgang':' Arbeitsgänge')+' kritisch');
-    if(nYel)reasons.push(nYel+(nYel===1?' Arbeitsgang wartet':' Arbeitsgänge warten')+' oder '+(nYel===1?'ist':'sind')+' unvollständig');
+    const nRed=open.filter(r=>r.light==='red').length,nYel=open.filter(r=>r.light==='yellow').length,nWait=open.filter(r=>r.light==='wait').length;
+    if(nRed)reasons.push(nRed+(nRed===1?' Arbeitsgang dringend':' Arbeitsgänge dringend'));
+    if(nYel)reasons.push('Bei '+nYel+(nYel===1?' Arbeitsgang':' Arbeitsgängen')+' fehlt noch etwas');
+    if(nWait)reasons.push(nWait+(nWait===1?' Arbeitsgang wartet':' Arbeitsgänge warten')+' auf Vorarbeit oder Freigabe');
     if(machine&&machine.status==='Störung'){light='red';reasons.unshift('Maschine gestört')}
     else if(machine&&machine.status==='Wartung'){light=worst(light==='idle'?'green':light,'yellow');reasons.unshift('Maschine in Wartung')}
     if(maint.length&&maint[0].due<today){light='red';reasons.splice(machine&&machine.status==='Störung'?1:0,0,'Wartung überfällig: '+maint[0].title)}
     else if(maint.length&&maint[0].due<=horizon){light=worst(light==='idle'?'green':light,'yellow');reasons.push('Wartung bald fällig: '+maint[0].title)}
     if(weekH>cap.week){light=worst(light,'yellow');reasons.push('Woche überbucht ('+Math.round(weekH)+' h von '+cap.week+' h)')}
-    if(!reasons.length)reasons.push(open.length?'Alles bereit':'Nichts eingeplant');
+    if(!reasons.length)reasons.push(open.length?'Alles startklar':'Nichts eingeplant');
     return {name,type,machine,isMachine,light,reasons,steps:open,doneSteps:doneRows,
-      counts:{total:rows.length,done:doneRows.length,open:open.length,red:nRed,yellow:nYel,green:open.length-nRed-nYel,overdue:open.filter(r=>r.checks.date&&r.checks.date.text==='Termin überschritten').length,running:open.filter(r=>r.p.status==='Läuft'||r.state==='Läuft').length},
+      counts:{total:rows.length,done:doneRows.length,open:open.length,red:nRed,yellow:nYel,wait:nWait,green:open.length-nRed-nYel-nWait,overdue:open.filter(r=>r.checks.date&&r.checks.date.text==='Termin überschritten').length,running:open.filter(r=>r.p.status==='Läuft'||r.state==='Läuft').length},
       hours:{planOpen,planDone,booked,today:todayH,week:weekH},cap:{dayHours:cap.dayHours,weekDays:cap.weekDays,week:cap.week},
       progress:rows.length?doneRows.length/rows.length:0,
       hourProgress:planOpen+planDone>0?planDone/(planOpen+planDone):0,
-      maintenance:maint,next:open[0]||null,attention:[...open].sort((a,b)=>RANK[b.light]-RANK[a.light]).find(r=>r.reasons.length)||null,
+      maintenance:maint,next:open[0]||null,attention:[...open].sort((a,b)=>RANK[b.light]-RANK[a.light]).find(r=>r.reasons.length||(r.waits||[]).length)||null,
       orders:[...new Set(open.map(r=>r.order&&r.order.number).filter(Boolean))]};
   });
   const order=(a,b)=>RANK[b.light]-RANK[a.light]||a.name.localeCompare(b.name,'de');

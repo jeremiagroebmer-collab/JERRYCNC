@@ -27,7 +27,7 @@ assert.equal(W.analyze({...ok,orders:[{...o,status:'Storniert'}]},today,wf).plac
 // Spalten-Ampeln und Wartet-auf
 {const s2=by('Fräse 1'),row=s2.steps[0];assert.equal(row.checks.pred.light,'green');assert.equal(row.checks.drawing.light,'green');assert.equal(row.checks.material.light,'green');
  const w=W.analyze({...db,planning:[...db.planning,mk('s5',{machineId:'f',machine:'Fräse 1',date:'2026-11-29',dependsOn:['s2'],requiresProgram:true})]},today,wf).places.find(p=>p.name==='Fräse 1').steps.find(r=>r.p.id==='s5');
- assert.equal(w.checks.pred.light,'yellow');assert.ok(/s2/.test(w.checks.pred.text));assert.equal(w.checks.prog.light,'yellow');assert.ok(w.waiting.length>=2);assert.equal(w.checks.tool.light,'green');}
+ assert.equal(w.checks.pred.light,'wait');assert.ok(/s2/.test(w.checks.pred.text));assert.equal(w.checks.prog.light,'yellow');assert.ok(w.waiting.length>=2);assert.equal(w.checks.tool.light,'green');}
 // Revisionsspalte
 {const d2={...db,orders:[{...o,customer:'Leitner',partNumber:'Z1',revision:'B'}],pdm:[{number:'Z1',revision:'C',status:'Freigegeben'}],planning:[mk('r1',{machineId:'f',machine:'Fräse 1',date:'2026-11-28',assemblyIds:['t']})]};
  const row=W.analyze(d2,today,wf).places.find(p=>p.name==='Fräse 1').steps[0];assert.equal(row.checks.rev.light,'red');assert.ok(/Revision/.test(row.waiting.join(' ')));
@@ -42,7 +42,7 @@ assert.equal(W.analyze({...ok,orders:[{...o,status:'Storniert'}]},today,wf).plac
  // je 1 Tag: Liefertermin Fr 04.12. -> Prüfen 04.12., Fräsen 03.12., Säge und CAM 02.12.
  assert.equal(row('Messplatz').ls,'2026-12-04');assert.equal(row('Fräse X').ls,'2026-12-03');assert.equal(row('Säge').ls,'2026-12-02');assert.equal(row('Programmieren').ls,'2026-12-02');
  // Fräse: Werkzeuge nur 1 von 2 hergerichtet, Zuschnitt und Programm noch offen mit Startdatum der Vorarbeit
- const f=row('Fräse X').checks;assert.equal(f.tool.light,'yellow');assert.ok(/1 von 2/.test(f.tool.text));assert.equal(f.cut.light,'yellow');assert.ok(/02\.12\./.test(f.cut.text));assert.equal(f.prog.light,'yellow');assert.ok(/02\.12\./.test(f.prog.text));
+ const f=row('Fräse X').checks;assert.equal(f.tool.light,'yellow');assert.ok(/1 von 2/.test(f.tool.text));assert.equal(f.cut.light,'wait');assert.ok(/02\.12\./.test(f.cut.text));assert.equal(f.prog.light,'wait');assert.ok(/02\.12\./.test(f.prog.text));
  assert.ok(/Neues Teil/.test(row('Fräse X').info.progNew.text));assert.ok(/Fräse X ab 03\.12\./.test(row('Säge').nextText));
  // Säge fertig, Werkzeuge ok -> Fräse: Zuschnitt grün; Versäumter Start -> rot
  d.planning[0].status='Abgeschlossen';d.toolassemblies[0].status='Einsatzbereit';let g=W.analyze(d,'2026-11-26',wf).places.find(p=>p.name==='Fräse X').steps[0].checks;assert.equal(g.cut.light,'green');assert.equal(g.tool.light,'green');
@@ -115,3 +115,31 @@ if(r){assert.ok(Array.isArray(r.hints));assert.ok(!r.reasons.includes('Zeit nich
  assert.deepEqual(v('open','unbekannt'),[]);
  assert.deepEqual(v('start','Reinigen'),[]);
 }
+
+// Ampel neu: Warten ist kein Fehler, Zeichnung nur wo nötig, keine Doppelmeldung bei der Revision
+{const o3={id:'o3',number:'W1',title:'Welle',qty:2,status:'In Fertigung',workflowVersion:1,productionReleased:true,due:'2026-12-20',partNumber:'W-1',revision:'A',noMaterial:true};
+ const S=(id,kind,extra)=>({id,orderId:'o3',order:'W1',title:kind,kind,setupMin:0,runMin:60,timeBasis:'lot',status:'Geplant',...extra});
+ const d={machines:[],orders:[o3],pdm:[],cam:[],materials:[],toolassemblies:[],time:[],planning:[S('a','Entgraten',{machine:'Werkbank'}),S('b','Prüfen',{machine:'Messplatz',dependsOn:['a']}),S('c','Verpacken',{machine:'Packtisch',dependsOn:['b']})]};
+ const A=W.analyze(d,'2026-12-01',wf),row=n=>A.places.find(p=>p.name===n).steps[0];
+ // Entgraten: Zeichnung fehlt -> gelb, Revision meldet das nicht noch einmal
+ assert.equal(row('Werkbank').light,'yellow');assert.deepEqual(row('Werkbank').reasons,['Zeichnung fehlt']);assert.equal(row('Werkbank').checks.rev.light,'green');
+ // Prüfen wartet nur auf Entgraten -> wartet, kein Fehler
+ assert.equal(row('Messplatz').checks.pred.light,'wait');assert.equal(row('Messplatz').checks.material.light,'na');
+ // Verpacken braucht keine Zeichnung und keine Revision
+ const pk=row('Packtisch');assert.equal(pk.checks.drawing.light,'na');assert.equal(pk.checks.rev.light,'na');assert.equal(pk.light,'wait');assert.deepEqual(pk.reasons,[]);assert.ok(/Wartet auf Prüfen/.test(pk.waits.join()));
+ // Zeichnung als Link im Auftrag zählt
+ const d2={...d,orders:[{...o3,drawing:'https://example.invalid/w1.pdf'}]};const B=W.analyze(d2,'2026-12-01',wf);
+ assert.equal(B.places.find(p=>p.name==='Werkbank').steps[0].light,'green');
+ // Arbeitsplatz-Zusammenfassung zählt Warten getrennt
+ assert.equal(row('Messplatz').light,'yellow','Prüfen braucht die Zeichnung');const mp=B.places.find(p=>p.name==='Messplatz');assert.equal(mp.light,'wait');assert.equal(mp.counts.wait,1);assert.ok(/wartet auf Vorarbeit/.test(mp.reasons.join()));
+ // nicht freigegebener Auftrag: wartet auf Freigabe
+ const d3={...d2,orders:[{...o3,drawing:'x',productionReleased:false}]};const r3=W.analyze(d3,'2026-12-01',wf).places.find(p=>p.name==='Werkbank').steps[0];
+ assert.equal(r3.light,'wait');assert.ok(/noch nicht freigegeben/.test(r3.waits.join()));
+ console.log('PASS: Ampel Warten, Zeichnung, Revision.')}
+// Zeichnung wird auch über die Zeichnungsnummer der Zeichnungsverwaltung gefunden
+{const R=require('../wiederholung.js');const db={pdm:[{number:'BT-7',drawing:'K 44 33',revision:'A',status:'Freigegeben'}]};
+ assert.equal(R.findPart(db,'k4433').number,'BT-7');assert.equal(R.findPart(db,'BT-7').number,'BT-7');assert.equal(R.findPart(db,''),null);assert.equal(R.findPart(db,'X'),null);
+ const o={id:'o',number:'A',partNumber:'K4433',revision:'A',status:'In Fertigung',workflowVersion:1,productionReleased:true,due:'2026-12-20',noMaterial:true};
+ const r=W.analyze({orders:[o],pdm:db.pdm,planning:[{id:'p',orderId:'o',order:'A',title:'Entgraten',kind:'Entgraten',machine:'Werkbank',setupMin:0,runMin:30,timeBasis:'lot',status:'Geplant'}]},'2026-12-01',wf).places[0].steps[0];
+ assert.equal(r.checks.drawing.light,'green');assert.equal(r.checks.rev.light,'green');assert.equal(r.light,'green');
+ console.log('PASS: Zeichnung über Zeichnungsnummer.')}

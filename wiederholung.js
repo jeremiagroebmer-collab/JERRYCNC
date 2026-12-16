@@ -2,6 +2,8 @@
 // Wiederholteile erkennen (Kunde + Zeichnungs-/Materialnummer des Kunden) und Revisionen kontrollieren.
 const list=v=>Array.isArray(v)?v:[];
 const norm=v=>String(v==null?'':v).toLowerCase().replace(/\s+/g,'').replace(/[–—]/g,'-');
+// Ein Eintrag der Zeichnungsverwaltung passt zur Kundennummer über Bauteil- oder Zeichnungsnummer.
+const findPart=(db,num)=>{const n=norm(num);return n?list(db&&db.pdm).find(x=>norm(x.number)===n||norm(x.drawing)===n)||null:null};
 const nameNorm=v=>String(v==null?'':v).toLowerCase().replace(/\s+/g,' ').trim();
 const RANK={red:3,yellow:2,green:1};
 const worst=(a,b)=>RANK[b]>RANK[a]?b:a;
@@ -18,7 +20,7 @@ function checks(db,o){
   if(!o||!o.partNumber){return {light:'green',checks:[],ack:false,list:[]}}
   const rev=o.revision||'';
   if(!rev)add('rev','Revision im Auftrag','yellow','Revision im Auftrag fehlt.');else add('rev','Revision im Auftrag','green','Revision '+rev);
-  const part=list(db.pdm).find(x=>norm(x.number)===norm(o.partNumber));
+  const part=findPart(db,o.partNumber);
   if(!part)add('pdm','Zeichnung im System','yellow','Keine Zeichnung zur Nummer '+o.partNumber+' angelegt.');
   else if(part.status&&part.status!=='Freigegeben')add('pdm','Zeichnung im System','red','Zeichnung hat den Status "'+part.status+'", nicht Freigegeben.');
   else if(rev&&part.revision&&!sameRev(part.revision,rev))add('pdm','Zeichnung im System','red','Zeichnung hat Revision '+part.revision+', Auftrag hat '+rev+'.');
@@ -54,6 +56,6 @@ function copyPlan(db,from,to,newId,nextNumber){
 }
 // Programme für die neue Revision übernehmen: Revision setzen, Freigabe zurücknehmen
 function adoptPrograms(db,o,day){const c=checks(db,o),done=[];c.ncIds.forEach(id=>{const p=list(db.cam).find(x=>x.id===id);if(!p)return;const old=p.revision||'ohne';p.revision=o.revision;if(p.status==='Freigegeben')p.status='Freigabe offen';p.notes=(p.notes?p.notes+'\n':'')+(day||'')+' Revision '+old+' → '+o.revision+' für '+o.number+' geprüft. Neu freigeben.';done.push(p)});return done}
-const api={norm,key,previous,checks,copyPlan,steps,adoptPrograms};
+const api={norm,findPart,key,previous,checks,copyPlan,steps,adoptPrograms};
 if(typeof module!=='undefined')module.exports=api;root.CncRepeat=api;
 })(typeof window!=='undefined'?window:globalThis);
