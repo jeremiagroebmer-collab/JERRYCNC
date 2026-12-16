@@ -2,6 +2,21 @@
 
 Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
+## Rollen: wer was sieht und welche Nachrichten bekommt
+
+**Weg:** Menü → Einstellungen & Daten → Rollen & Nachrichten
+
+Für jede Rolle legst du fest, welche Bereiche sie im Menü sieht, welche Maschinen zu ihr gehören und welche Nachrichten sie bekommt, zum Beispiel „Material nachbestellen“ für das Lager.
+
+1. Rollen & Nachrichten öffnen. Drei Rollen sind schon angelegt: Büro & Leitung, Fertigung, Lager & Einkauf.
+2. Mit „+ Neue Rolle“ eine eigene Rolle anlegen oder eine bestehende bearbeiten.
+3. Haken setzen: was die Rolle im Menü sieht, welche Maschinen zu ihr gehören (keine = alle) und welche Nachrichten sie bekommt. Bei jeder Nachricht kannst du „auch per E-Mail“ wählen.
+4. Unten die Mitarbeiter ankreuzen, die diese Rolle haben. Die E-Mail-Adresse trägst du beim Mitarbeiter ein.
+5. Am Tablet an der Maschine „Ansicht nutzen“ wählen: Das Gerät zeigt dann nur noch, was diese Rolle braucht.
+6. Die Glocke oben zeigt die offenen Nachrichten. „E-Mail an …“ öffnet dein Mailprogramm mit fertigem Text an alle Mitarbeiter der Rolle.
+
+**Hinweis:** Rollen steuern die Anzeige auf einem Gerät, sie sind kein Zugriffsschutz. Ist unter Stammdaten ein Passwort gesetzt, fragt Rohling beim Wechseln der Ansicht und beim Bearbeiten danach. Rohling verschickt selbst keine E-Mails, der Knopf öffnet dein Mailprogramm.
+
 ## Stammdaten: Firmendaten einmal eintragen
 
 **Weg:** Menü → Einstellungen & Daten → Stammdaten (Firma)
@@ -80,7 +95,7 @@ Die Navigation folgt Aufgaben, nicht deiner Rolle.
 
 *Startseite am Handy*
 
-**Hinweis:** Querverweise öffnen denselben Datensatz. Es wird keine Kopie angelegt. Mitarbeiterrollen sind Angaben im Personalstamm, keine Zugriffsrechte.
+**Hinweis:** Querverweise öffnen denselben Datensatz. Es wird keine Kopie angelegt. Rollen steuern unter Rollen & Nachrichten, was ein Gerät zeigt und wer welche Nachrichten bekommt. Zugriffsrechte sind das nicht.
 
 ## Auftrag oder Anfrage anlegen
 

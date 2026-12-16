@@ -37,8 +37,8 @@ const cu2=add('customers','KD',{title:'DEMO Hofmann Maschinenbau',contact:'Herr 
 const cu3=add('customers','KD',{title:'DEMO Kleinserie AG',contact:'Frau Test',address:'Musterweg 3\n00000 Beispielstadt',email:'demo3@example.invalid',phone:'000 002',notes:'Fiktiver Kunde.'});
 const su1=add('suppliers','LF',{title:'DEMO Metallhandel Nord',contact:'Einkauf',email:'lieferant@example.invalid',lead:3,notes:'Fiktiv.'});
 add('suppliers','LF',{title:'DEMO Werkzeughandel Süd',contact:'Verkauf',email:'werkzeug@example.invalid',lead:5,notes:'Fiktiv.'});
-add('employees','PE',{title:'DEMO Mitarbeiter A',role:'Zerspaner',hourly:28,notes:'Fiktiv.'});
-add('employees','PE',{title:'DEMO Mitarbeiter B',role:'Programmierer',hourly:32,notes:'Fiktiv.'});
+add('employees','PE',{title:'DEMO Mitarbeiter A',role:'Fertigung',email:'mitarbeiter-a@example.invalid',hourly:28,notes:'Fiktiv.'});
+add('employees','PE',{title:'DEMO Mitarbeiter B',role:'Lager & Einkauf',email:'mitarbeiter-b@example.invalid',hourly:32,notes:'Fiktiv.'});
 // ---------- Zeichnungen, NC-Programme
 add('pdm','ZE',{title:'DEMO Flanschplatte FP-80',revision:'A',drawing:'FP-80',file:'',status:'Freigegeben',notes:'Schematisch.'});
 add('pdm','ZE',{title:'DEMO Montageplatte MP-120',revision:'A',drawing:'MP-120',file:'',status:'Freigegeben',notes:'Schematisch.'});
