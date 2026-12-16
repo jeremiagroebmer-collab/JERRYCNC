@@ -11,7 +11,7 @@ function step(r){if(!r||r.status==='abgelehnt'&&!r.stage)return -1;const i=STEPS
 function view(row){const box=document.createElement('div');box.className='st-view';const p=document.createElement('p');p.className='st-label';p.textContent=label(row);box.append(p);
  const at=step(row);if(at>=0){const ol=document.createElement('ol');ol.className='st-steps';ol.setAttribute('aria-label','Fortschritt');STEPS.forEach((s,i)=>{const li=document.createElement('li');li.textContent=s[1];const end=at===STEPS.length-1;li.className=i<at||end?'done':i===at?'now':'';if(i===at)li.setAttribute('aria-current','step');ol.append(li)});box.append(ol)}
  if(row.note){const n=document.createElement('p');n.className='st-note';n.textContent='Nachricht von uns: '+row.note;box.append(n)}
- if(row.created_at){const d=document.createElement('p');d.className='st-date';d.textContent='Eingegangen am '+new Date(row.created_at).toLocaleDateString('de-DE');box.append(d)}
+ if(row.created_at){const d=document.createElement('p');d.className='st-date';d.textContent='Eingegangen am '+new Date(row.created_at).toLocaleDateString((root.RohLang&&root.RohLang.loc)||'de-DE');box.append(d)}
  return box}
 const api={STAGES,STEPS,label,step,cleanRef,view};
 if(typeof module!=='undefined')module.exports=api;

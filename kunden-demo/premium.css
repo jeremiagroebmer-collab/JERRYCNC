@@ -274,3 +274,12 @@ footer .footer-links a:hover{color:#fff;text-decoration-color:var(--pm-brass)}
 }
 
 @media print{body::after,.pm-progress,.pm-marquee,footer::after{display:none!important}header{position:static}}
+/* Sprachwahl DE/EN/IT (i18n.js) */
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #d9ddd0;border-radius:999px;background:#fffdf8;flex:none}
+.lang-switch button{appearance:none;border:0;background:transparent;color:#4d5a52;font:inherit;font-size:.72rem;font-weight:720;letter-spacing:.08em;min-width:34px;min-height:30px;padding:0 8px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.lang-switch button:hover{color:var(--pm-forest);background:#eef0e6}
+.lang-switch button[aria-pressed=true]{background:var(--pm-forest);color:#f6f3e8}
+.lang-switch button:focus-visible{outline:2px solid var(--pm-brass,#b08a3e);outline-offset:2px}
+@media(max-width:740px){header .bar>.brand{order:0}header .bar>.lang-switch{order:1;margin-left:auto}header .bar>.company-nav{order:2;width:100%}}
+@media(max-width:530px){.lang-switch button{min-height:34px;min-width:36px;padding:0 6px}}
+@media print{.lang-switch{display:none}}

@@ -1,11 +1,14 @@
 'use strict';
 (() => {
+  // Übersetzung (i18n.js). Ohne sie bleibt der deutsche Text, {name} wird gefüllt.
+  const T=(s,v)=>window.RohLang?RohLang.t(s,v):String(s).replace(/\{(\w+)\}/g,(m,k)=>v&&k in v?v[k]:m);
+  const LOC=(window.RohLang&&RohLang.loc)||'de-IT';
   const tests={
-    cad:{title:'Sensorhalter konstruieren',desc:'Montagefläche und Bohrbild als STEP-Modell erstellen.',unit:35,setup:12},
-    print:{title:'Sensorhalter aus PETG',desc:'Halter für einen Positionssensor, 45 × 30 mm, 2 Bohrungen.',unit:3.6,setup:15},
-    cnc:{title:'Montageplatte aus Aluminium',desc:'Demoteil 80 × 50 × 8 mm mit vier Durchgangsbohrungen.',unit:18,setup:45}
+    cad:{title:T('Sensorhalter konstruieren'),desc:T('Montagefläche und Bohrbild als STEP-Modell erstellen.'),unit:35,setup:12},
+    print:{title:T('Sensorhalter aus PETG'),desc:T('Halter für einen Positionssensor, 45 × 30 mm, 2 Bohrungen.'),unit:3.6,setup:15},
+    cnc:{title:T('Montageplatte aus Aluminium'),desc:T('Demoteil 80 × 50 × 8 mm mit vier Durchgangsbohrungen.'),unit:18,setup:45}
   };
-  const adviceSample = {...tests.cad, title:'Ersatz für einen gebrochenen Möbelknopf', desc:'Keine Zeichnung vorhanden. Ich möchte das kaputte Teil nach Absprache vorbeibringen.'};
+  const adviceSample = {...tests.cad, title:T('Ersatz für einen gebrochenen Möbelknopf'), desc:T('Keine Zeichnung vorhanden. Ich möchte das kaputte Teil nach Absprache vorbeibringen.')};
   const sample=[
     {id:'pla',title:'PLA',qty:3,reserved:.2,cost:22},
     {id:'petg',title:'PETG',qty:.65,reserved:.2,cost:25},
@@ -28,12 +31,12 @@
   const el=(tag,text,className)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(className)a.className=className;return a;};
   const form=id('inquiry'), select=id('service'), output=id('result'), inbox=id('demo-inbox'), details=id('optional-details');
   const requestInfo=window.CncAnfragen;
-  const kg=n=>Number(n).toLocaleString('de-IT',{maximumFractionDigits:3})+' kg';
-  const euro=n=>new Intl.NumberFormat('de-IT',{style:'currency',currency:'EUR'}).format(n);
+  const kg=n=>Number(n).toLocaleString(LOC,{maximumFractionDigits:3})+' kg';
+  const euro=n=>new Intl.NumberFormat(LOC,{style:'currency',currency:'EUR'}).format(n);
   const material=id('print-material');
   let match=()=>'';
   const bindMaterial=()=>{match=pm.bindInput(material,id('print-materials'),pm.choices(supplies,select.value==='cnc'?'metal':'printing'));};
-  const matNote=()=>{const v=material.value.trim(),n=id('material-note'),kind=!v?'open':pm.resolve(supplies,match(),v,select.value==='cnc'?'metal':'printing').kind;n.textContent=kind==='new'?'Neues Material: nicht in der Liste. Einfach fertig eintippen und absenden, wir prüfen es.':kind==='known'?'Material ist bei uns bekannt.'+(real?' (Echte Lagerdaten dieses Geräts)':' (Beispieldaten)'):'Freiwillig. Weißt du es nicht, lass das Feld leer, wir beraten dich. Du kannst auch tippen und suchen.'+(real?'':' Die Liste enthält Beispieldaten.');};
+  const matNote=()=>{const v=material.value.trim(),n=id('material-note'),kind=!v?'open':pm.resolve(supplies,match(),v,select.value==='cnc'?'metal':'printing').kind;n.textContent=kind==='new'?T('Neues Material: nicht in der Liste. Einfach fertig eintippen und absenden, wir prüfen es.'):kind==='known'?T('Material ist bei uns bekannt.')+' '+T(real?'(Echte Lagerdaten dieses Geräts)':'(Beispieldaten)'):T('Freiwillig. Weißt du es nicht, lass das Feld leer, wir beraten dich. Du kannst auch tippen und suchen.')+(real?'':' '+T('Die Liste enthält Beispieldaten.'));};
   material.addEventListener('input',matNote);
   const toggleCompany=()=>{id('company-field').hidden=id('customer-type').value!=='business';};
   id('customer-type').addEventListener('change',toggleCompany);
@@ -44,8 +47,8 @@
   const clearStl=()=>{stl=null;const f=id('stl-file');if(f)f.value='';const r=id('stl-result');if(r){r.textContent='';r.dataset.error=''}};
   const showStl=async()=>{const r=id('stl-result'),f=id('stl-file').files[0];stl=null;r.dataset.error='';if(!f){r.textContent='';return}
     try{if(!window.CncPreis)throw Error('Die Preisschätzung ist gerade nicht verfügbar.');const buf=await f.arrayBuffer();if(select.value!=='print'||id('stl-file').files[0]!==f)return;const e=CncPreis.fromBuffer(buf,id('quantity').value,material.value);stl={file:f.name,est:e};
-      r.textContent='Grobe Schätzung: '+e.min+' bis '+e.max+' € netto für '+e.quantity+' Stück ('+e.material+', ca. '+e.size.join(' × ')+' mm). Richtwert, nicht verbindlich. Den festen Preis nennen wir nach Prüfung.'+(e.warnings.length?' '+e.warnings.join(' '):'')}
-    catch(er){r.dataset.error='true';r.textContent=er.message}};
+      r.textContent=T('Grobe Schätzung: {min} bis {max} € netto für {q} Stück ({mat}, ca. {size} mm). Richtwert, nicht verbindlich. Den festen Preis nennen wir nach Prüfung.',{min:e.min,max:e.max,q:e.quantity,mat:e.material,size:e.size.join(' × ')})+e.warnings.map(w=>' '+T(w)).join('')}
+    catch(er){r.dataset.error='true';r.textContent=T(er.message)}};
   const refresh=()=>{
     const withMat=select.value==='print'||select.value==='cnc';
     id('material-field').hidden=!withMat;id('stl-field').hidden=select.value!=='print';if(select.value!=='print')clearStl();
@@ -60,9 +63,9 @@
   const params = new URLSearchParams(location.search);
   const productKey=params.get('produkt');
   const products={
-    pokal:{title:'Personalisierter Pokal',desc:'Pokal fürs Vereinsrennen, mit Platzierung und Vereinslogo.',hint:'Für welchen Anlass ist der Pokal? Nenne Name, Platzierung, Wunschfarben und Stückzahl.'},
-    logo:{title:'3D-Firmenlogo',desc:'Erhabenes Firmenlogo als Schild für den Empfang.',hint:'Wo soll das Schild hin? Nenne das Logo, die ungefähre Breite und deine Wunschfarben.'},
-    anhaenger:{title:'Personalisierte Schlüsselanhänger',desc:'Schlüsselanhänger mit Vereinslogo in zwei Farben.',hint:'Nenne Namen oder Logo, Wunschfarben und wie viele Anhänger du brauchst.'}
+    pokal:{title:T('Personalisierter Pokal'),desc:T('Pokal fürs Vereinsrennen, mit Platzierung und Vereinslogo.'),hint:T('Für welchen Anlass ist der Pokal? Nenne Name, Platzierung, Wunschfarben und Stückzahl.')},
+    logo:{title:T('3D-Firmenlogo'),desc:T('Erhabenes Firmenlogo als Schild für den Empfang.'),hint:T('Wo soll das Schild hin? Nenne das Logo, die ungefähre Breite und deine Wunschfarben.')},
+    anhaenger:{title:T('Personalisierte Schlüsselanhänger'),desc:T('Schlüsselanhänger mit Vereinslogo in zwei Farben.'),hint:T('Nenne Namen oder Logo, Wunschfarben und wie viele Anhänger du brauchst.')}
   };
   const personalized=Object.hasOwn(products,productKey)?products[productKey]:null;
   if(personalized){
@@ -190,7 +193,7 @@
   form.addEventListener('submit',e=>{
     e.preventDefault();
     for(const key of ['cname','description']){
-      if(!id(key).value.trim())id(key).setCustomValidity(key==='cname'?'Bitte gib deinen Namen ein.':'Beschreib kurz, was du brauchst.');
+      if(!id(key).value.trim())id(key).setCustomValidity(key==='cname'?T('Bitte gib deinen Namen ein.'):T('Beschreib kurz, was du brauchst.'));
     }
     if(!form.reportValidity())return;
     const serviceOpen=!select.value,serviceKey=select.value||'cad';

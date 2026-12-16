@@ -30,10 +30,10 @@
     badge.dataset.state = state;
     badge.toggleAttribute('data-room', offset >= 26);
     const message = {
-      pull:'Zum Neuladen ziehen',
-      ready:'Loslassen zum Neuladen',
-      loading:'Wird neu geladen …',
-      protected:'Deine Eingaben bleiben erhalten'
+      pull:(window.RohLang?RohLang.t('Zum Neuladen ziehen'):'Zum Neuladen ziehen'),
+      ready:(window.RohLang?RohLang.t('Loslassen zum Neuladen'):'Loslassen zum Neuladen'),
+      loading:(window.RohLang?RohLang.t('Wird neu geladen …'):'Wird neu geladen …'),
+      protected:(window.RohLang?RohLang.t('Deine Eingaben bleiben erhalten'):'Deine Eingaben bleiben erhalten')
     }[state];
     if (label.textContent !== message) label.textContent = message;
     badge.style.setProperty('--rh-pull-fill', Math.min(100,Math.round(distance/THRESHOLD*100))+'%');
