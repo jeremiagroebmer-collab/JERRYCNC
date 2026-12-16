@@ -53,11 +53,11 @@ const today=t.localDay(),past='2020-01-01',eq=(a,b,m)=>assert.equal(JSON.stringi
  assert.equal(st[0].rateOverride,45,'Handarbeit-Satz an Schritten ohne Maschine');assert.equal(new Set(st.map(x=>x.number)).size,st.length,'eindeutige Nummern');
  eq(st[1].dependsOn,[st[0].id]);assert.equal(d.settings.find(x=>x.id==='order-presets').manualRate,45);
  t.quickOrderBase();assert.throws(()=>sandbox.submit({title:'X',customer:'',qty:'1',number:'CNC-2026-102',job:JSON.stringify({services:[]})}),/mindestens eine Leistung/);
- // Drucker aus dem Bereich 3D-Druck wird im CNC-Auftrag mit seinem Satz genutzt; reiner CAD-Auftrag braucht kein Material
- t.setDB({customers:[],orders:[],machines:[{id:'m1',title:'Fräse',rate:80}],_disciplines:{printing:{machines:[{id:'pr1',title:'Bambu X1',rate:12}]}}});
+ // CNC und 3D-Druck in einem Bereich: Druckschritt bekommt den Drucker, Fräsen die Fräse; reiner CAD-Auftrag braucht kein Material
+ t.setDB({customers:[],orders:[],machines:[{id:'m1',title:'Fräse',rate:80},{id:'pr1',title:'Bambu X1',type:'FDM',rate:12}]});
  t.quickOrderBase();sandbox.submit({title:'Gehäuse',customer:'',qty:'2',number:'CNC-2026-110',job:JSON.stringify({services:['print','cnc'],details:{printMin:60,cncMin:5}})});
  {const d2=t.getDB(),st=d2.planning;const pr=st.find(x=>x.title==='3D-Druck'),cn=st.find(x=>x.title==='Fräsen');
-  assert.equal(pr.machine,'Bambu X1');assert.equal(pr.rateOverride,12,'Satz des Druckers aus dem anderen Bereich');assert.equal(pr.machineId,'');assert.equal(cn.machineId,'m1');}
+  assert.equal(pr.machine,'Bambu X1');assert.equal(pr.machineId,'pr1','Drucker im gemeinsamen Bereich');assert.equal(cn.machineId,'m1');}
  t.quickOrderBase();sandbox.submit({title:'Zeichnung',customer:'',qty:'1',number:'CNC-2026-111',job:JSON.stringify({services:['cad']})});
  assert.equal(t.getDB().orders.at(-1).noMaterial,true,'CAD ohne Material');}
 // 5) Anfrage übernehmen: Kunde per E-Mail erkannt, Kontakt am Auftrag, keine Doppelübernahme

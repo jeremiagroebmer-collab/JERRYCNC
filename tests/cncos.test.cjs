@@ -75,15 +75,16 @@ const machinePage=a.recordPage('machines','navmachine');assert(!machinePage.incl
 assert(a.navigationHome().includes('Hilfe &amp; Anleitungen'));assert(a.helpPage().includes('helpSearch'));
 console.log('PASS: task navigation, all tutorial destinations, German search and isolated machine/cost views.');
 assert.equal(guide.search('Datei anlegen')[0].id,'file','Exact title match must precede incidental mentions');
-// A whole backup/cloud payload retains both independent disciplines and photos.
+// Alte Sicherungen mit getrennten Fachrichtungen werden beim Laden zu einem Bereich zusammengeführt; Fotos bleiben.
 const D=require('../disciplines.js');const oldData=Object.fromEntries(a.keys.map(k=>[k,[]]));oldData.machines.push({id:'old-machine',number:'MA-00001',title:'Fräse',rate:60});oldData.materials.push({id:'old-material',qty:12,photo:'data:image/jpeg;base64,YWJj'});
-let split=D.switchTo(oldData,'printing',a.keys);assert.equal(split.materials.length,0);split.materials.push({id:'filament',qty:3,rolls:4});
-split=a.validateBackup(JSON.parse(JSON.stringify(split)));assert.equal(split._disciplines.cnc.machines[0].rate,60);let back=D.switchTo(split,'cnc',a.keys);assert.equal(back.materials[0].qty,12);assert.equal(back.materials[0].photo,'data:image/jpeg;base64,YWJj');assert.equal(back._disciplines.printing.materials[0].rolls,4);
-a.setDB(back);Object.assign(a.getDB(),{_discipline:'cnc',_disciplines:back._disciplines});assert.equal(a.codeScope({k:'materials',id:'filament'},'https://example.com/?fachrichtung=printing#record=materials:filament'),'printing');assert.equal(a.codeScope({k:'materials',id:'filament'},'https://example.com/#record=materials:filament'),'printing');assert.equal(a.codeScope({k:'machines',id:'old-machine'},'https://example.com/?fachrichtung=printing#record=machines:old-machine'),'cnc');
+let split=D.switchTo(oldData,'printing',a.keys);assert.equal(split.materials.length,0);split.materials.push({id:'filament',qty:3,rolls:4});split.machines.push({id:'old-machine',number:'MA-00001',title:'Drucker',type:'FDM'});
+const merged=a.validateBackup(JSON.parse(JSON.stringify(split)));assert.equal(merged._disciplines,undefined);assert.equal(merged._discipline,'cnc');
+assert.equal(merged.materials.find(m=>m.id==='old-material').photo,'data:image/jpeg;base64,YWJj');assert.equal(merged.materials.find(m=>m.id==='filament').rolls,4);
+assert.equal(merged.machines.length,2);assert.equal(new Set(merged.machines.map(m=>m.id)).size,2,'doppelte ID umbenannt');assert.equal(new Set(merged.machines.map(m=>m.number)).size,2,'doppelte Nummer umbenannt');
+assert.equal(a.codeScope({k:'materials',id:'filament'},'https://example.com/?fachrichtung=printing#record=materials:filament'),'cnc','alte QR-Links mit Fachrichtung landen im gemeinsamen Bereich');
 assert.equal(D.safePhoto('javascript:alert(1)'), '');assert.equal(D.safePhoto('data:image/svg+xml;base64,YWJj'),'');assert.equal(D.safePhoto('data:image/jpeg;base64,YWJj'),'data:image/jpeg;base64,YWJj');
 assert.throws(()=>a.validateBackup({...oldData,_discipline:'other'}));assert.throws(()=>a.validateBackup({...oldData,_disciplines:{printing:{...oldData,_disciplines:{cnc:oldData}}}}));
-assert(a.recordQrUrl('machines','old-machine').includes('fachrichtung=cnc'));
-console.log('PASS: separate disciplines, legacy data, combined backup, photos, old and scoped QR routing.');
+console.log('PASS: CNC und 3D-Druck zusammengeführt, alte Sicherungen, Fotos, alte QR-Links.');
 
 // Guided release is blocked until acceptance; parallel predecessors gate production.
 a.testActions();
@@ -161,6 +162,6 @@ console.log('PASS: Anfrage aus Datenbankzeile.')}
   assert.equal(a.getDB().orders.length,0);
   sandbox.history={replaceState(){}};
   assert.equal(sandbox.actionSubmit({confirmedQty:'3',confirmedService:'print'}),true);
-  assert.equal(a.getDB()._discipline,'printing','Druckanfrage landet im Bereich 3D-Druck');
+  assert.equal(a.getDB()._disciplines,undefined,'Druckanfrage bleibt im gemeinsamen Bereich');
   assert.equal(a.getDB().orders[0].qty,3);assert.equal(a.getDB().orders[0].partKind,'3D-Druck');
 }

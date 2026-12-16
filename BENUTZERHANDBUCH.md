@@ -535,18 +535,17 @@ Sichert Datensätze und gleicht mit der Cloud ab, sobald du angemeldet bist.
 
 **Hinweis:** Cloud benötigt Anmeldung und eine berechtigte Rolle (Admin oder Geschäftsführer). Bei einem Konflikt, weil auf zwei Geräten geändert wurde, stoppt der automatische Abgleich. Lokale Anhänge sind weder im JSON-Backup noch im Cloud-Datensatz enthalten. Im Demo- und Übungsmodus ist die Cloud gesperrt.
 
-## Fachrichtung wechseln: CNC-Fertigung und 3D-Druck
+## CNC und 3D-Druck in einem Bereich
 
-**Weg:** Fachrichtung wechseln (oben oder in der Seitenleiste)
+**Weg:** Aufträge → Neuer Auftrag → Auftragsart
 
-Eine App mit getrennten Datenbereichen.
+Fräsen, Drehen, CAD und 3D-Druck laufen in einem gemeinsamen Bestand. Es gibt nichts mehr umzuschalten.
 
-1. Fachrichtung wechseln öffnen und CNC-Fertigung oder 3D-Druck wählen.
-2. Neue Aufträge, Maschinen, Werkzeuge, Material und Einstellungen werden im aktiven Bereich gespeichert. Der aktive Bereich steht im Kopf der App.
-3. Vor einem Wechsel die laufende Zeiterfassung stoppen.
-4. Zurückwechseln, um die bisherigen Einträge wiederzusehen.
+1. Beim Auftrag die Leistungen wählen, zum Beispiel CAD und 3D-Druck oder CAM und Fräsen.
+2. Rohling plant die passenden Schritte und nimmt für Druckschritte einen Drucker, für Fräsen und Drehen eine Fräse oder Drehbank.
+3. Maschinen, Material, Kunden und Rechnungen stehen für alle Aufträge gemeinsam zur Verfügung.
 
-**Hinweis:** Vorhandene Daten sind zunächst CNC-Fertigung zugeordnet. Sicherung, Wiederherstellung und Cloud-Abgleich enthalten beide Bereiche gemeinsam. Es sind keine getrennten Benutzerkonten.
+**Hinweis:** Alte Daten mit getrennten Fachrichtungen werden beim ersten Öffnen einmal zusammengeführt. Gleiche Kunden werden nicht doppelt angelegt. Doppelte Nummern bekommen die Endung -3D oder -CNC. Der Stand davor bleibt als Kopie auf dem Gerät. Alte QR-Links funktionieren weiter.
 
 ## Eigene Fotos und Bereichsbilder hinzufügen
 
@@ -560,18 +559,6 @@ Ergänzt ein kleines Vorschaubild anstelle der Standardillustration.
 4. Für ein ganzes Menü Eigenes Bereichsbild aufklappen und dort ein Bild auswählen.
 
 **Hinweis:** Diese verkleinerten Vorschaubilder sind im JSON-Backup und Cloud-Datensatz enthalten. Dateien unter Datei hinzufügen bleiben dagegen separate lokale Anhänge.
-
-## Vorhandene Maschine oder Lagerartikel einer Fachrichtung zuordnen
-
-**Weg:** Lager & Werkzeug → Datensatz → Fachrichtung ändern
-
-Verschiebt einen unverknüpften Eintrag ohne Bestand, Bild oder ID zu ändern.
-
-1. Maschine, Material oder Werkzeug öffnen und Fachrichtung ändern wählen.
-2. Zielbereich und Eintrag prüfen und Verschieben bestätigen.
-3. In die andere Fachrichtung wechseln, um den Eintrag dort weiterzuverwenden.
-
-**Hinweis:** Verknüpfte oder reservierte Einträge werden gesperrt, damit Aufträge und Baugruppen nicht beschädigt werden. Bei gleichen Nummern oder IDs im Ziel wird nicht überschrieben. Alte QR-Links werden anhand der Datensatz-ID aufgelöst.
 
 ## Groben Arbeitsplan und parallele Arbeitsschritte erstellen
 
