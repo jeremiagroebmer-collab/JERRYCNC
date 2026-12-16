@@ -2,6 +2,35 @@
 
 Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
+## Kalender: Urlaub, Termine und der Betrieb auf einen Blick
+
+**Weg:** Menü → Kalender & Chat
+
+Jeder hat einen eigenen Kalender für Urlaub, Krankheit und Termine. Die Ansicht „Betrieb“ zeigt pro Tag, wer da ist, wie viele Stunden jede Maschine belegt ist und – für Chef und Rollen mit Geld-Bereich – was an dem Tag erarbeitet und eingenommen wurde.
+
+1. Kalender & Chat öffnen. Oben zwischen „Mein Kalender“ und „Betrieb“ umschalten, mit den Pfeilen den Monat wechseln.
+2. „Neuer Eintrag“: Art wählen (Urlaub, Krank, Termin, Meeting, Privat), Von/Bis und bei Bedarf Uhrzeiten eintragen.
+3. „Wer sieht das?“ festlegen: Nur ich, Andere sehen nur „belegt“, oder Team sieht den Eintrag. Krank sehen andere immer nur als „Abwesend“.
+4. Auf einen Tag tippen: rechts (am Handy darunter) stehen Termine, wer abwesend ist, Maschinenstunden mit Aufträgen, Geld und was fällig ist.
+5. Vergangene Tage zeigen gebuchte Stunden aus der Zeiterfassung, ab heute die eingeplanten Reststunden freigegebener Aufträge.
+6. „Meine Termine für Handy-Kalender (.ics)“ lädt deine Einträge als Datei für Handy, Outlook oder Google-Kalender.
+
+**Hinweis:** Erarbeitet = gebuchte Stunden × Stundensatz der Buchung (sonst der Maschine). Eingenommen/ausgegeben = bezahlte Buchungen unter Finanzen. Ohne Team-Anmeldung bleibt der Kalender auf diesem Gerät; mit Team-Konto sehen alle denselben Kalender (einmal supabase/team.sql ausführen). Feiertage werden nicht automatisch berücksichtigt.
+
+## Chat und Meeting-Einladungen
+
+**Weg:** Menü → Kalender & Chat → Chat
+
+Ein Betriebs-Chat für alle und Direktnachrichten zwischen zwei Personen. Meetings lädst du direkt aus dem Chat ein; die Einladung landet im Kalender der Gäste, die mit einem Tipp zu- oder absagen.
+
+1. Chat öffnen (am Handy unten „Chat“). Links bzw. oben „Betrieb“ oder eine Person wählen.
+2. Nachricht schreiben, Enter schickt ab (Umschalt+Enter für eine neue Zeile). Auftragsnummern werden automatisch zu Verweisen.
+3. „Meeting einladen“: Titel, Tag, Uhrzeit und Gäste wählen. Überschneidungen (Urlaub, andere Termine) zeigt Rohling sofort an.
+4. Die Einladung erscheint als Karte im Chat und unter Kalender → Einladungen. Zusagen/Absagen schickt automatisch eine kurze Antwort in den Chat.
+5. Rote Zahlen zeigen ungelesene Nachrichten, auch auf der Startseite.
+
+**Hinweis:** Ohne Team-Anmeldung funktioniert der Chat nur auf diesem Gerät (z. B. Werkstatt-Tablet, oben „Ich bin“ wählen). Mit Team-Konto lesen Direktnachrichten nur die zwei Beteiligten, auch der Chef nicht. Nachrichten werden bei geöffnetem Chat alle 10 Sekunden abgerufen.
+
 ## Anmelden, registrieren und Mitarbeiter einladen
 
 **Weg:** Oben rechts → Anmelden · Einstellungen & Daten → Rollen & Nachrichten → Team & Konten

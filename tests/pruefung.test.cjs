@@ -48,7 +48,7 @@ const sw=fs.readFileSync(R('sw.js'),'utf8'),core=new Set(sw.match(/const CORE=\[
 const page=fs.readFileSync(R('index.html'),'utf8');
 const local=[...page.matchAll(/(?:src|href)="((?!https?:)[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)].map(m=>m[1]);
 for(const u of local)assert.ok(core.has(u),'fehlt im Offline-Cache: '+u);
-for(const u of ['app.js?v=20','app.css?v=12'])assert.ok(local.includes(u),'index.html lädt '+u);
+for(const u of ['app.js?v=21','app.css?v=13'])assert.ok(local.includes(u),'index.html lädt '+u);
 // 5 Keine Skripte von fremden Servern: alles liegt unter vendor/
 assert.doesNotMatch(page,/<script[^>]+src="https?:/,'kein Skript von einem CDN');
 for(const f of ['vendor/supabase-js-2.120.0.js','vendor/qrcodejs-1.0.0.min.js','vendor/supabase-js-LICENSE.txt','vendor/qrcodejs-LICENSE.txt'])assert.ok(fs.existsSync(R(f)),f);
