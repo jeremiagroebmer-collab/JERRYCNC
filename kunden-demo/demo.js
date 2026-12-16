@@ -1,5 +1,7 @@
 'use strict';
 (() => {
+  // Ohne Teilname wird der erste Satz der Nachricht zum Auftragstitel, gekürzt an einer Wortgrenze.
+  function shortTitle(text){const t=String(text||'').replace(/\s+/g,' ').trim(),first=(t.match(/^.{8,}?[.!?](?=\s|$)/)||[t])[0];if(first.length<=60)return first.replace(/[.!?]$/,'');const cut=first.slice(0,60),at=cut.lastIndexOf(' ');return (at>30?cut.slice(0,at):cut).replace(/[,;:\-–]+$/,'')+' …'}
   // Übersetzung (i18n.js). Ohne sie bleibt der deutsche Text, {name} wird gefüllt.
   const T=(s,v)=>window.RohLang?RohLang.t(s,v):String(s).replace(/\{(\w+)\}/g,(m,k)=>v&&k in v?v[k]:m);
   const LOC=(window.RohLang&&RohLang.loc)||'de-IT';
@@ -199,7 +201,7 @@
     const serviceOpen=!select.value,serviceKey=select.value||'cad';
     const base0=adviceRequested && serviceKey==='cad' ? adviceSample : tests[serviceKey];
     const message=id('description').value.trim();
-    const title=id('part').value.trim()||(personalized&&serviceKey==='print'?personalized.title:live()?(adviceRequested?'Erstgespräch ohne Zeichnung':message.replace(/\s+/g,' ').slice(0,120)):base0.title);
+    const title=id('part').value.trim()||(personalized&&serviceKey==='print'?personalized.title:live()?(adviceRequested?'Erstgespräch ohne Zeichnung':shortTitle(message)):base0.title);
     const base={...base0,title,desc:message};
     if(kinds[id('kind').value])base.desc=('Art: '+kinds[id('kind').value]+'.'+(base.desc?' ':'')+base.desc);
     if(stl&&select.value==='print')base.desc=base.desc.slice(0,Math.max(0,1900-stl.est.text.length))+'\n\n'+stl.est.text+' Datei: '+String(stl.file).slice(0,60);
@@ -216,7 +218,7 @@
     const mat=(printing||select.value==='cnc')?material.value.trim():'';
     const payload={service:serviceKey,customer_type:id('customer-type').value,name:id('cname').value.trim(),company:id('customer-type').value==='business'?(id('ccompany').value.trim()||null):null,email:id('cemail').value.trim(),phone:id('cphone').value.trim()||null,part:base.title.slice(0,120),description:requestInfo.encodeDetails(base.desc,{qtyOpen,serviceOpen})||null,quantity,material:mat?mat.slice(0,120):null,consent:id('consent').checked};
     if(id('website').value){output.textContent=live()?'Anfrage gesendet.':'Testanfrage erstellt.';return;}
-    if(!live()){render();output.replaceChildren(el('span','Testanfrage erstellt. Es wurde nichts gesendet. '),a);return;}
+    if(!live()){render();const real=button('Jetzt wirklich senden',()=>{const r=[...form.elements.mode].find(x=>x.value==='real');r.checked=true;modeChanged();output.textContent='Bitte noch die Einwilligung bestätigen und dann „Anfrage senden“.';id('consent').focus();},true);output.replaceChildren(el('span','Testanfrage erstellt. Es wurde nichts gesendet. '),a,el('br'),el('span','War das ernst gemeint? '),real);return;}
     send(payload);
   });
   const sendUrl='https://hhtarwvodqiszfmlrtiu.supabase.co/rest/v1/customer_inquiries',sendKey='sb_publishable_v7kFAJdFTvh2n7SiSEcRUQ_FxslVP87';
