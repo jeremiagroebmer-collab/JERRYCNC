@@ -352,7 +352,7 @@ main{min-width:0}
 .invite-code{display:block;font:700 26px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;text-align:center;padding:16px;margin:12px 0;border:2px dashed var(--accent);border-radius:12px;background:var(--accent-soft);color:var(--accent);user-select:all}
 .team-card h3{margin:22px 0 4px;font-size:15px}
 /* ---------- Kalender & Chat ---------- */
-:root{--k-urlaub:#1f7a8c;--k-urlaub-bg:#e3f3f6;--k-krank:#b3475a;--k-krank-bg:#fbe9ec;--k-termin:#9a6a12;--k-termin-bg:#fbf1dc;--k-meeting:#5b4bb7;--k-meeting-bg:#ecebfb;--k-sonstiges:#5d6b75;--k-sonstiges-bg:#eef1f3;--good:#1f7a4d}
+:root{--k-urlaub:#16606e;--k-urlaub-bg:#e3f3f6;--k-krank:#b3475a;--k-krank-bg:#fbe9ec;--k-termin:#7a5208;--k-termin-bg:#fbf1dc;--k-meeting:#5b4bb7;--k-meeting-bg:#ecebfb;--k-sonstiges:#5d6b75;--k-sonstiges-bg:#eef1f3;--good:#1f7a4d}
 [data-theme=dark]{--k-urlaub:#7fd0de;--k-urlaub-bg:#1d3a41;--k-krank:#f2a3b0;--k-krank-bg:#43262c;--k-termin:#f0c56e;--k-termin-bg:#3d3220;--k-meeting:#b8adff;--k-meeting-bg:#2d2a4a;--k-sonstiges:#b5c2ca;--k-sonstiges-bg:#2a3a44;--good:#7fdcaa}
 .k-urlaub{--k:var(--k-urlaub);--kb:var(--k-urlaub-bg)}.k-krank,.k-abwesend{--k:var(--k-krank);--kb:var(--k-krank-bg)}.k-termin,.k-belegt{--k:var(--k-termin);--kb:var(--k-termin-bg)}.k-meeting{--k:var(--k-meeting);--kb:var(--k-meeting-bg)}.k-sonstiges{--k:var(--k-sonstiges);--kb:var(--k-sonstiges-bg)}
 .k-abwesend,.k-belegt{--k:var(--k-sonstiges);--kb:var(--k-sonstiges-bg)}
@@ -568,3 +568,4 @@ main{min-width:0}
 .chat-invite b{display:block;font-size:14px}
 .chat-invite p{margin:4px 0 10px;font-size:13px;color:var(--muted)}
 @media (max-width:760px){.chat-invite{flex:none;width:auto;margin:0;padding:0;background:none;display:flex;align-items:center}.chat-invite b,.chat-invite p{display:none}.chat-invite button{white-space:nowrap;min-height:44px}}
+@media (max-width:760px){details>summary{min-height:44px;padding-top:10px;padding-bottom:10px;box-sizing:border-box}.link-btn{min-height:44px;display:inline-flex;align-items:center}}

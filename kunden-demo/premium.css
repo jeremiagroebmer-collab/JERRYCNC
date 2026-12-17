@@ -283,3 +283,5 @@ footer .footer-links a:hover{color:#fff;text-decoration-color:var(--pm-brass)}
 @media(max-width:740px){header .bar>.brand{order:0}header .bar>.lang-switch{order:1;margin-left:auto}header .bar>.company-nav{order:2;width:100%}}
 @media(max-width:530px){.lang-switch button{min-height:34px;min-width:36px;padding:0 6px}}
 @media print{.lang-switch{display:none}}
+@media (max-width:760px){.footer-links a,.footer-links nav a{display:inline-flex;align-items:center;min-height:44px}.footer-links{gap:0 18px}}
+@media (max-width:760px){.text-link,a.x1-source,a[href^="anfrage.html?leistung"],.k-signed a{display:inline-flex;align-items:center;min-height:44px}details>summary{padding-top:12px;padding-bottom:12px}}
