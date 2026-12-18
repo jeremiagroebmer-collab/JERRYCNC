@@ -49,6 +49,20 @@ Jeder im Betrieb kann ein eigenes Konto haben. Der Chef erstellt einen Einladung
 
 **Hinweis:** Damit Registrieren und der Chat funktionieren, müssen einmal supabase/konten.sql und danach supabase/team.sql in Supabase ausgeführt und das Registrieren in Supabase eingeschaltet sein. Wer ein Konto im Betrieb hat, kann technisch den ganzen Datenstand laden; die Rolle steuert nur die Anzeige. Kunden haben getrennte Konten auf der Kundenseite und sehen nur ihre eigenen Anfragen.
 
+## Mitteilungen aufs Handy (Push)
+
+**Weg:** Kalender & Chat → Chat → Mitteilungen einschalten
+
+Rohling meldet sich am Handy, auch wenn die App geschlossen ist: bei neuen Chat-Nachrichten, Meeting-Einladungen und für den Chef bei neuen Kundenanfragen und neuen Mitarbeitern.
+
+1. iPhone: Rohling zuerst in Safari öffnen, unten auf Teilen tippen → „Zum Home-Bildschirm“. Danach Rohling immer über das neue Symbol öffnen und dort anmelden (iOS 16.4 oder neuer).
+2. Android: Rohling in Chrome öffnen, oben rechts ⋮ → „App installieren“. Mitteilungen gehen auch im normalen Chrome.
+3. Angemeldet im Chat auf „Mitteilungen einschalten“ tippen und die Frage des Handys mit „Erlauben“ beantworten. Rohling schickt gleich eine Testmitteilung.
+4. Ein Tipp auf die Mitteilung öffnet Rohling direkt im Chat (bei Kundenanfragen bei den Aufträgen).
+5. Ausschalten oder nochmal testen: im Chat auf „Mitteilungen an“ tippen.
+
+**Hinweis:** Das gilt pro Gerät: Wer Handy und PC nutzt, schaltet es auf beiden ein. Deine eigenen Nachrichten melden sich bei dir nicht. Der Inhalt der Mitteilung ist verschlüsselt; Apple und Google leiten sie nur weiter. Ton und Anzeige stellst du in den Handy-Einstellungen bei Rohling ein. Steht „Mitteilungen gesperrt“, wurde einmal „Nicht erlauben“ gewählt: dann in den Handy-Einstellungen bei Rohling (Android: in Chrome bei den Website-Einstellungen) wieder erlauben.
+
 ## Rollen: wer was sieht und welche Nachrichten bekommt
 
 **Weg:** Menü → Einstellungen & Daten → Rollen & Nachrichten
