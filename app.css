@@ -578,3 +578,9 @@ main{min-width:0}
 .app-pull[data-state="loading"] img{animation:app-pull-turn .8s linear infinite}
 @keyframes app-pull-turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.app-pull{transition:none}.app-pull[data-state="loading"] img{animation:none}}
+/* Profilbild-Ausschnitt */
+.av-crop{position:relative;margin:14px auto 10px;overflow:hidden;border-radius:18px;background:#0b1220;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;max-width:100%}
+.av-crop:active{cursor:grabbing}.av-crop:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.av-crop img{position:absolute;left:0;top:0;max-width:none!important;max-height:none!important;pointer-events:none;will-change:transform}
+.av-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px #000a;outline:2px solid #ffffffcc;outline-offset:-2px;pointer-events:none}
+.av-zoom{display:flex;align-items:center;gap:12px;max-width:260px;margin:0 auto 4px;font-weight:600}.av-zoom input{flex:1;min-height:44px;accent-color:var(--accent)}
