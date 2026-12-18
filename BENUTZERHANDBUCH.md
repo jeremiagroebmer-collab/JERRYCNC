@@ -60,6 +60,7 @@ Rohling meldet sich am Handy, auch wenn die App geschlossen ist: bei neuen Chat-
 3. Angemeldet im Chat auf „Mitteilungen einschalten“ tippen und die Frage des Handys mit „Erlauben“ beantworten. Rohling schickt gleich eine Testmitteilung.
 4. Ein Tipp auf die Mitteilung öffnet Rohling direkt im Chat (bei Kundenanfragen bei den Aufträgen).
 5. Ausschalten oder nochmal testen: im Chat auf „Mitteilungen an“ tippen.
+6. Neu laden in der App vom Home-Bildschirm: ganz oben auf einer Seite nach unten ziehen und loslassen, oder Profil (Kreis oben rechts) → „App neu laden“. Neue Versionen lädt Rohling beim Öffnen von selbst.
 
 **Hinweis:** Das gilt pro Gerät: Wer Handy und PC nutzt, schaltet es auf beiden ein. Deine eigenen Nachrichten melden sich bei dir nicht. Der Inhalt der Mitteilung ist verschlüsselt; Apple und Google leiten sie nur weiter. Ton und Anzeige stellst du in den Handy-Einstellungen bei Rohling ein. Steht „Mitteilungen gesperrt“, wurde einmal „Nicht erlauben“ gewählt: dann in den Handy-Einstellungen bei Rohling (Android: in Chrome bei den Website-Einstellungen) wieder erlauben.
 
