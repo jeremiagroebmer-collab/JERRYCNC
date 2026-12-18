@@ -839,8 +839,36 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else if(d.presToggle){const v=!presenceVisible();try{if(v)localStorage.removeItem('cncos_presence_hidden');else localStorage.setItem('cncos_presence_hidden','1')}catch(_){}toast(v?'Andere sehen jetzt, wenn du online bist.':'Du bist unsichtbar: niemand sieht, ob oder wann du online warst.');if(teamOnline())presencePing();render()}
   else if(d.chatCh){const t=$('chatText');if(t)chatDraft[chatChannel]=t.value;typingClear();typing.list=[];chatChannel=d.chatCh;try{localStorage.setItem('cncos_chat_channel',chatChannel)}catch(_){}render()}
   }catch(err){b.disabled=false;toast(teamOnline()?authError(err):String(err&&err.message||err))}});
-document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='chatForm')return;e.preventDefault();const t=$('chatText'),btn=e.target.querySelector('button[type=submit]');if(!t||!t.value.trim())return;const text=t.value;btn.disabled=true;
+document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='chatForm')return;e.preventDefault();chatSuggestClose();const t=$('chatText'),btn=e.target.querySelector('button[type=submit]');if(!t||!t.value.trim())return;const text=t.value;btn.disabled=true;
   try{await teamSend(chatChannel,text);typing.sentAt=0;typingDemo(chatChannel);t.value='';chatDraft[chatChannel]='';chatGrow(t);chatLogUpdate();const log=$('chatLog');if(log)log.scrollTop=log.scrollHeight;nav()}catch(err){toast(teamOnline()?authError(err):String(err&&err.message||err))}finally{btn.disabled=false;t.focus()}});
+// Vorschläge beim Tippen im Chat: Aufträge (Nummer, Teil, Kunde), Werkzeuge, Material, mit @ Kollegen
+let chatSug={list:[],i:0,from:0,to:0};
+function chatSuggestFind(word){const q=word.toLowerCase(),out=[];if(!q)return out;
+ if(q[0]==='@'){const n=q.slice(1),me=teamMe().id;return teamMembers().filter(m=>m.id!==me&&m.name.toLowerCase().includes(n)).slice(0,6).map(m=>({k:'person',ins:'@'+m.name+' ',main:m.name,sub:m.role||'Kollege',id:m.id}))}
+ if(q.length<2)return out;
+ const has=(v,min)=>{v=String(v||'').toLowerCase();return v&&(v.startsWith(q)||(q.length>=min&&v.includes(q)))};
+ const ords=(db.orders||[]).filter(o=>o.number&&(has(o.number,2)||has(o.title,3)||has(o.customer,3)));
+ ords.sort((a,b)=>(isOpenOrder(b)?1:0)-(isOpenOrder(a)?1:0)||(String(b.number).toLowerCase().startsWith(q)?1:0)-(String(a.number).toLowerCase().startsWith(q)?1:0)||String(b.number).localeCompare(String(a.number)));
+ ords.slice(0,5).forEach(o=>out.push({k:'order',ins:o.number+' ',main:o.number,sub:[o.title,o.customer,o.status].filter(Boolean).join(' · ')}));
+ if(q.length>=3){(db.tools||[]).filter(t=>has(t.title||t.name,3)||has(t.number,3)).slice(0,3).forEach(t=>out.push({k:'tool',ins:(t.title||t.name)+' ',main:t.title||t.name,sub:'Werkzeug'+(t.number?' · '+t.number:'')}));
+  (db.materials||[]).filter(m=>has(m.title||m.name,3)||has(m.number,3)).slice(0,3).forEach(m=>out.push({k:'mat',ins:(m.title||m.name)+' ',main:m.title||m.name,sub:'Material'+(m.number?' · '+m.number:'')}))}
+ return out.slice(0,8)}
+function chatSuggestClose(){chatSug.list=[];const b=$('chatSuggest');if(b)b.remove();const t=$('chatText');if(t){t.removeAttribute('aria-activedescendant');t.setAttribute('aria-expanded','false')}}
+function chatSuggestShow(t){const pos=t.selectionStart||0,before=t.value.slice(0,pos),m=before.match(/(^|\s)(@?[^\s@]*)$/),word=m?m[2]:'';
+ const list=word?chatSuggestFind(word):[];if(!list.length){chatSuggestClose();return}
+ chatSug={list,i:0,from:pos-word.length,to:pos};const ic={order:'clipboard-list',tool:'endmill',mat:'material',person:'users'};
+ let b=$('chatSuggest');if(!b){b=document.createElement('div');b.id='chatSuggest';b.className='chat-suggest';b.setAttribute('role','listbox');b.setAttribute('aria-label','Vorschläge');t.form.append(b)}
+ b.innerHTML='<div class="chat-suggest-head">Vorschläge<span>Tippen oder Enter</span></div>'+list.map((x,i)=>'<button type="button" role="option" id="chatSug'+i+'" class="chat-sug'+(i===0?' on':'')+'" aria-selected="'+(i===0)+'" data-chat-sug="'+i+'"><span class="chat-sug-ico k-'+x.k+'">'+(x.k==='person'?avatar(x.id,x.main):iconSvg(ic[x.k],16))+'</span><span class="chat-sug-txt"><b>'+esc(x.main)+'</b><small>'+esc(x.sub)+'</small></span></button>').join('');
+ t.setAttribute('aria-expanded','true');t.setAttribute('aria-activedescendant','chatSug0')}
+function chatSuggestPick(i){const t=$('chatText'),x=chatSug.list[i];if(!t||!x)return;t.value=t.value.slice(0,chatSug.from)+x.ins+t.value.slice(chatSug.to);const c=chatSug.from+x.ins.length;chatSuggestClose();t.focus();t.setSelectionRange(c,c);chatDraft[chatChannel]=t.value;chatGrow(t)}
+function chatSuggestMove(d){const n=chatSug.list.length;if(!n)return;chatSug.i=(chatSug.i+d+n)%n;document.querySelectorAll('#chatSuggest .chat-sug').forEach((b,i)=>{b.classList.toggle('on',i===chatSug.i);b.setAttribute('aria-selected',String(i===chatSug.i))});const t=$('chatText');if(t)t.setAttribute('aria-activedescendant','chatSug'+chatSug.i);$('chatSug'+chatSug.i)?.scrollIntoView({block:'nearest'})}
+document.addEventListener('keydown',e=>{if(!e.target||e.target.id!=='chatText'||!chatSug.list.length||e.isComposing)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();chatSuggestMove(e.key==='ArrowDown'?1:-1)}
+ else if((e.key==='Enter'&&!e.shiftKey)||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();chatSuggestPick(chatSug.i)}
+ else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();chatSuggestClose()}},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-chat-sug]');if(b){e.preventDefault();chatSuggestPick(+b.dataset.chatSug);return}if(chatSug.list.length&&!(e.target.closest&&e.target.closest('#chatSuggest,#chatText')))chatSuggestClose()});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='chatText')chatSuggestShow(e.target)});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='chatText')chatSuggestShow(e.target)});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='chatText'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form?.requestSubmit()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='chatText'){chatGrow(e.target);chatDraft[chatChannel]=e.target.value;if(e.target.value.trim())typingNotify();else typingClear()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.chatWho){try{localStorage.setItem('cncos_last_employee',e.target.value)}catch(_){}chatChannel='team';render()}});

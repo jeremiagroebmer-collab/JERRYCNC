@@ -25,11 +25,12 @@ Ein Betriebs-Chat für alle und Direktnachrichten zwischen zwei Personen. Meetin
 
 1. Chat öffnen (am Handy unten „Chat“). Links bzw. oben „Betrieb“ oder eine Person wählen.
 2. Nachricht schreiben, Enter schickt ab (Umschalt+Enter für eine neue Zeile). Auftragsnummern werden automatisch zu Verweisen.
-3. „Meeting einladen“: Titel, Tag, Uhrzeit und Gäste wählen. Überschneidungen (Urlaub, andere Termine) zeigt Rohling sofort an.
-4. Die Einladung erscheint als Karte im Chat und unter Kalender → Einladungen. Zusagen/Absagen schickt automatisch eine kurze Antwort in den Chat.
-5. Rote Zahlen zeigen ungelesene Nachrichten, auch auf der Startseite.
-6. Ein grüner Punkt am Bild zeigt, wer gerade online ist; sonst steht dort „aktiv vor 25 Min.“ oder „im Urlaub“. Mit „Online sichtbar / Unsichtbar“ oben entscheidest du selbst, ob andere das bei dir sehen.
-7. Während jemand tippt, steht unter den Nachrichten „Anna schreibt …“. Der Text selbst wird dabei nicht übertragen, erst beim Absenden.
+3. Beim Tippen schlägt Rohling passende Aufträge (Nummer, Teil oder Kunde, z. B. „CNC“ oder „Flansch“), Werkzeuge und Material vor; mit „@“ die Kollegen. Antippen oder Enter fügt den Vorschlag ein, Esc schließt die Liste.
+4. „Meeting einladen“: Titel, Tag, Uhrzeit und Gäste wählen. Überschneidungen (Urlaub, andere Termine) zeigt Rohling sofort an.
+5. Die Einladung erscheint als Karte im Chat und unter Kalender → Einladungen. Zusagen/Absagen schickt automatisch eine kurze Antwort in den Chat.
+6. Rote Zahlen zeigen ungelesene Nachrichten, auch auf der Startseite.
+7. Ein grüner Punkt am Bild zeigt, wer gerade online ist; sonst steht dort „aktiv vor 25 Min.“ oder „im Urlaub“. Mit „Online sichtbar / Unsichtbar“ oben entscheidest du selbst, ob andere das bei dir sehen.
+8. Während jemand tippt, steht unter den Nachrichten „Anna schreibt …“. Der Text selbst wird dabei nicht übertragen, erst beim Absenden.
 
 **Hinweis:** Ohne Team-Anmeldung funktioniert der Chat nur auf diesem Gerät (z. B. Werkstatt-Tablet, oben „Ich bin“ wählen). Mit Team-Konto lesen Direktnachrichten nur die zwei Beteiligten, auch der Chef nicht. Konten mit der Berechtigung „nur lesen“ (viewer) können im Chat nur mitlesen und keine Meetings einladen. Nachrichten werden bei geöffnetem Chat alle 10 Sekunden abgerufen.
 

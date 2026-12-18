@@ -546,3 +546,47 @@ dialog .icon-button[data-action-close]:focus-visible,#closeGlobalSearch:focus-vi
 :root[data-theme=dark] dialog{background:#10261f!important;border-color:var(--line)!important}
 :root[data-theme=dark] .practice-coach.demo-strip{background:linear-gradient(100deg,#1d4436,#122a22 70%)}
 :root[data-theme=dark] #sidebar .navbtn.active,:root[data-theme=dark] nav.bottom button.active strong{color:#d7f694}
+/* Chat: Vorschläge beim Tippen */
+.chat-form{position:relative}
+.chat-suggest{position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);z-index:30;max-height:min(320px,46vh);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 24px 50px -24px #0d262088,0 6px 16px -10px #0d262055;animation:dlgIn .18s var(--sm-ease,ease) both}
+:root[data-theme=dark] .chat-suggest{background:#10261f;box-shadow:0 24px 50px -20px #000}
+.chat-suggest-head{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 4px;font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chat-suggest-head span{font-weight:500;letter-spacing:0;text-transform:none}
+.chat-sug{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:11px;padding:8px 10px;color:var(--ink);cursor:pointer;min-height:48px}
+.chat-sug.on,.chat-sug:hover{background:var(--accent-soft)}
+.chat-sug-ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent)}
+.chat-sug-ico .avatar{width:32px;height:32px;font-size:12px}
+.chat-sug-ico.k-person{background:transparent}
+.chat-sug-txt{min-width:0;display:flex;flex-direction:column}
+.chat-sug-txt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-sug-txt small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.chat-suggest-head span{display:none}}
+.chat-form .chat-sug .chat-sug-ico{display:grid!important}
+.chat-form .chat-sug .chat-sug-txt{display:flex!important}
+.chat-form .chat-sug .chat-sug-ico .avatar{display:grid!important;place-items:center}
+.chat-form .chat-sug{min-height:48px}
+/* ===== Kalender: ruhiger, edler, im Smaragd-Stil ===== */
+html body #app .cal-kpi{border:1px solid var(--line)!important;border-left-width:1px!important;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+html body #app .cal-kpi::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--accent);opacity:.75}
+html body #app .cal-kpi.warn{background:linear-gradient(150deg,var(--warning-bg),var(--surface) 80%)!important;border-color:color-mix(in srgb,var(--warning) 40%,var(--line))!important}
+html body #app .cal-kpi.warn::before{background:var(--warning)}
+html body #app .cal-kpi small{text-transform:uppercase;letter-spacing:.07em;font-size:11px}
+html body #app .cal-kpi b{font-size:24px;letter-spacing:-.02em}
+.cal-invites{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))!important;background:linear-gradient(120deg,var(--accent-soft),var(--surface) 60%)!important;border-radius:18px!important;box-shadow:var(--shadow)}
+.cal-month h2{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:28px;letter-spacing:0}
+.cal-month button{border-radius:50%!important;width:40px;height:40px;min-height:40px!important;padding:0!important;display:inline-grid;place-items:center}
+.cal-grid{border-radius:20px!important;box-shadow:var(--shadow);border-color:var(--line)!important}
+.cal-wd span{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface-2) 60%,var(--surface));font-size:11px;letter-spacing:.09em;text-align:center;padding:10px 6px}
+.cal-wd span:nth-child(n+6){color:color-mix(in srgb,var(--accent) 70%,var(--muted))}
+.cal-day{border-color:color-mix(in srgb,var(--line) 65%,transparent)!important;transition:background .2s}
+.cal-day.we{background:color-mix(in srgb,var(--surface-2) 55%,var(--surface))}
+.cal-day:hover{background:color-mix(in srgb,var(--accent-soft) 70%,var(--surface))}
+.cal-day.today{background:linear-gradient(160deg,var(--accent-soft),transparent 75%)}
+.cal-day.today .cal-d{background:linear-gradient(160deg,#2b6b54,#123a2f)!important;color:#fff!important;box-shadow:0 4px 12px -4px #123a2f99}
+:root[data-theme=dark] .cal-day.today .cal-d{background:linear-gradient(160deg,#b4f0d2,#6fcfa6)!important;color:#062018!important;box-shadow:0 0 0 4px #9af0c626}
+.cal-day.sel{box-shadow:inset 0 0 0 2px var(--accent)!important;border-radius:4px}
+.cal-d{font-weight:700;transition:background .2s}
+.cal-chip{border-radius:7px!important;border-left-width:3px;font-weight:600;padding:3px 7px!important;box-shadow:0 1px 0 #ffffff40 inset}
+.cal-panel{border-radius:20px!important;box-shadow:var(--shadow)}
+.cal-panel .eyebrow{color:var(--accent)}
+@media(max-width:600px){.cal-month h2{font-size:24px;min-width:0}.cal-wd span{padding:8px 2px}.cal-grid{border-radius:16px!important}html body #app .cal-kpi b{font-size:21px}}
