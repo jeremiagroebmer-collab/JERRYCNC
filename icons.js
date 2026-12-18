@@ -59,6 +59,9 @@ const P={
 'exclaim':["<path d='M12 5v9m0 4.5h.01'/>",''],
 'dots':["<path d='M6 12h.01M12 12h.01M18 12h.01'/>",''],
 'minus':["<path d='M6 12h12'/>",''],
+'camera':["<path d='M4 8h3l2-3h6l2 3h3v11H4Z'/><circle cx='12' cy='13' r='3.5'/>","<circle class='t' cx='12' cy='13' r='3.5'/>"],
+'sun':["<circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/>","<circle class='t' cx='12' cy='12' r='4'/>"],
+'moon':["<path d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z'/>","<path class='t' d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z'/>"],
 'tilde':["<path d='M5 13c2-3 4-3 7-1s5 2 7-1'/>",'']
 };
 const names=()=>Object.keys(P);
