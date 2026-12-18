@@ -16,7 +16,7 @@ const glidePos={};
 const NUM=/^([^\d+-]*?)([+-]?\d{1,3}(?:\.\d{3})+|[+-]?\d+)(,\d+)?(\s?(?:€|%|h|Std\.?|Stk\.?|kg|m|min|Tage?)?)$/;
 function countUp(root){
  const els=[];
- for(const el of root.querySelectorAll('b,strong,.timer-value,.ch-big')){
+ for(const el of root.querySelectorAll('b,strong,.timer-value,.ch-big,.ck-g-pct')){
   if(el.children.length||els.length>=24)continue;
   const t=(el.textContent||'').trim();const m=t.match(NUM);if(!m)continue;
   if(parseFloat(getComputedStyle(el).fontSize)<18)continue;
@@ -50,6 +50,12 @@ function grow(root){
   }
   for(const c of svg.querySelectorAll('circle'))c.classList.add('mv-fade');
  }
+ for(const p of root.querySelectorAll('svg.ck-area .ck-line,svg.ck-spark path,svg.ck-gauge .ck-g-val')){let L=0;try{L=p.getTotalLength()}catch(e){}if(!L)continue;
+  p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1) .15s';p.style.strokeDashoffset='0';
+  setTimeout(()=>{if(p.isConnected){p.style.strokeDasharray='';p.style.strokeDashoffset='';p.style.transition=''}},1400)}
+ for(const f of root.querySelectorAll('svg.ck-area .ck-fill,svg.ck-area .ck-dot,svg.ck-spark circle'))f.classList.add('mv-fade-late');
+ for(const c of root.querySelectorAll('.ck-col i')){c.classList.add('mv-grow-y');c.style.animationDelay=(150+Math.min(i++,20)*55)+'ms'}
+ for(const b of root.querySelectorAll('.ck-bar>i,.ck-seg')){b.classList.add('mv-grow-x');b.style.animationDelay='250ms'}
  for(const b of root.querySelectorAll('.stat-bar-track>div,.wp-bar>i,.forecast-bar>i,.load-bar>i')){b.classList.add('mv-grow-x');b.style.animationDelay=Math.min(i++,20)*28+'ms'}
 }
 
@@ -58,7 +64,7 @@ function enter(app){
  const kids=[...app.children].filter(k=>k.nodeType===1);
  kids.forEach((k,n)=>k.style.setProperty('--mv-i',String(Math.min(n,8))));
  // Karten in Rastern einzeln staffeln
- let n=0;for(const g of app.querySelectorAll('.overview-numbers>*,.compact-stats>*,.analytics-metrics>*,.wp-cards>*,.dashboard-columns>*,.guide-links>*'))g.style.setProperty('--mv-j',String(Math.min(n++,10)));
+ let n=0;for(const g of app.querySelectorAll('.ck-grid-top>*,.ck-grid-mini>*,.ck-grid-kpi>*,.ck-grid-fin>*,.overview-numbers>*,.compact-stats>*,.analytics-metrics>*,.wp-cards>*,.dashboard-columns>*,.guide-links>*'))g.style.setProperty('--mv-j',String(Math.min(n++,10)));
  app.classList.remove('mv-in');void app.offsetWidth;app.classList.add('mv-in');
  clearTimeout(timer);timer=setTimeout(()=>app.classList.remove('mv-in'),1100);
 }
