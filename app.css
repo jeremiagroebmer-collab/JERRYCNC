@@ -595,3 +595,5 @@ main{min-width:0}
 .toast-undo:hover{background:#ffffff33}.toast-undo:disabled{opacity:.5}
 .toast-undo svg{width:16px;height:16px}
 @media (prefers-reduced-motion:reduce){#undoBtn.undo-btn{animation:none}}
+.avatar.has-img{overflow:hidden;padding:0;background:var(--surface,#fff)}
+.avatar.has-img img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
