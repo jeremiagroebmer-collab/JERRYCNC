@@ -487,3 +487,41 @@ html body #app .guide-group .guide-links>button:hover{border-color:color-mix(in 
 .set-links{margin-bottom:8px}
 .danger-text{color:var(--danger)!important}
 @media(max-width:600px){.set-grid{grid-template-columns:1fr;gap:12px}.set-card .actions>button,.set-links>button{flex:1 1 100%}}
+/* ===== Feinschliff: Overlays und Optik ===== */
+/* Demo-Hinweis: schmale Leiste statt großer Karte */
+.practice-coach.demo-strip{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px 12px 10px 16px;margin:0 0 18px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;background:linear-gradient(100deg,var(--accent-soft),var(--surface) 70%);box-shadow:none}
+.demo-strip details{flex:1 1 260px;min-width:0}
+.demo-strip summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:32px;flex-wrap:wrap}
+.demo-strip summary::-webkit-details-marker{display:none}
+.demo-strip summary b{font-size:14px}
+.demo-strip .demo-sub{color:var(--muted);font-size:13px}
+.demo-strip summary::after{content:none!important;display:none}
+.demo-strip details p{margin:6px 0 2px;font-size:13px;color:var(--muted)}
+.demo-dot{width:8px;height:8px;border-radius:50%;background:var(--sm-brass,#c8a272);box-shadow:0 0 0 4px color-mix(in srgb,var(--sm-brass,#c8a272) 25%,transparent);flex:none}
+.demo-strip .stack-actions{display:flex;gap:6px;margin:0;flex-wrap:nowrap}
+.demo-strip .stack-actions button{white-space:nowrap;min-height:34px!important;padding:6px 12px!important;font-size:12.5px!important;border-radius:10px!important;width:auto!important}
+@media(max-width:600px){.practice-coach.demo-strip{padding:8px 10px 8px 12px;margin-bottom:12px}.demo-strip .demo-sub{display:none}.demo-strip details{flex:1 1 auto}.demo-strip .stack-actions button{padding:6px 10px!important}}
+/* Fenster: weich auftauchen, Smaragd-Hintergrund, klare Schließen-Knöpfe */
+dialog[open]{animation:dlgIn .32s var(--sm-ease,ease) both;box-shadow:0 1px 0 #ffffff80 inset,0 40px 80px -30px #0d262080,0 10px 30px -18px #0d262055!important;border-color:color-mix(in srgb,var(--line) 80%,transparent)!important}
+dialog[open]::backdrop{background:radial-gradient(900px 600px at 50% 30%,#123a2f55,#0a1f1a99);-webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2);animation:dlgFade .25s ease both}
+:root[data-theme=dark] dialog[open]{box-shadow:0 40px 90px -30px #000e!important}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes dlgFade{from{opacity:0}}
+dialog .icon-button[data-action-close],#closeGlobalSearch{display:inline-grid;place-items:center;border-radius:12px;transition:background .2s,transform .2s}
+dialog .icon-button[data-action-close]:hover,#closeGlobalSearch:hover{background:var(--accent-soft);transform:rotate(90deg)}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)!important}
+/* Kennzahlen bei Aufträgen & Co.: gleicher Kartenstil wie überall */
+.money-hero>div{border-top-width:1px!important;border-radius:18px!important;box-shadow:var(--shadow);background:var(--surface)!important}
+.money-hero>div:first-child{background:linear-gradient(150deg,var(--accent-soft),var(--surface) 75%)!important}
+/* Wörter nicht mitten drin abschneiden */
+html body #app .guide-links b,.tool-tile b{overflow-wrap:break-word;word-break:normal;-webkit-hyphens:auto;hyphens:auto}
+/* Profil-Menü: wie ein Overlay aus dem Smaragd-Stil */
+.profile-menu{border-radius:18px!important;box-shadow:0 30px 60px -28px #0d262088,0 8px 20px -14px #0d262055!important;animation:dlgIn .22s var(--sm-ease,ease) both;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.profile-action{border-radius:12px!important;transition:background .15s}
+.profile-action:hover{background:var(--accent-soft)!important}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,.profile-menu{animation:none}}
+.practice-coach.demo-strip{border-left-width:1px!important}
+dialog .icon-button[data-action-close]:focus,#closeGlobalSearch:focus{outline:none!important;box-shadow:none!important}
+dialog .icon-button[data-action-close]:focus-visible,#closeGlobalSearch:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)!important}
