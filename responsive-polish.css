@@ -411,3 +411,20 @@ main{max-width:1880px}
 @media(max-width:700px){.wp-table .wp-place{min-height:36px;display:inline-flex;align-items:center}}
 .wp-cols:not([open]) .wp-colgrid,.wp-cols:not([open])>button{display:none}
 .compact-row>span:not(.record-thumb):not(.compact-status){flex:1}.compact-row>span:not(.record-thumb):not(.compact-status)>b,.compact-row>span:not(.record-thumb):not(.compact-status)>small{display:block}.compact-row>span:not(.record-thumb):not(.compact-status)>small{margin-top:3px;color:var(--muted)}
+/* Handy: obere Leiste in einer Zeile (Logo, Zurück, Werkzeuge, Konto) statt zwei */
+@media(max-width:600px){
+html body>header{flex-wrap:nowrap!important;min-height:0!important;padding:8px 12px!important;padding-top:calc(8px + env(safe-area-inset-top))!important;gap:6px!important}
+html body>header .brand{flex:none;gap:0}html body>header .brand-mark{width:32px;height:32px}
+html body>header .brand-name{display:none!important}
+html body>header .navtools{margin-left:2px;margin-right:0;gap:4px;flex:none}
+html body>header .navtools button{min-width:40px;min-height:40px;height:40px;width:40px;padding:0;border-radius:12px}
+html body>header .navtools .navlabel{display:none}
+html body>header .header-tools{margin-left:auto;gap:4px;flex:none}
+html body>header .header-search,html body>header .header-tools .icon-button{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:12px}
+html body>header .cloud-status{flex:none;max-width:none;margin:0;padding:0}
+html body>header .cloud-status>button{padding:8px 11px!important;font-size:.8125rem!important;min-height:40px;border-radius:12px!important;white-space:nowrap}
+html body>header .profile-trigger{width:40px;height:40px}
+}
+@media(max-width:380px){html body>header{padding-inline:10px!important;gap:4px!important}html body>header .header-tools{gap:3px}html body>header .header-search,html body>header .header-tools .icon-button,html body>header .navtools button{width:37px;min-width:37px;height:38px;min-height:38px}html body>header .cloud-status>button{padding:8px 9px!important}}
+@media(max-width:340px){html body>header .brand{display:none}html body>header{padding-inline:8px!important;gap:3px!important}html body>header .header-tools{gap:2px}html body>header .header-search,html body>header .header-tools .icon-button,html body>header .navtools button{width:34px;min-width:34px}html body>header .cloud-status>button{padding:8px 7px!important;font-size:.75rem!important}}
+@media(max-width:600px){#inquiryCard>.section-title,.team-card>.section-title{flex-direction:column;align-items:stretch;gap:12px}#inquiryCard>.section-title .actions,.team-card>.section-title .actions{display:flex;flex-wrap:nowrap;gap:8px;width:100%}#inquiryCard>.section-title .actions>button,.team-card>.section-title .actions>button{flex:1 1 0;min-width:0;justify-content:center;white-space:normal}}
