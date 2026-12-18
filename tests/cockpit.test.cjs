@@ -37,3 +37,9 @@ assert.ok(h.includes('ck-gauge')&&h.includes('ck-area'));
 assert.ok(!C.html(c,{esc,money,name:'',hour:20,dateLabel:'',todo:[],groups:[],canMoney:false,actions:''}).includes('Monatsziel'),'ohne Geld-Recht kein Umsatz');
 assert.ok(C.financeHtml(f,{esc,money}).includes('Feste Kosten nach Art'));
 console.log('cockpit ok');
+// Kurz-Statistik je Bereich
+{const st=C.areaStats('resources',{materials:[{qty:2,min:5,cost:10,reserved:1,title:'A'}],tools:[{qty:1,min:0,cost:100}],purchasing:[{status:'Bestellt',due:'2026-12-01',amount:50}]},today);
+assert.strictEqual(st.length,4);assert.strictEqual(st[0].value.money,120);assert.strictEqual(st[1].value.n,1);assert.strictEqual(st[1].tone,'warn');assert.ok(/überfällig seit/.test(st[3].note));
+for(const k of ['production','files','office','admin'])assert.strictEqual(C.areaStats(k,{},today,{}).length,4,k+' hat 4 Kacheln');
+assert.strictEqual(C.areaStats('admin',{},today,{}).find(t=>t.label==='Letzte Sicherung').value.text,'noch nie');
+assert.ok(C.stripHtml(st,{esc,money}).includes('ck-strip'));console.log('areas ok')}

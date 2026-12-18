@@ -136,7 +136,73 @@ function financeHtml(f,ctx){
   '<article class="ck-card"><div class="ck-card-head"><div><div class="ck-label">Feste Kosten nach Art</div><div class="ck-note">wiederkehrende Ausgaben, auf den Monat gerechnet</div></div></div>'+(tot?'<div class="ck-ring-wrap">'+ring+'<ul class="ck-ring-list">'+f.parts.map((p,i)=>'<li><i class="r'+i+'"></i><span>'+e(p[0])+'</span><b>'+m(p[1])+'</b></li>').join('')+'</ul></div>':'<p class="ck-empty">Noch keine wiederkehrenden Ausgaben eingetragen.</p>')+'</article></div></section>';
 }
 
-const api={compute,financeCompute,html,financeHtml,_months:months};
+
+// ---------- Kurz-Statistik je Bereich ----------
+// Jede Kachel: {icon,label,value,note,viz,tone,attr}; viz: {t:'spark',v:[...]}|{t:'bar',p:0..1}|{t:'seg',v:[[wert,klasse]...]}
+function weekly(items,dayOf,today,n,val){const out=[];for(let i=n-1;i>=0;i--){const to=addDays(today,-7*i),from=addDays(to,-6);out.push(items.filter(x=>{const d=dayOf(x);return d>=from&&d<=to}).reduce((s,x)=>s+(val?val(x):1),0))}return out}
+const lowStock=x=>x&&x.qty!==''&&x.qty!=null&&Number.isFinite(+x.qty)&&num(x.min)>0&&num(x.qty)<num(x.min);
+const fmtDay=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.':'';
+const OPEN_BUY=x=>!['Erhalten','Geliefert','Eingegangen','Storniert','Abgeschlossen'].includes(x.status);
+function areaStats(kind,db,today,extra={}){
+ today=day(today);const L=k=>list(db&&db[k]);const T=[];
+ if(kind==='resources'){
+  const mats=L('materials'),tools=L('tools'),mv=mats.reduce((s,x)=>s+num(x.qty)*num(x.cost),0),tv=tools.reduce((s,x)=>s+num(x.qty)*num(x.cost),0);
+  const low=[...mats,...tools].filter(lowStock),items=mats.length+tools.length;
+  const q=mats.reduce((s,x)=>s+num(x.qty),0),r=mats.reduce((s,x)=>s+num(x.reserved),0);
+  const buy=L('purchasing').filter(OPEN_BUY).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
+  T.push({icon:'box',label:'Lagerwert',value:{money:mv+tv},note:'Material '+Math.round(mv).toLocaleString('de-DE')+' € · Werkzeug '+Math.round(tv).toLocaleString('de-DE')+' €',viz:{t:'seg',v:[[mv,'s0'],[tv,'s3']]}});
+  T.push({icon:'alert',label:'Unter Mindestbestand',value:{n:low.length},note:low.length?low.slice(0,2).map(x=>String(x.title||'').replace(/^DEMO\s+/i,'')).join(', ')+(low.length>2?' …':''):'alles ausreichend da',viz:{t:'bar',p:items?low.length/items:0},tone:low.length?'warn':'ok',attr:'data-nav="materials"'});
+  T.push({icon:'lock',label:'Für Aufträge reserviert',value:{pct:q?r/q:0},note:Math.round(r)+' von '+Math.round(q)+' Einheiten Material',viz:{t:'bar',p:q?r/q:0}});
+  T.push({icon:'truck',label:'Offene Bestellungen',value:{n:buy.length},note:buy.length?(buy[0].due&&day(buy[0].due)<today?'Lieferung überfällig seit '+fmtDay(day(buy[0].due)):'nächste Lieferung '+(buy[0].due?'am '+fmtDay(day(buy[0].due)):'ohne Termin')):'nichts bestellt',tone:buy.some(x=>x.due&&day(x.due)<today)?'warn':'',attr:'data-nav="purchasing"'});
+ }
+ if(kind==='production'){
+  const time=L('time'),wk=time.filter(x=>day(x.date)>addDays(today,-7)&&day(x.date)<=today).reduce((s,x)=>s+num(x.hours),0);
+  const steps=L('planning').filter(x=>x.status!=='Abgeschlossen'),running=list(db&&db.orders).filter(o=>['In Fertigung','Qualitätsprüfung','Prüfen'].includes(o.status)).length;
+  const qa=L('quality'),qOk=qa.filter(x=>/bestanden|i\.?\s?o/i.test(String(x.status||x.result))&&!/nicht/i.test(String(x.status))).length,qOpen=qa.filter(x=>/offen|geplant/i.test(String(x.status||''))).length;
+  const mt=L('maintenance').filter(x=>!/erledigt|abgeschlossen/i.test(String(x.status||''))).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))),late=mt.filter(x=>x.due&&day(x.due)<today).length;
+  T.push({icon:'clock',label:'Stunden · 7 Tage',value:{h:wk},note:'gebucht, letzte 8 Wochen im Verlauf',viz:{t:'spark',v:weekly(time,x=>day(x.date),today,8,x=>num(x.hours))},attr:'data-nav="time"'});
+  T.push({icon:'gear',label:'Offene Arbeitsgänge',value:{n:steps.length},note:running+' Auftr'+(running===1?'ag':'äge')+' in Fertigung',viz:{t:'bar',p:L('planning').length?1-steps.length/L('planning').length:0},attr:'data-nav="planning"'});
+  T.push({icon:'check',label:'Prüfungen',value:{n:qa.length},note:qa.length?qOk+' bestanden'+(qOpen?' · '+qOpen+' offen':''):'noch keine Prüfung',viz:{t:'seg',v:[[qOk,'s0'],[qOpen,'s3'],[Math.max(0,qa.length-qOk-qOpen),'s4']]},tone:qOpen?'warn':'',attr:'data-nav="quality"'});
+  T.push({icon:'wrench',label:'Wartung',value:{n:mt.length},note:mt.length?(late?late+' überfällig seit '+fmtDay(day(mt[0].due)):'nächste '+(mt[0].due?'am '+fmtDay(day(mt[0].due)):'ohne Termin')):'nichts geplant',tone:late?'warn':'',attr:'data-nav="maintenance"'});
+ }
+ if(kind==='files'){
+  const pdm=L('pdm'),cam=L('cam'),rel=a=>a.filter(x=>/freigegeben/i.test(String(x.status||''))).length,wait=list(db&&db.orders).filter(o=>o.status==='CAM offen').length;
+  T.push({icon:'file',label:'Zeichnungen',value:{n:pdm.length},note:rel(pdm)+' freigegeben',viz:{t:'bar',p:pdm.length?rel(pdm)/pdm.length:0},attr:'data-nav="pdm"'});
+  T.push({icon:'code',label:'CNC-Programme',value:{n:cam.length},note:rel(cam)+' freigegeben',viz:{t:'bar',p:cam.length?rel(cam)/cam.length:0},attr:'data-nav="cam"'});
+  T.push({icon:'alert',label:'Aufträge warten auf CAM',value:{n:wait},note:wait?'Programm fehlt noch':'kein Auftrag wartet',tone:wait?'warn':'ok'});
+  T.push({icon:'book',label:'Anleitungen',value:{n:L('knowledge').length},note:'für die Werkstatt',viz:{t:'spark',v:weekly([...pdm,...cam,...L('knowledge')],x=>day(x.createdAt),today,8)},attr:'data-nav="knowledge"'});
+ }
+ if(kind==='office'){
+  const cu=L('customers'),neu=cu.filter(x=>day(x.createdAt)>addDays(today,-30)).length,y=today.slice(0,4),by={};
+  for(const o of list(db&&db.orders))if(DONE.includes(o.status)&&doneDay(o).slice(0,4)===y&&o.customer)by[o.customer]=(by[o.customer]||0)+orderValue(o);
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]),sum=top.reduce((s,x)=>s+x[1],0);
+  const sup=L('suppliers'),lead=sup.filter(x=>num(x.lead)>0),buy=L('purchasing').filter(OPEN_BUY);
+  T.push({icon:'users',label:'Kunden',value:{n:cu.length},note:neu?'+'+neu+' in 30 Tagen':'keine neuen in 30 Tagen',viz:{t:'spark',v:weekly(cu,x=>day(x.createdAt),today,8)},attr:'data-nav="customers"'});
+  T.push({icon:'star',label:'Top-Kunde '+y,value:{text:top.length?String(top[0][0]).replace(/^DEMO\s+/i,''):'–'},note:top.length?Math.round(top[0][1]).toLocaleString('de-DE')+' € · '+Math.round(top[0][1]/sum*100)+' % vom Umsatz':'noch kein Umsatz',viz:top.length?{t:'seg',v:top.slice(0,4).map((x,i)=>[x[1],'s'+i])}:null});
+  T.push({icon:'truck',label:'Lieferanten',value:{n:sup.length},note:lead.length?'Ø '+Math.round(lead.reduce((s,x)=>s+num(x.lead),0)/lead.length)+' Tage Lieferzeit':'Lieferzeit nicht eingetragen',attr:'data-nav="suppliers"'});
+  T.push({icon:'cart',label:'Bestellt, noch offen',value:{money:buy.reduce((s,x)=>s+num(x.amount),0)},note:buy.length+' Bestellung'+(buy.length===1?'':'en'),attr:'data-nav="purchasing"'});
+ }
+ if(kind==='admin'){
+  const emp=L('employees'),roles=L('roles'),keys=['orders','materials','tools','customers','suppliers','machines','finance','time','pdm','cam','planning','quality','maintenance','purchasing','employees','knowledge'];
+  const all=keys.reduce((s,k)=>s+L(k).length,0),saved=day(extra.lastSaved),ago=saved?Math.round((Date.parse(today)-Date.parse(saved))/864e5):null;
+  T.push({icon:'users',label:'Mitarbeiter',value:{n:emp.length},note:extra.team?extra.team+' im Team-Konto':'im Betrieb angelegt',attr:'data-nav="employees"'});
+  T.push({icon:'key',label:'Rollen',value:{n:roles.length},note:'legen fest, wer was sieht',attr:'data-nav="roles"'});
+  T.push({icon:'db',label:'Einträge gesamt',value:{n:all},note:L('orders').length+' Aufträge · '+(L('materials').length+L('tools').length)+' Lagerartikel',viz:{t:'seg',v:[[L('orders').length,'s0'],[L('materials').length+L('tools').length,'s1'],[L('finance').length,'s2'],[Math.max(0,all-L('orders').length-L('materials').length-L('tools').length-L('finance').length),'s4']]}});
+  T.push({icon:'shield',label:'Letzte Sicherung',value:{text:saved?(ago<=0?'heute':ago===1?'gestern':'vor '+ago+' Tagen'):'noch nie'},note:saved?'am '+fmtDay(saved)+saved.slice(0,4):'Sicherung unter Daten erstellen',tone:ago===null||ago>14?'warn':'ok',attr:'data-nav="data"'});
+ }
+ return T;
+}
+const ICONS={box:'<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',alert:'<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',truck:'<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',wrench:'<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z"/>',file:'<path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>',book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3z"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L22 7H6"/>',key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+function stripHtml(tiles,ctx){
+ if(!tiles||!tiles.length)return '';const e=ctx.esc,m=ctx.money;
+ const val=v=>v.money!=null?m(v.money):v.pct!=null?Math.round(v.pct*100)+' %':v.h!=null?(Math.round(v.h*10)/10).toLocaleString('de-DE')+' h':v.n!=null?String(v.n):e(v.text);
+ const viz=z=>{if(!z)return '';if(z.t==='spark'&&z.v&&z.v.length>1)return spark(z.v);if(z.t==='bar')return '<div class="ck-bar"><i style="width:'+Math.round(Math.max(0,Math.min(1,z.p))*100)+'%"></i></div>';
+  if(z.t==='seg'){const tot=z.v.reduce((s,x)=>s+Math.max(0,x[0]),0);return '<div class="ck-seg">'+(tot?z.v.filter(x=>x[0]>0).map(x=>'<i class="'+x[1]+'" style="flex:'+x[0]+'"></i>').join(''):'<i class="s-empty" style="flex:1"></i>')+'</div>'}return ''};
+ return '<section class="ck ck-strip" aria-label="Kurz-Statistik">'+tiles.map(t=>{const tag=t.attr?'button type="button" '+t.attr:'article';
+  return '<'+tag+' class="ck-card ck-stat'+(t.tone?' '+t.tone:'')+(t.value.text!=null?' is-text':'')+'"><div class="ck-stat-top"><span class="ck-stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[t.icon]||'')+'</svg></span><span class="ck-label">'+e(t.label)+'</span></div><strong>'+val(t.value)+'</strong>'+viz(t.viz)+'<small>'+e(t.note||'')+'</small></'+(t.attr?'button':'article')+'>'}).join('')+'</section>';
+}
+
+const api={compute,financeCompute,html,financeHtml,areaStats,stripHtml,_months:months};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CncCockpit=api;
 })(typeof window!=='undefined'?window:globalThis);

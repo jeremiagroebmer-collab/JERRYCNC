@@ -64,7 +64,7 @@ function enter(app){
  const kids=[...app.children].filter(k=>k.nodeType===1);
  kids.forEach((k,n)=>k.style.setProperty('--mv-i',String(Math.min(n,8))));
  // Karten in Rastern einzeln staffeln
- let n=0;for(const g of app.querySelectorAll('.ck-grid-top>*,.ck-grid-mini>*,.ck-grid-kpi>*,.ck-grid-fin>*,.overview-numbers>*,.compact-stats>*,.analytics-metrics>*,.wp-cards>*,.dashboard-columns>*,.guide-links>*'))g.style.setProperty('--mv-j',String(Math.min(n++,10)));
+ let n=0;for(const g of app.querySelectorAll('.ck-strip>*,.ck-grid-top>*,.ck-grid-mini>*,.ck-grid-kpi>*,.ck-grid-fin>*,.overview-numbers>*,.compact-stats>*,.analytics-metrics>*,.wp-cards>*,.dashboard-columns>*,.guide-links>*'))g.style.setProperty('--mv-j',String(Math.min(n++,10)));
  app.classList.remove('mv-in');void app.offsetWidth;app.classList.add('mv-in');
  clearTimeout(timer);timer=setTimeout(()=>app.classList.remove('mv-in'),1100);
 }
