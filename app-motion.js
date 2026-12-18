@@ -100,6 +100,12 @@ function onRender(e){
  requestAnimationFrame(()=>{grow(app);countUp(app)});
  if(first)document.documentElement.classList.add('mv-ready');
 }
+
+// Lichtschein auf Karten: folgt Maus oder Finger (nur Position setzen, Rest macht CSS)
+const GLOW='.ck-card,.guide-links>button';let gq=null,gEl=null,gX=0,gY=0,touched=null;
+function glowAt(el,x,y){const r=el.getBoundingClientRect();el.style.setProperty('--gx',Math.round(x-r.left)+'px');el.style.setProperty('--gy',Math.round(y-r.top)+'px')}
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest(GLOW);if(!el)return;gEl=el;gX=e.clientX;gY=e.clientY;if(!gq)gq=requestAnimationFrame(()=>{gq=null;if(gEl)glowAt(gEl,gX,gY)})},{passive:true});
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const el=e.target.closest&&e.target.closest(GLOW);if(!el)return;glowAt(el,e.clientX,e.clientY);if(touched&&touched!==el)touched.classList.remove('is-touched');touched=el;el.classList.add('is-touched');clearTimeout(el._gt);el._gt=setTimeout(()=>el.classList.remove('is-touched'),650)},{passive:true});
 window.addEventListener('cnc:render',onRender);
 window.CncMotion={_onRender:onRender,_countUp:countUp,_NUM:NUM};
 })();

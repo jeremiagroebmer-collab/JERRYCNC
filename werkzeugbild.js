@@ -251,7 +251,7 @@ function stack(db,a,Tooling){
 // Responsive HTML labels keep long component names readable on small screens.
 function assemblyView(db,a,Tooling){
  const c=Tooling.chain(db,a);
- const row=(art,title,meta,index,ok,reason,remove)=>'<li class="assembly-part'+(ok===false?' needs-check':'')+'"><div class="assembly-part-art" aria-hidden="true">'+art+'</div><div class="assembly-part-copy"><div class="assembly-part-meta"><span>'+esc(index)+'</span><span>'+esc(meta)+'</span></div><h3>'+esc(title)+'</h3>'+(reason?'<p class="assembly-part-status">'+(ok?'✓ ':'')+esc(reason)+'</p>':'')+(remove||'')+'</div></li>';
+ const row=(art,title,meta,index,ok,reason,remove)=>'<li class="assembly-part'+(ok===false?' needs-check':'')+'"><div class="assembly-part-art" aria-hidden="true">'+art+'</div><div class="assembly-part-copy"><div class="assembly-part-meta"><span>'+esc(index)+'</span><span>'+esc(meta)+'</span></div><h3>'+esc(title)+'</h3>'+(reason?'<p class="assembly-part-status">'+(ok?'<svg class="ok-tick" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':'')+esc(reason)+'</p>':'')+(remove||'')+'</div></li>';
  let html='<ol class="assembly-visual-list">';
  html+=row(kindIcon('adapter',56),c.machine?.title||'Maschine wählen',c.machine?(Tooling.connection(c.machine,c.rows[0]?.part)?.outSize||'Anschluss fehlt'):'Maschinenanschluss','START',null,'','');
  c.rows.forEach((r,i)=>{

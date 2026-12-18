@@ -47,7 +47,19 @@ const P={
 'scan':["<path d='M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3'/><path d='M7 12h10'/>","<rect class='t' x='7' y='7' width='10' height='10' rx='1.5'/>"],
 'printer':["<rect x='4' y='3' width='16' height='18' rx='2'/><path d='M4 7h16M12 7v3M10 10h4l-2 2.5ZM7 18h10'/><rect x='9.5' y='15' width='5' height='3'/>","<rect class='t' x='9.5' y='15' width='5' height='3'/>"],
 'practice':["<path d='M9 3h6m-5 0v7l-6 8a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-8V3M7 15h10m-7 3h.01m4-1h.01'/>","<path class='t' d='m10 10-6 8a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-8Z'/>"],
-'ruler':["<rect x='3' y='8' width='18' height='8' rx='1.5'/><path d='M7 8v4m4-4v3m4-3v4m4-4v3'/>","<rect class='t' x='3' y='8' width='18' height='8' rx='1.5'/>"]
+'ruler':["<rect x='3' y='8' width='18' height='8' rx='1.5'/><path d='M7 8v4m4-4v3m4-3v4m4-4v3'/>","<rect class='t' x='3' y='8' width='18' height='8' rx='1.5'/>"],
+'euro':["<path d='M17.5 6.5A6.5 6.5 0 1 0 17.5 17.5M4 10h9M4 14h9'/>","<circle class='t' cx='12.5' cy='12' r='7'/>"],
+'hourglass':["<path d='M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9m10-18c0 5-5 6-5 9s5 4 5 9'/>","<path class='t' d='M8.5 19.5c.5-3 3.5-4 3.5-5.5 0 1.5 3 2.5 3.5 5.5Z'/>"],
+'check':["<path d='m5 12.5 4.5 4.5L19 7.5'/>",''],
+'trend-up':["<path d='m3 17 6-6 4 4 8-8'/><path d='M15 7h6v6'/>",''],
+'arrow-up':["<path d='M12 19V6m-6 6 6-6 6 6'/>",''],
+'arrow-down':["<path d='M12 5v13m-6-6 6 6 6-6'/>",''],
+'arrow-left':["<path d='M19 12H6m6-6-6 6 6 6'/>",''],
+'external':["<path d='M14 4h6v6M20 4l-9 9'/><path d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/>",''],
+'exclaim':["<path d='M12 5v9m0 4.5h.01'/>",''],
+'dots':["<path d='M6 12h.01M12 12h.01M18 12h.01'/>",''],
+'minus':["<path d='M6 12h12'/>",''],
+'tilde':["<path d='M5 13c2-3 4-3 7-1s5 2 7-1'/>",'']
 };
 const names=()=>Object.keys(P);
 const inner=n=>{const p=P[n]||P.file;return p[1]+p[0]};

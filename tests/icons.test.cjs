@@ -1,7 +1,7 @@
 // Symbole: ein Satz, einheitlich aufgebaut
 const assert=require('assert'),fs=require('fs');
 const I=require('../icons.js');
-const noTint=['chevron-right','chevron-left','code','repeat'];
+const noTint=['chevron-right','chevron-left','code','repeat','check','trend-up','arrow-up','arrow-down','arrow-left','external','exclaim','dots','minus','tilde'];
 for(const n of I.names()){
  const [out,tint]=I.P[n];
  assert.ok(out&&!/stroke-width|fill=|stroke=/.test(out),n+': Linienstärke und Farbe kommen nur vom Satz');

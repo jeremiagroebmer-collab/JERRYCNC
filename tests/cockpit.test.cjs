@@ -32,7 +32,7 @@ assert.strictEqual(f.fixed,1300,'Miete 1200 + Versicherung 1200/12');
 assert.strictEqual(f.done[7],1000);assert.strictEqual(f.owed,500);assert.strictEqual(f.margin,1000-1300);
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';'),money=v=>Math.round(v)+' €';
 const h=C.html(c,{esc,money,name:'<b>X',hour:9,dateLabel:'FREITAG',todo:[{n:2,label:'fällig',attr:'data-nav="orders"'}],groups:[['office','A',1],['prepare','B',0],['make','C',1],['ship','D',0]],canMoney:true,actions:''});
-assert.ok(h.includes('Guten Morgen, &#60;b&#62;X'),'Name wird maskiert');
+assert.ok(h.includes('Guten Morgen, <em>&#60;b&#62;X'),'Name wird maskiert');
 assert.ok(h.includes('ck-gauge')&&h.includes('ck-area'));
 assert.ok(!C.html(c,{esc,money,name:'',hour:20,dateLabel:'',todo:[],groups:[],canMoney:false,actions:''}).includes('Monatsziel'),'ohne Geld-Recht kein Umsatz');
 assert.ok(C.financeHtml(f,{esc,money}).includes('Feste Kosten nach Art'));
