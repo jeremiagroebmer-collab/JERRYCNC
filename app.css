@@ -584,3 +584,14 @@ main{min-width:0}
 .av-crop img{position:absolute;left:0;top:0;max-width:none!important;max-height:none!important;pointer-events:none;will-change:transform}
 .av-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px #000a;outline:2px solid #ffffffcc;outline-offset:-2px;pointer-events:none}
 .av-zoom{display:flex;align-items:center;gap:12px;max-width:260px;margin:0 auto 4px;font-weight:600}.av-zoom input{flex:1;min-height:44px;accent-color:var(--accent)}
+/* Rückgängig: deutlich erkennbar (Pfeil + Farbe), auch in Meldungen */
+#undoBtn.undo-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--accent-soft);border:1.5px solid var(--accent);color:var(--ink);font-weight:700;animation:undo-in .28s cubic-bezier(.2,1.4,.4,1)}
+#undoBtn.undo-btn[hidden]{display:none}
+#undoBtn.undo-btn svg{color:var(--accent);flex:none}
+#undoBtn.undo-btn:hover{filter:brightness(1.06)}
+@keyframes undo-in{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.toast{align-items:center;gap:12px}
+.toast-undo{display:inline-flex;align-items:center;gap:6px;margin-left:12px;padding:7px 12px;min-height:36px;border-radius:999px;border:1.5px solid #ffffffa8;background:#ffffff1f;color:#fff;font-weight:750;font-size:13px;cursor:pointer;vertical-align:middle}
+.toast-undo:hover{background:#ffffff33}.toast-undo:disabled{opacity:.5}
+.toast-undo svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){#undoBtn.undo-btn{animation:none}}

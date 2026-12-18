@@ -114,8 +114,8 @@ db.settings.push({id:'cncos-document-profile',title:'Demo-Dokumentprofil',docume
 // ---------- Bereich 3D-Druck: ein Beispieldrucker, damit CAD + 3D-Druck auch im CNC-Bereich einen Drucker findet
 {const P=Object.fromEntries(keys.map(k=>[k,[]]));let pn=0;const padd=(k,p,o)=>{const r={id:'demo-pr-'+k+'-'+(P[k].length+1),number:p+'-P'+String(++pn).padStart(3,'0'),createdAt:iso(-30),...o};P[k].push(r);return r};
 padd('machines','MA',{title:'DEMO 3D-Drucker FDM',type:'FDM',status:'Verfügbar',rate:8,notes:'Beispieldrucker. Satz 8 €/h für Strom, Verschleiß und Abschreibung (fiktiv).'});
-padd('materials','MAT',{title:'DEMO PLA Filament schwarz 1 kg',materialCategory:'plastic',grade:'PLA',dimensions:'1,75 mm',qty:4,reserved:0,min:2,cost:22,location:'DEMO Regal D1',unit:'Rolle'});
-padd('materials','MAT',{title:'DEMO PETG Filament grau 1 kg',materialCategory:'plastic',grade:'PETG',dimensions:'1,75 mm',qty:3,reserved:0,min:2,cost:26,location:'DEMO Regal D1',unit:'Rolle'});
+padd('materials','MAT',{title:'DEMO PLA Schwarz · Anycubic · 1 kg',materialCategory:'plastic',grade:'PLA',polymer:'PLA',color:'Schwarz',brand:'Anycubic',kgPerRoll:1,dimensions:'1,75 mm',qty:4,reserved:0,min:2,cost:22,location:'DEMO Regal D1',unit:'Rolle'});
+padd('materials','MAT',{title:'DEMO PETG Grau · Bambu Lab · 1 kg',materialCategory:'plastic',grade:'PETG',polymer:'PETG',color:'Grau',brand:'Bambu Lab',kgPerRoll:1,dimensions:'1,75 mm',qty:3,reserved:0,min:2,cost:26,location:'DEMO Regal D1',unit:'Rolle'});
 db._disciplines={printing:P}}
 return db}
 const api={build};if(typeof module!=='undefined')module.exports=api;root.CncDemoData=api;
