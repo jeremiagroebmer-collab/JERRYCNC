@@ -590,3 +590,10 @@ html body #app .cal-kpi b{font-size:24px;letter-spacing:-.02em}
 .cal-panel{border-radius:20px!important;box-shadow:var(--shadow)}
 .cal-panel .eyebrow{color:var(--accent)}
 @media(max-width:600px){.cal-month h2{font-size:24px;min-width:0}.cal-wd span{padding:8px 2px}.cal-grid{border-radius:16px!important}html body #app .cal-kpi b{font-size:21px}}
+/* Startseite Handy: Knöpfe umbrechen statt am Rand abschneiden */
+@media(max-width:600px){
+ html body #app .ck-head .actions{flex-wrap:wrap!important;overflow:visible!important;margin:4px 0 0!important;padding:0!important;gap:8px}
+ html body #app .ck-head .actions>*{flex:1 1 calc(50% - 4px)!important;white-space:nowrap;min-width:0;justify-content:center}
+ html body #app .ck-head .actions>.primary{flex-basis:100%!important}
+ html body #app .ck-head .actions>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+}

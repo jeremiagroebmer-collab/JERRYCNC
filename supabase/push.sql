@@ -48,14 +48,16 @@ grant execute on function public.push_subscribe(text,text,text), public.push_uns
 -- Trigger: nur Art und Schlüssel an die Funktion melden (asynchron, blockiert das Speichern nicht).
 create or replace function public.push_notify() returns trigger
 language plpgsql security definer set search_path='' as $$
-declare k text;
+declare k text; j jsonb;
 begin
- k:=case TG_ARGV[0]
-  when 'msg' then new.id::text
-  when 'inquiry' then new.id::text
-  when 'invite' then new.event_id::text||':'||new.user_id::text
-  when 'member' then new.organization_id::text||':'||new.user_id::text end;
+ -- Felder über JSON lesen: Jede Tabelle hat andere Spalten (new.user_id gibt es z. B. bei Chat-Nachrichten nicht).
  begin
+  j:=to_jsonb(new);
+  k:=case TG_ARGV[0]
+   when 'msg' then j->>'id'
+   when 'inquiry' then j->>'id'
+   when 'invite' then (j->>'event_id')||':'||(j->>'user_id')
+   when 'member' then (j->>'organization_id')||':'||(j->>'user_id') end;
   perform net.http_post(url:='https://hhtarwvodqiszfmlrtiu.supabase.co/functions/v1/push',
    body:=jsonb_build_object('kind',TG_ARGV[0],'key',k),
    headers:='{"Content-Type":"application/json"}'::jsonb, timeout_milliseconds:=8000);
