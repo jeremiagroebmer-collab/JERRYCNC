@@ -51,15 +51,15 @@ Jeder im Betrieb kann ein eigenes Konto haben. Der Chef erstellt einen Einladung
 
 ## Mitteilungen aufs Handy (Push)
 
-**Weg:** Kalender & Chat → Chat → Mitteilungen einschalten
+**Weg:** Einstellungen & Daten → Mitteilungen aufs Handy (oder Profil → Mitteilungen aufs Handy)
 
-Rohling meldet sich am Handy, auch wenn die App geschlossen ist: bei neuen Chat-Nachrichten, Meeting-Einladungen und für den Chef bei neuen Kundenanfragen und neuen Mitarbeitern.
+Rohling meldet sich am Handy, auch wenn die App geschlossen ist: mit einem Schalter für alles: Chat-Nachrichten, Meeting-Einladungen, Hinweise aus der Glocke (Material bestellen, überfällige Aufträge, Wartung …) und für den Chef neue Kundenanfragen und neue Mitarbeiter.
 
 1. iPhone: Rohling zuerst in Safari öffnen, unten auf Teilen tippen → „Zum Home-Bildschirm“. Danach Rohling immer über das neue Symbol öffnen und dort anmelden (iOS 16.4 oder neuer).
 2. Android: Rohling in Chrome öffnen, oben rechts ⋮ → „App installieren“. Mitteilungen gehen auch im normalen Chrome.
-3. Angemeldet im Chat auf „Mitteilungen einschalten“ tippen und die Frage des Handys mit „Erlauben“ beantworten. Rohling schickt gleich eine Testmitteilung.
-4. Ein Tipp auf die Mitteilung öffnet Rohling direkt im Chat (bei Kundenanfragen bei den Aufträgen).
-5. Ausschalten oder nochmal testen: im Chat auf „Mitteilungen an“ tippen.
+3. Angemeldet unter Einstellungen & Daten bei „Mitteilungen aufs Handy“ auf „Mitteilungen einschalten“ tippen (Mitarbeiter: Profil oben rechts → „Mitteilungen aufs Handy“) und die Frage des Handys mit „Erlauben“ beantworten. Rohling schickt gleich eine Testmitteilung.
+4. Ein Tipp auf die Mitteilung öffnet Rohling an der passenden Stelle: Chat, Aufträge oder die Hinweise der Glocke.
+5. Ausschalten oder nochmal testen: an derselben Stelle „Testmitteilung“ oder „Ausschalten“ tippen.
 6. Neu laden in der App vom Home-Bildschirm: ganz oben auf einer Seite nach unten ziehen und loslassen, oder Profil (Kreis oben rechts) → „App neu laden“. Neue Versionen lädt Rohling beim Öffnen von selbst.
 
 **Hinweis:** Das gilt pro Gerät: Wer Handy und PC nutzt, schaltet es auf beiden ein. Deine eigenen Nachrichten melden sich bei dir nicht. Der Inhalt der Mitteilung ist verschlüsselt; Apple und Google leiten sie nur weiter. Ton und Anzeige stellst du in den Handy-Einstellungen bei Rohling ein. Steht „Mitteilungen gesperrt“, wurde einmal „Nicht erlauben“ gewählt: dann in den Handy-Einstellungen bei Rohling (Android: in Chrome bei den Website-Einstellungen) wieder erlauben.

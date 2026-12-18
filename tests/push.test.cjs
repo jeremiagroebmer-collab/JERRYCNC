@@ -25,7 +25,10 @@ const ev=data=>({data:data===undefined?null:{json:()=>JSON.parse(data),text:()=>
  assert.equal(opened,null);assert.ok(focused);assert.equal(JSON.stringify(posted),JSON.stringify({type:'go',go:'orders'}));
  // App: Schalter und Direkt-Link vorhanden, nur bekannte Bereiche
  const app=fs.readFileSync(R('app.js'),'utf8');
- assert.match(app,/function pushButton\(\)/);assert.match(app,/\['chat','orders','roles','team'\]\.includes\(g\)/);
+ assert.match(app,/function pushButton\(\)/);assert.match(app,/\['chat','orders','roles','team','messages'\]\.includes\(g\)/);
+ // Ein Schalter in den Einstellungen für alles, Glocken-Hinweise gehen mit
+ assert.match(app,/function pushSettingsCard\(\)/);assert.match(app,/k==='admin'\?pushSettingsCard\(\)/);assert.match(app,/kind:'hint'/);
+ const fn=fs.readFileSync(R('supabase/functions/push/index.ts'),'utf8');assert.match(fn,/kind === 'hint'/);assert.match(fn,/hintrate:/);
  // Datenbank: Geräte-Tabelle nicht direkt lesbar, nur über Funktionen
  const sql=fs.readFileSync(R('supabase/push.sql'),'utf8');
  assert.match(sql,/revoke all on public\.push_subscriptions, public\.push_config, public\.push_log from anon, authenticated/);

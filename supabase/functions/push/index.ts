@@ -2,6 +2,7 @@
 // GET  -> öffentlicher Schlüssel für die Anmeldung des Handys
 // POST {kind,key} -> vom Datenbank-Trigger: liest die Zeile selbst nach, nur frische Zeilen, jede nur einmal
 // POST {kind:'test'} mit Anmelde-Token -> Testmitteilung an die eigenen Geräte
+// POST {kind:'hint',key,title,body,roles} mit Anmelde-Token -> neuer Hinweis aus der Glocke an den Betrieb (jeder Hinweis nur einmal)
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -97,6 +98,24 @@ Deno.serve(async (req) => {
       const uid = data?.user?.id; if (!uid) return json({ error: 'login' }, 401);
       if (!(await claim('test:' + uid + ':' + Math.floor(Date.now() / 20000)))) return json({ sent: 0, wait: true });
       return json({ sent: await send({ to: [uid], title: 'Rohling', body: 'Mitteilungen funktionieren auf diesem Gerät.', tag: 'test', go: 'chat' }) });
+    }
+    if (kind === 'hint') {
+      const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+      const { data } = await db.auth.getUser(token);
+      const uid = data?.user?.id; if (!uid) return json({ error: 'login' }, 401);
+      const { data: me } = await db.from('memberships').select('organization_id').eq('user_id', uid).limit(1).maybeSingle();
+      if (!me) return json({ error: 'org' }, 403);
+      const hkey = String(b.key || '').slice(0, 200), title = cut(String(b.title || '').trim(), 90), body = cut(String(b.body || '').trim(), 180);
+      if (!hkey || !title) return json({ error: 'bad' }, 400);
+      const titles = (Array.isArray(b.roles) ? b.roles : []).slice(0, 12).map((t: unknown) => String(t || '').trim().toLowerCase()).filter(Boolean);
+      // höchstens 10 Hinweise pro Minute und Person
+      const win = Math.floor(Date.now() / 60000); let slot = -1;
+      for (let i = 0; i < 10; i++) if (await claim('hintrate:' + uid + ':' + win + ':' + i)) { slot = i; break; }
+      if (slot < 0) return json({ sent: 0, wait: true });
+      if (!(await claim('hint:' + me.organization_id + ':' + new Date().toISOString().slice(0, 7) + ':' + hkey))) return json({ sent: 0, dup: true });
+      const { data: ms } = await db.from('memberships').select('user_id,role,titel').eq('organization_id', me.organization_id);
+      const to = (ms || []).filter((m) => m.user_id !== uid && (['admin', 'geschaeftsfuehrer'].includes(m.role) || (m.titel && titles.includes(String(m.titel).trim().toLowerCase())))).map((m) => m.user_id as string);
+      return json({ sent: await send({ to, title, body, tag: 'hint-' + hkey.slice(0, 60), go: 'messages' }) });
     }
     if (!['msg', 'invite', 'inquiry', 'member'].includes(kind) || !/^[0-9a-f:-]{36,73}$/.test(key)) return json({ error: 'bad' }, 400);
     const n = await build(kind, key);
