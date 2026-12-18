@@ -525,3 +525,24 @@ html body #app .guide-links b,.tool-tile b{overflow-wrap:break-word;word-break:n
 .practice-coach.demo-strip{border-left-width:1px!important}
 dialog .icon-button[data-action-close]:focus,#closeGlobalSearch:focus{outline:none!important;box-shadow:none!important}
 dialog .icon-button[data-action-close]:focus-visible,#closeGlobalSearch:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)!important}
+/* ===== Dunkelmodus: mehr Kontrast, weiter Smaragd ===== */
+:root[data-theme=dark]{--bg:#040b09;--surface:#143027;--surface-2:#1c3d32;--ink:#f2f8f4;--muted:#b8cbc0;--line:#3d6a58;--line-strong:#4f826d;--accent:#9af0c6;--accent-soft:#1d4436;--nav:#030907;--on-accent:#062018;--sm-glow:154 240 198;--shadow:0 1px 0 #ffffff0f inset,0 20px 40px -26px #000,0 2px 6px -2px #0009}
+:root[data-theme=dark] body{background:radial-gradient(1000px 620px at 92% -8%,#1f5a4655 0,transparent 60%),radial-gradient(800px 560px at -12% 950px,#15463866 0,transparent 62%),var(--bg);background-attachment:fixed}
+:root[data-theme=dark] header{background:color-mix(in srgb,#06120f 82%,transparent)!important;border-bottom-color:#22433a!important}
+:root[data-theme=dark] #sidebar{background:radial-gradient(260px 220px at 20% -40px,#2f7a5e66,transparent 70%),linear-gradient(180deg,#0c2a21 0%,#051310 100%)!important;box-shadow:inset -1px 0 0 #2a4f43}
+:root[data-theme=dark] nav.bottom{background:#06120f!important;border-top-color:#22433a!important}
+/* Karten: klare Kante oben, damit sie sich vom Hintergrund lösen */
+:root[data-theme=dark] .card,:root[data-theme=dark] .ck-card:not(.ck-hero),:root[data-theme=dark] html body #app .guide-group .guide-links>button,:root[data-theme=dark] .money-hero>div{background-color:var(--surface);border-color:var(--line)!important;box-shadow:var(--shadow)}
+:root[data-theme=dark] .ck-card:not(.ck-hero){background-image:radial-gradient(circle 300px at var(--gx,50%) var(--gy,50%),rgb(var(--sm-glow) / calc(var(--glow) * .12)),transparent 72%),linear-gradient(180deg,#ffffff08,transparent 40%)}
+/* Umsatz-Karte: heller, satter Smaragd als Blickfang */
+:root[data-theme=dark] .ck-card.ck-hero{border-color:#3d7a62!important;background:radial-gradient(circle 340px at var(--gx,70%) var(--gy,20%),rgb(var(--sm-glow) / calc(.10 + var(--glow) * .14)),transparent 70%),radial-gradient(700px 420px at 92% 0%,#3f8a6c 0,transparent 62%),radial-gradient(600px 420px at 0% 100%,#0b241d 0,transparent 70%),linear-gradient(135deg,#123a2f,#1d5443 70%,#246250)!important;box-shadow:0 1px 0 #ffffff1f inset,0 30px 60px -30px #000,0 0 0 1px #9af0c61a}
+/* Zweite Farbe für Hierarchie: helles Mint-Gelb wie auf der Website */
+:root[data-theme=dark] .eyebrow,:root[data-theme=dark] .ck-label{color:#cfe9a0}
+:root[data-theme=dark] .ck-hero .ck-label{color:#d7f694}
+/* Knöpfe und Felder sichtbar vom Untergrund abheben */
+:root[data-theme=dark] button.secondary,:root[data-theme=dark] .secondary{background:var(--surface-2)!important;border-color:var(--line)!important;color:var(--ink)!important}
+:root[data-theme=dark] button.secondary:hover{border-color:var(--accent)!important}
+:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:#0a1c16!important;border-color:var(--line)!important;color:var(--ink)!important}
+:root[data-theme=dark] dialog{background:#10261f!important;border-color:var(--line)!important}
+:root[data-theme=dark] .practice-coach.demo-strip{background:linear-gradient(100deg,#1d4436,#122a22 70%)}
+:root[data-theme=dark] #sidebar .navbtn.active,:root[data-theme=dark] nav.bottom button.active strong{color:#d7f694}
