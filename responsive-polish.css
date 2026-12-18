@@ -431,7 +431,7 @@ html body>header .profile-trigger{width:40px;height:40px}
 @media(max-width:600px){html body>header .cloud-status>button.secondary{display:none}}
 @media(max-width:600px){html body>header:has(#undoBtn:not([hidden])) .brand{display:none}}
 /* ===== Smaragd: Farben, Glanz und Lichtschein wie auf der Kundenwebsite ===== */
-@font-face{font-family:"Inter Tight";src:url(kunden-demo/fonts/inter-tight.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(kunden-demo/fonts/inter-tight.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:optional}
 @font-face{font-family:"Instrument Serif";src:url(kunden-demo/fonts/instrument-serif-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @property --glow{syntax:"<number>";inherits:false;initial-value:0}
 :root{--bg:#f6f3ec;--surface:#fffdf8;--surface-2:#f7f4ec;--ink:#0f1d18;--muted:#4f5e56;--line:#dcdfd3;--line-strong:#c7cfc0;--accent:#1d5a47;--accent-soft:#e2ede4;--nav:#0d2620;--on-accent:#fff;--sm-mint:#d7f694;--sm-brass:#c8a272;--sm-glow:29 90 71;--sm-ease:cubic-bezier(.22,1,.36,1);--shadow:0 1px 0 #ffffffb3 inset,0 18px 40px -30px #1b3a2f66,0 3px 10px -8px #1b3a2f33;font-family:"Inter Tight",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -470,3 +470,6 @@ html body #app .guide-group .guide-links>button:hover{border-color:color-mix(in 
 .ck-delta svg{vertical-align:-1px;margin-right:2px}
 .ck-kpi-ico svg{display:block}
 @media (prefers-reduced-motion:reduce){.ck-card.ck-hero::after,.ck-strip .ck-stat:first-child::after{animation:none;display:none}.primary{transition:none}}
+
+.app-loading{opacity:0;animation:appLoadIn .3s 1s forwards}@keyframes appLoadIn{to{opacity:.6}}
+.boot-hide{visibility:hidden}

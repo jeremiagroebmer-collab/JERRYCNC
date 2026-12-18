@@ -93,6 +93,8 @@ function onRender(e){
  const page=e&&e.detail&&e.detail.page;
  const app=document.getElementById('app');if(!app||page==null)return;
  if(page===lastPage)return;const first=lastPage===null;lastPage=page;
+ // Erster Aufbau nach dem Laden: sofort zeigen, nichts einblenden (sonst flackert es)
+ if(first){glide('sidebar','.navbtn.active','side');glide('bottom','button.active strong','bottom');document.documentElement.classList.add('mv-ready');return}
  if(reduce())return;
  const dlg=document.querySelector('dialog[open]');if(dlg)return;
  glide('sidebar','.navbtn.active','side');glide('bottom','button.active strong','bottom');
