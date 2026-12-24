@@ -92,15 +92,15 @@
   if(priceRequested){id('quantity').value='';details.open=true;}
   refresh();
   toggleCompany();
-  // Aus dem Teile-Baukasten: Teil, Stückzahl, Material und Beschreibung übernehmen.
-  const fromKit=params.get('baukasten');
+  // Aus „Teil anfragen“ (Sofortpreis): Teil, Stückzahl, Material und Beschreibung übernehmen.
+  const fromKit=params.get('teil');
   if(fromKit){const clip=(v,n)=>String(v||'').replace(/[\u0000-\u0009\u000b-\u001f<>]/g,'').slice(0,n).trim();
     if(select.value!=='print'){select.value='print';refresh()}
     id('part').value=clip(fromKit,120);id('description').value=clip(params.get('info'),1900);id('description').dispatchEvent(new Event('input',{bubbles:true}));
     const q=Math.round(Number(params.get('menge')));if(q>=1&&q<=1000){id('quantity').value=String(q);editedQty=true}
     const m=clip(params.get('material'),60);if(m){material.value=m;matNote()}
     id('file').value='';details.open=true;
-    const box=id('personal-context');box.querySelector('span').textContent=T('AUS DEM TEILE-BAUKASTEN');id('personal-context-title').textContent=clip(fromKit,120);id('personal-context-help').textContent=T('Deine Auswahl aus dem Teile-Baukasten ist eingetragen. Prüfe die Angaben und sende die Anfrage.');box.hidden=false;
+    const box=id('personal-context');box.querySelector('span').textContent=T('AUS DEM SOFORTPREIS');id('personal-context-title').textContent=clip(fromKit,120);id('personal-context-help').textContent=T('Deine Angaben aus dem Sofortpreis sind eingetragen. Prüfe sie und sende die Anfrage.');box.hidden=false;
   }
   select.addEventListener('change',()=>{editedService=true;refresh()});id('stl-file').addEventListener('change',showStl);id('quantity').addEventListener('change',()=>{if(stl)showStl()});material.addEventListener('change',()=>{if(stl)showStl()});
   const disclosure = id('inbox-disclosure');
