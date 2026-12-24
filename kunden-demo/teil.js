@@ -39,7 +39,7 @@ function quote(type,raw,measure,fileName,P){
  const p=normalize(type,raw),t=TYPES[p.type];
  if(!t.price)throw Error('Für diesen Zweck gibt es keinen Sofortpreis.');
  const e=P.estimate(measure,p.qty,p.material),size=e.size.join(' × ');
- const title=clean(T('{typ}: {name}',{typ:T(t.label),name:fileBase(fileName)}),120);
+ const title=clean(T(t.label)+': '+fileBase(fileName),120);
  const info=[T('Aus dem Sofortpreis ({typ}):',{typ:T(t.label)}),T('Datei: {f}',{f:clean(fileName,80)}),T('Material: {m}, Farbe: {c}',{m:p.material,c:colorName(p.color)}),T('Stückzahl: {q}',{q:e.quantity}),T('Maße: {s} mm',{s:size}),T('Geschätztes Material: ca. {g} g je Teil',{g:e.grams}),T('Richtpreis laut Sofortpreis: {min} bis {max} € netto, unverbindlich.',{min:e.min,max:e.max})].join('\n');
  return {p,e,title,info,url:requestUrl(t,title,e.quantity,p.material,info)};
 }

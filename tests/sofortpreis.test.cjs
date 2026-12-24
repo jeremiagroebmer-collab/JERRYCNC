@@ -32,9 +32,9 @@ console.log('PASS: Sofortpreis (STL binär und ASCII, Volumen, Preisspanne, Warn
 {
  const fs=require('node:fs'),path=require('node:path');
  const read=name=>fs.readFileSync(path.join(__dirname,'..','kunden-demo',name),'utf8');
- for(const page of ['index.html','leistungen.html','anfrage.html']){
-   assert.match(read(page),/anfrage\.html\?leistung=print&amp;sofortpreis=1#stl-field/);
- }
+ // Start und Leistungen führen zum Sofortpreis auf „Teil anfragen“, die Anfrage-Seite hat ihn zusätzlich eingebaut
+ for(const page of ['index.html','leistungen.html'])assert.match(read(page),/href="teil\.html"/);
+ assert.match(read('anfrage.html'),/anfrage\.html\?leistung=print&amp;sofortpreis=1#stl-field/);
  assert.match(read('anfrage.html'),/id="stl-field"/);
  assert.match(read('demo.js'),/if\(priceRequested\)\{id\('quantity'\)\.value='';details\.open=true/);
 }

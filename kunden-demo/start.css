@@ -119,3 +119,24 @@
 .bk-teaser .eyebrow{color:#d7f694}.bk-teaser h2{margin:.2em 0 .3em;font-size:clamp(1.6rem,3.4vw,2.4rem);letter-spacing:-.04em;color:#fff}.bk-teaser h2 em{color:#d7f694}
 .bk-teaser p{margin:0;max-width:56ch;color:#d9e4dc}.bk-teaser .button.primary{background:#d7f694;border-color:#d7f694;color:#0d2620;white-space:nowrap}.bk-teaser .button.primary:hover{background:#e6fbb4}
 .bk-teaser-copy{min-width:0;flex:1 1 320px}
+/* Ausrichtung: Firmen und Technik zuerst. Vier Wege, Verfahren, kreative Produkte kompakt. */
+.launch-paths-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.launch-series{--tile:#ece9f3;--tile-accent:#4b3f78}
+.launch-paths-4 .launch-path h3{overflow-wrap:anywhere}
+.tech{margin-top:clamp(28px,5vw,60px)}
+.tech-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+.tech-card{min-width:0;padding:clamp(16px,2vw,24px);border-radius:16px;background:#fffdf7;border:1px solid #dadccf}
+.tech-card h3{margin:0 0 6px;font-size:clamp(1.12rem,1.9vw,1.45rem);letter-spacing:-.035em;line-height:1.15;overflow-wrap:anywhere}
+.tech-card p:last-child{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5}
+.tech-kicker{margin:0 0 10px;font-size:.64rem;font-weight:820;letter-spacing:.08em;color:#215b51}
+.tech-next{background:repeating-linear-gradient(135deg,#fffdf7 0 12px,#f4f1e8 12px 13px);border-style:dashed}
+.tech-badge{display:inline-block;padding:3px 7px;border-radius:999px;background:#0d2620;color:#d7f694;letter-spacing:.08em}
+.personal-compact .personal-heading h2{font-size:clamp(1.4rem,2.8vw,2.1rem)}
+.personal-compact .personal-card{flex-direction:row;align-items:stretch}
+.personal-compact .personal-card figure{flex:0 0 38%;aspect-ratio:auto;min-height:130px;border-bottom:0;border-right:1px solid #243b291a}
+.personal-compact .personal-card figcaption{display:none}
+.personal-compact .personal-copy h3{font-size:clamp(1.02rem,1.5vw,1.2rem)}
+.personal-compact .personal-copy>p:not(.personal-label){font-size:.86rem}
+@media(max-width:1020px){.launch-paths-4,.tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.launch-paths-4,.tech-grid{grid-template-columns:1fr}}
+.tech+.bk-teaser{margin-top:clamp(18px,3vw,34px)}
