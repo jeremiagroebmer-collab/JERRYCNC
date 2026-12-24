@@ -73,7 +73,7 @@ function quote(key,raw,preis){
  const cname=c=>T(COLORS.find(x=>x[0]===c)[1]);
  const colors=multi?T('{a} mit Schrift in {b}',{a:cname(p.color),b:cname(p.color2)}):cname(p.color);
  const title=clean(tpl.label(p,d),120);
- const info=[T('Aus dem Teile-Baukasten:'),title,T('Material: {m}, Farbe: {c}',{m:p.material,c:colors}),T('Stückzahl: {q}',{q:p.qty}),T('Richtpreis laut Baukasten: {min} bis {max} € netto, unverbindlich.',{min,max})].join('\n');
+ const info=[T('Aus dem Teile-Baukasten:'),title,T('Material: {m}, Farbe: {c}',{m:p.material,c:colors}),T('Stückzahl: {q}',{q:p.qty}),T('Geschätztes Material: ca. {g} g je Teil',{g:e.grams}),T('Richtpreis laut Baukasten: {min} bis {max} € netto, unverbindlich.',{min,max})].join('\n');
  return {key,p,dims:d,size:tpl.size(d).map(x=>Math.round(x*10)/10),grams:e.grams,hours:e.hours,min,max,multi,errors,title,info,warnings:e.warnings};
 }
 // Link zur Anfrage-Seite mit allen Angaben vorausgefüllt.

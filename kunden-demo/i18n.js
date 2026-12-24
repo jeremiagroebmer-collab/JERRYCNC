@@ -556,6 +556,7 @@ const W=[
 ['Wird neu geladen …','Reloading …','Ricaricamento …'],
 ['Deine Eingaben bleiben erhalten','Your entries are kept','I tuoi dati restano salvati'],
 // Teile-Baukasten
+['Geschätztes Material: ca. {g} g je Teil','Estimated material: approx. {g} g per part','Materiale stimato: circa {g} g per pezzo'],
 ['Ansicht von vorn, {w} × {h} mm','Front view, {w} × {h} mm','Vista frontale, {w} × {h} mm'],
 ['Links von der Seite, rechts von oben. Gestrichelt: die Bohrung.','Left: side view, right: from above. Dashed: the hole.','A sinistra vista laterale, a destra dall’alto. Tratteggiato: il foro.'],
 ['Teile-Baukasten | Rohling · Fertigungsservice (Demo)','Parts kit | Rohling · Manufacturing service (demo)','Kit pezzi | Rohling · Servizio di produzione (demo)'],

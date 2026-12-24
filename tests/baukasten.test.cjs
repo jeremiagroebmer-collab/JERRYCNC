@@ -33,4 +33,13 @@ for(const n of ['anhaenger','schild','huelse','fuss'])assert.ok(html.includes('d
 for(const fn of fs.readdirSync(dir).filter(x=>x.endsWith('.html')))assert.ok(fs.readFileSync(path.join(dir,fn),'utf8').includes('<a href="baukasten.html">Teile-Baukasten</a>'),fn+': Fußzeile');
 assert.ok(fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('class="frame bk-teaser"'));
 assert.ok(fs.readFileSync(path.join(dir,'leistungen.html'),'utf8').includes('href="baukasten.html">Standardteile ohne Datei'));
+// Materialmenge: Gramm je Teil aus dem Anfragetext wird in der Betriebszentrale in kg oder g vorbelegt.
+assert.match(many.info,/Geschätztes Material: ca\. \d+ g je Teil/);
+const appSrc=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),gq=appSrc.slice(appSrc.indexOf('function gramsQty'),appSrc.indexOf('function quoteDraft'));
+const gramsQty=new Function(gq+';return gramsQty')();
+assert.equal(gramsQty({qty:20,notes:'Kundenseite: Geschätztes Material: ca. 2 g je Teil'},{unit:'kg'}),0.04);
+assert.equal(gramsQty({qty:3,notes:'Materiale stimato: circa 12 g per pezzo'},{unit:'g'}),36);
+assert.equal(gramsQty({qty:2,notes:'(PLA, 4,1 cm³, ca. 5 g je Teil).'},{unit:'Stück'}),null);
+assert.equal(gramsQty({qty:2,notes:'ohne Schätzung'},{unit:'kg'}),null);
+assert.ok(/:gramsQty\(o,m\)\}/.test(appSrc)&&/service==='print'&&\(o\.quoteMaterialQty===undefined/.test(appSrc),'in Angebot und Übernahme eingebunden');
 console.log('PASS: Teile-Baukasten.');
