@@ -9,8 +9,10 @@ const PREIS={
  fill:0.35,          // Anteil des Volumens, der wirklich gedruckt wird (Wände plus Füllung)
  gramsPerHour:10,    // Druckgeschwindigkeit in Gramm pro Stunde
  machineHour:2.5,    // Maschinenkosten pro Druckstunde in €
- finishPerPiece:1.5, // Entfernen von Stützen, Nacharbeit je Teil in €
- setup:10,           // Einrichten je Auftrag in €
+ labourHour:25,      // eure Arbeitsstunde in € (Vorbereiten, Nacharbeit, Kontrolle, Verpacken)
+ jobMinutes:30,      // Arbeit je Auftrag: Datei prüfen, slicen, Drucker vorbereiten, verpacken
+ pieceMinutes:1,     // Arbeit je Teil: entnehmen und kontrollieren
+ pieceMinutesPer100mm:4, // dazu je 100 mm der längsten Seite: Stützen entfernen, nacharbeiten
  minJob:15,          // Mindestpreis je Auftrag in €
  spread:0.3,         // Spanne nach oben und unten
  maxSizeMm:300,      // grobe Grenze des Druckraums
@@ -49,10 +51,11 @@ function estimate(m,quantity,materialText){
  if(big<2)warnings.push('Die Maße sind sehr klein. Vielleicht ist die Datei nicht in Millimetern.');
  if(big>PREIS.maxSizeMm)warnings.push('Das Teil ist größer als unser Druckraum (etwa '+PREIS.maxSizeMm+' mm). Wir melden uns mit einer Lösung.');
  const grams=cm3*mat.d*PREIS.fill,hours=grams/PREIS.gramsPerHour;
- const perPiece=grams*mat.eurG+hours*PREIS.machineHour+PREIS.finishPerPiece;
- const total=Math.max(PREIS.minJob,perPiece*q+PREIS.setup);
+ const pieceMin=PREIS.pieceMinutes+Math.min(big,PREIS.maxSizeMm)/100*PREIS.pieceMinutesPer100mm,labourMin=PREIS.jobMinutes+pieceMin*q;
+ const perPiece=grams*mat.eurG+hours*PREIS.machineHour;
+ const total=Math.max(PREIS.minJob,perPiece*q+labourMin/60*PREIS.labourHour);
  const lo=roundDown(Math.max(PREIS.minJob,total*(1-PREIS.spread))),hi=Math.max(roundUp(total*(1+PREIS.spread)),lo+1);
- const out={ok:true,quantity:q,material:key.toUpperCase(),volumeCm3:Math.round(cm3*10)/10,size:m.size.map(x=>Math.round(x)),grams:Math.round(grams),hours:Math.round(hours*10)/10,min:lo,max:hi,warnings};
+ const out={ok:true,quantity:q,material:key.toUpperCase(),volumeCm3:Math.round(cm3*10)/10,size:m.size.map(x=>Math.round(x)),grams:Math.round(grams),hours:Math.round(hours*10)/10,labourMin:Math.round(labourMin),min:lo,max:hi,warnings};
  out.text='Preisschätzung aus STL-Datei (Richtwert, netto, unverbindlich): ca. '+de(lo)+' bis '+de(hi)+' € für '+q+' Stück ('+out.material+', '+de(out.volumeCm3,1)+' cm³, '+out.size.join(' × ')+' mm, ca. '+out.grams+' g je Teil).';
  return out;
 }

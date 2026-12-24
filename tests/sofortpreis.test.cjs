@@ -11,7 +11,8 @@ const flip=P.measure(Float32Array.from(P.parse(bin())).map((x,i,a)=>x));assert.o
 // Preis: 8 cm³ PETG: 8*1.27*0.35 = 3,556 g
 const e=P.fromBuffer(bin(),10,'PETG schwarz');
 assert.equal(e.material,'PETG');assert.equal(e.grams,4);assert.equal(e.volumeCm3,8);
-const perPiece=3.5560*0.028+3.556/10*2.5+1.5,total=perPiece*10+10;
+// Arbeit: 30 min je Auftrag + je Teil 1 min + 4 min je 100 mm (20 mm = 0,8 min), 25 € pro Stunde
+const labourMin=30+(1+0.8)*10,perPiece=3.5560*0.028+3.556/10*2.5,total=perPiece*10+labourMin/60*25;assert.equal(e.labourMin,48);
 assert.equal(e.min,Math.floor(Math.max(15,total*0.7)));assert.equal(e.max,Math.ceil(total*1.3));assert.ok(e.min<e.max);
 assert.ok(e.text.includes('Richtwert')&&e.text.includes('10 Stück')&&e.text.includes('20 × 20 × 20 mm'));
 // Mindestpreis und Material-Erkennung
@@ -24,6 +25,9 @@ assert.throws(()=>P.fromBuffer(Buffer.alloc(100),1,''),/STL/);
 assert.throws(()=>P.estimate({volumeMm3:1,size:[1,1,1]},1,''),/klein|geschlossen/);
 assert.ok(P.estimate({volumeMm3:50000,size:[400,10,10]},1,'').warnings.some(w=>w.includes('größer')));
 assert.throws(()=>P.fromBuffer({byteLength:26*1024*1024},1,''),/25 MB/);
+// Arbeitszeit wirkt: ein großes Teil braucht mehr Nacharbeit als ein kleines gleicher Masse
+assert.ok(P.estimate({volumeMm3:8000,size:[250,40,3]},20,'').max>P.estimate({volumeMm3:8000,size:[20,20,20]},20,'').max);
+assert.equal(P.PREIS.labourHour,25);
 console.log('PASS: Sofortpreis (STL binär und ASCII, Volumen, Preisspanne, Warnungen).');
 {
  const fs=require('node:fs'),path=require('node:path');
