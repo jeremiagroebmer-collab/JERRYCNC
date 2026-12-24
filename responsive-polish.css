@@ -597,3 +597,15 @@ html body #app .cal-kpi b{font-size:24px;letter-spacing:-.02em}
  html body #app .ck-head .actions>.primary{flex-basis:100%!important}
  html body #app .ck-head .actions>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
 }
+/* Gesellschafter-Konto (OHG) auf „Wie steht die Firma?“ */
+#partnerCard .partner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0 14px}
+#partnerCard .partner-tile{border:1px solid var(--line);border-radius:16px;background:var(--surface-2,var(--surface));padding:14px 16px;min-width:0}
+#partnerCard .partner-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+#partnerCard .partner-head b{font-size:1.08rem;overflow-wrap:anywhere}
+#partnerCard .partner-head span{font-weight:750;color:var(--accent);white-space:nowrap}
+#partnerCard .partner-more{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#partnerCard .partner-more summary{cursor:pointer;padding:6px 0}
+#partnerCard .partner-more .formgrid{margin:10px 0}
+#partnerCard .partner-x{display:inline-grid;place-items:center;min-width:32px;min-height:32px;margin-left:6px;padding:0 6px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;vertical-align:middle;font:inherit;font-size:.82rem}
+#partnerCard .partner-x:hover{color:var(--danger,#b42318);border-color:currentColor}
+#partnerCard .partner-x-text{padding:0 10px}
