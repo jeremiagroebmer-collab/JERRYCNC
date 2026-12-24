@@ -114,7 +114,7 @@
  .personal-card:hover img,.personal-card:focus-within img{transform:scale(1.025)}
  .personal-link:hover span,.personal-link:focus-visible span{transform:translateX(3px)}
 }
-/* Hinweis auf den Teile-Baukasten auf der Startseite */
+/* Hinweis auf „Teil anfragen“ (Sofortpreis) auf der Startseite */
 .bk-teaser{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-bottom:clamp(20px,4vw,47px);padding:clamp(20px,3vw,36px);border-radius:26px;background:radial-gradient(120% 140% at 0% 0%,#1f4d3f 0,#0d2620 60%);color:#f3f6ee;box-shadow:0 24px 48px -32px #1b3a2f73}
 .bk-teaser .eyebrow{color:#d7f694}.bk-teaser h2{margin:.2em 0 .3em;font-size:clamp(1.6rem,3.4vw,2.4rem);letter-spacing:-.04em;color:#fff}.bk-teaser h2 em{color:#d7f694}
 .bk-teaser p{margin:0;max-width:56ch;color:#d9e4dc}.bk-teaser .button.primary{background:#d7f694;border-color:#d7f694;color:#0d2620;white-space:nowrap}.bk-teaser .button.primary:hover{background:#e6fbb4}
