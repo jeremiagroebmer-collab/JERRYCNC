@@ -624,3 +624,12 @@ html body #app .cal-kpi b{font-size:24px;letter-spacing:-.02em}
 .bd-lila{background:#7f4fc2}.bd-pink{background:#e665a6}.bd-braun{background:#7a4b2a}.bd-beige{background:#dccaa6}.bd-gold{background:linear-gradient(135deg,#f6dc84,#b88a1e)}
 .bd-transparent{background:repeating-conic-gradient(#cfd5db 0 25%,#fff 0 50%) 0 0/8px 8px}.bd-holz{background:linear-gradient(90deg,#b98552,#8a5a33 60%,#b98552)}.bd-marmor{background:radial-gradient(circle at 30% 30%,#fff,#d9dcdf 60%,#b9bec4)}
 .batch-hint{margin-top:0}
+/* An der Maschine: QR-Code oder NFC-Aufkleber an der Maschine */
+.floor-card .floor-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--line)}
+.floor-card .floor-row>span:first-child{display:grid;gap:2px;min-width:0;flex:1 1 220px}
+.floor-card .floor-row b{overflow-wrap:anywhere}
+.floor-card .floor-row small{color:var(--muted)}
+.floor-btns{display:flex;gap:8px;flex-wrap:wrap}
+.floor-tag.good{background:var(--signal-green-bg);color:var(--signal-green)}
+.floor-tag.warn{background:var(--warning-bg);color:var(--warning)}
+.nfc-steps{margin:6px 0 12px;padding-left:20px;display:grid;gap:4px}
