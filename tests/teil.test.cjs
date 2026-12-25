@@ -33,6 +33,16 @@ assert.equal(gramsQty({qty:2,notes:'(PLA, 4,1 cm³, ca. 5 g je Teil).'},{unit:'S
 assert.equal(gramsQty({qty:2,notes:'ohne Schätzung'},{unit:'kg'}),null);
 assert.equal(gramsQty({qty:10,notes:q.info},{unit:'g'}),e.grams*10);
 assert.ok(/:gramsQty\(o,m\)\}/.test(appSrc)&&/service==='print'&&\(o\.quoteMaterialQty===undefined/.test(appSrc),'in Angebot und Übernahme eingebunden');
+// Materiallager: CNC OS kennt dieselben Druckmaterialien, die „Teil anfragen“ anbietet, und meldet fehlende
+const offer=JSON.parse((appSrc.match(/const customerOfferMaterials=(\[[^\]]*\]);/)||[])[1].replace(/'/g,'"'));
+assert.deepEqual([...offer].sort(),[...new Set(Object.values(Q.TYPES).filter(t=>t.price).flatMap(t=>t.mats))].sort(),'Liste in app.js = Materialien der Kundenseite');
+const Stock=require('../inventory-model.js'),guessSrc=appSrc.slice(appSrc.indexOf('function inquiryMatGuess'),appSrc.indexOf('function inquiryDone'));
+const missSrc=appSrc.slice(appSrc.indexOf('function missingOfferMaterials'),appSrc.indexOf('function offerMaterialCard'));
+const missing=new Function('CncStock','customerOfferMaterials',guessSrc+missSrc+';return missingOfferMaterials')(Stock,offer);
+assert.deepEqual(missing([]),offer);
+assert.deepEqual(missing([{title:'PLA schwarz 1,75 mm',materialCategory:'printing'},{title:'PETG',materialCategory:'printing'},{title:'ABS-Like Resin',materialCategory:'printing'},{title:'ASA',materialCategory:'metal'}]),['ASA','ABS','TPU'],'Wortgenau, nur Druckmaterial zählt');
+assert.deepEqual(missing(offer.map(t=>({title:t+' weiß',materialCategory:'printing'}))),[]);
+assert.ok(/if\(b\.dataset\.offerAdd\)\{const added=addOfferMaterials\(\);if\(added\.length\)\{save\(\);render\(\)/.test(appSrc),'Knopf legt an und speichert');
 // Die Anfrage-Seite übernimmt die Angaben (begrenzt) und zeigt den Hinweis
 const demo=fs.readFileSync(path.join(dir,'demo.js'),'utf8');
 assert.ok(/params\.get\('teil'\)/.test(demo)&&/clip\(fromKit,120\)/.test(demo)&&/clip\(params\.get\('info'\),1900\)/.test(demo)&&/q>=1&&q<=1000/.test(demo)&&demo.includes("T('AUS DEM SOFORTPREIS')"),'Übernahme in demo.js');
