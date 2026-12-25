@@ -2,6 +2,47 @@
 
 Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
+## Zusammen drucken: gleiche Farbe und gleiches Material auf eine Platte
+
+**Weg:** Aufträge → Zusammen drucken
+
+Offene Druckaufträge mit gleichem Werkstoff und gleicher Farbe stehen als Chips über der Auftragsliste, mit Anzahl und geschätzter Materialmenge. So druckt ihr sie auf einer Platte und spart Materialwechsel.
+
+1. Aufträge öffnen. Unter den Filtern steht „Zusammen drucken“, sobald mindestens zwei offene Druckaufträge zusammenpassen.
+2. Auf einen Chip tippen, z. B. „PETG · Grau“: die Liste zeigt nur diese Aufträge. Nochmal tippen hebt den Filter auf.
+3. Im Auftrag selbst steht oben, mit welchen anderen Aufträgen er zusammen gedruckt werden kann.
+4. Die Farbe kommt aus der Kundenanfrage („Farbe: Rot“, auch Englisch und Italienisch) oder aus dem Material im Lager (Feld Farbe oder Farbe im Namen).
+
+**Hinweis:** Gezählt werden offene Aufträge mit 3D-Druck, die noch nicht versendet sind. Die Grammzahl ist die Schätzung aus der Kundenanfrage; fehlt sie bei einem Auftrag, steht „mind.“ davor.
+
+## NFC-Aufkleber: Maschine antippen statt suchen
+
+**Weg:** Maschine öffnen → QR-Etikett → Auf NFC-Aufkleber schreiben
+
+Ein NFC-Aufkleber an der Maschine enthält denselben Link wie das QR-Etikett. Handy kurz dranhalten, und Rohling öffnet die Maschine mit „An der Maschine“: was läuft, welche Arbeitsgänge bereit sind, Starten und Zeit stoppen.
+
+1. NFC-Aufkleber kaufen: NTAG213 oder NTAG215. Auf Metall nur Anti-Metall-Aufkleber (on-metal), sonst lesen sie nicht.
+2. In Rohling die Maschine öffnen, unten beim QR-Etikett (oder in „An der Maschine“) auf „Auf NFC-Aufkleber schreiben“ tippen.
+3. Android mit Chrome: „Jetzt schreiben“ tippen und die Handy-Rückseite flach auf den Aufkleber halten, bis die Meldung kommt.
+4. iPhone oder anderer Browser: „Link kopieren“, die kostenlose App „NFC Tools“ öffnen, Schreiben, Datensatz hinzufügen, URL, Link einfügen, Schreiben, iPhone-Oberkante an den Aufkleber halten.
+5. Aufkleber gut erreichbar anbringen, nicht auf bewegte Teile. Testen: Handy antippen, Rohling öffnet die Maschine.
+
+**Hinweis:** Das Handy muss in Rohling angemeldet sein und denselben Datenstand haben (Team-Konto). Der Link funktioniert auch für Material, Werkzeuge und alles mit QR-Etikett. Sperren des Aufklebers in NFC Tools ist endgültig, erst nach dem Test sperren.
+
+## Werkstatt live: Drucker und Kameras an der Maschine sehen
+
+**Weg:** Maschine öffnen → An der Maschine → Live aus der Werkstatt
+
+Die Werkstatt-Brücke ist ein kleines Programm auf einem PC oder Raspberry Pi in der Werkstatt. Sie liest Bambu-Lab-Drucker, Klipper-Drucker wie den Snapmaker U1 und Kameras und zeigt Status, Restzeit, Filament und Kamerabild an der Maschine in Rohling.
+
+1. Raspberry Pi oder alten PC in der Werkstatt bereitstellen. Anleitung steht im Ordner werkstatt-bruecke in LIESMICH.md.
+2. Drucker-IP, Seriennummer und LAN-Zugangscode (Bambu) in config.json eintragen. Als „nummer“ die Maschinennummer aus Rohling verwenden, z. B. MA-00001.
+3. Mit „node bruecke.js --pruefen“ testen. Danach läuft sie dauerhaft, die Werkstatt-Seite ist unter http://werkstatt.local:8787 erreichbar.
+4. Für die Anzeige in Rohling: einmal supabase/werkstatt.sql einspielen und ein eigenes Team-Konto für die Brücke anlegen (Berechtigung Mitarbeiter, nicht „Nur lesen“).
+5. In Rohling die Maschine öffnen: „Live aus der Werkstatt“ zeigt Status und Fortschritt, „Kamerabild ansehen“ das letzte Bild.
+
+**Hinweis:** Die Brücke liest nur, sie startet oder stoppt keinen Druck. Meldet sie länger als 4 Minuten nichts, steht „Keine Meldung“ da. Die Werkstatt-Seite ist für alle im selben WLAN sichtbar: Kunden ins Gast-WLAN, Port 8787 nie ins Internet freigeben.
+
 ## Kalender: Urlaub, Termine und der Betrieb auf einen Blick
 
 **Weg:** Menü → Kalender & Chat

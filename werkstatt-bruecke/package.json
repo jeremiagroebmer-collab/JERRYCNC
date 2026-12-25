@@ -1,0 +1,15 @@
+{
+  "name": "rohling-werkstatt-bruecke",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Liest Bambu-Lab- und Klipper-Drucker sowie Kameras im Werkstatt-Netz und meldet sie an Rohling.",
+  "main": "bruecke.js",
+  "scripts": {
+    "start": "node bruecke.js",
+    "pruefen": "node bruecke.js --pruefen"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "mqtt": "^5.10.0"
+  }
+}

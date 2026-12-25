@@ -1,0 +1,15 @@
+# Autostart auf dem Raspberry Pi. Anleitung: LIESMICH.md, Schritt 6.
+[Unit]
+Description=Rohling Werkstatt-Brücke
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/werkstatt-bruecke
+ExecStart=/usr/bin/node bruecke.js
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

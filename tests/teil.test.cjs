@@ -33,7 +33,7 @@ assert.equal(gramsQty({qty:2,notes:'(PLA, 4,1 cm³, ca. 5 g je Teil).'},{unit:'S
 assert.equal(gramsQty({qty:2,notes:'ohne Schätzung'},{unit:'kg'}),null);
 assert.equal(gramsQty({qty:10,notes:q.info},{unit:'g'}),e.grams*10);
 assert.ok(/:gramsQty\(o,m\)\}/.test(appSrc)&&/service==='print'&&\(o\.quoteMaterialQty===undefined/.test(appSrc),'in Angebot und Übernahme eingebunden');
-// Materiallager: CNC OS kennt dieselben Druckmaterialien, die „Teil anfragen“ anbietet, und meldet fehlende
+// Materiallager: Rohling kennt dieselben Druckmaterialien, die „Teil anfragen“ anbietet, und meldet fehlende
 const offer=JSON.parse((appSrc.match(/const customerOfferMaterials=(\[[^\]]*\]);/)||[])[1].replace(/'/g,'"'));
 assert.deepEqual([...offer].sort(),[...new Set(Object.values(Q.TYPES).filter(t=>t.price).flatMap(t=>t.mats))].sort(),'Liste in app.js = Materialien der Kundenseite');
 const Stock=require('../inventory-model.js'),guessSrc=appSrc.slice(appSrc.indexOf('function inquiryMatGuess'),appSrc.indexOf('function inquiryDone'));
