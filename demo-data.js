@@ -116,6 +116,12 @@ db.settings.push({id:'cncos-document-profile',title:'Demo-Dokumentprofil',docume
 padd('machines','MA',{title:'DEMO 3D-Drucker FDM',type:'FDM',status:'Verfügbar',rate:8,notes:'Beispieldrucker. Satz 8 €/h für Strom, Verschleiß und Abschreibung (fiktiv).'});
 padd('materials','MAT',{title:'DEMO PLA Schwarz · Anycubic · 1 kg',materialCategory:'plastic',grade:'PLA',polymer:'PLA',color:'Schwarz',brand:'Anycubic',kgPerRoll:1,dimensions:'1,75 mm',qty:4,reserved:0,min:2,cost:22,location:'DEMO Regal D1',unit:'Rolle'});
 padd('materials','MAT',{title:'DEMO PETG Grau · Bambu Lab · 1 kg',materialCategory:'plastic',grade:'PETG',polymer:'PETG',color:'Grau',brand:'Bambu Lab',kgPerRoll:1,dimensions:'1,75 mm',qty:3,reserved:0,min:2,cost:26,location:'DEMO Regal D1',unit:'Rolle'});
+{const [pla,petg]=P.materials,po=o=>padd('orders','CNC',{workflowVersion:1,quoteMarkup:20,quoteScrap:0,quoteTools:[],reservations:[],history:[],partKind:'3D-Druck',status:'Anfrage',...o});
+po({title:'DEMO Kabelhalter KH-3',customer:cu1.title,qty:40,due:day(9),quoteMaterialId:petg.id,notes:'Kundenseite: Material: PETG, Farbe: Grau\nGeschätztes Material: ca. 6 g je Teil'});
+po({title:'DEMO Sensorgehäuse SG-2',customer:cu2.title,qty:6,due:day(12),material:'PETG',notes:'Kundenseite: Material: PETG, Farbe: Grau\nGeschätztes Material: ca. 38 g je Teil'});
+po({title:'DEMO Logo-Schild Empfang',customer:cu3.title,qty:1,due:day(6),quoteMaterialId:pla.id,notes:'Kundenseite: Material: PLA, Farbe: Schwarz\nGeschätztes Material: ca. 95 g je Teil'});
+po({title:'DEMO Prototyp Griffschale',customer:cu1.title,qty:3,due:day(15),material:'PLA',notes:'Kundenseite: Material: PLA, Farbe: Schwarz\nGeschätztes Material: ca. 21 g je Teil'});
+po({title:'DEMO Ersatzteil Abdeckkappe',customer:cu2.title,qty:2,due:day(4),material:'PETG',notes:'Kundenseite: Material: PETG, Farbe: Rot\nGeschätztes Material: ca. 9 g je Teil'})}
 db._disciplines={printing:P}}
 return db}
 const api={build};if(typeof module!=='undefined')module.exports=api;root.CncDemoData=api;
