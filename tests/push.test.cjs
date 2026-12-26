@@ -25,7 +25,7 @@ const ev=data=>({data:data===undefined?null:{json:()=>JSON.parse(data),text:()=>
  assert.equal(opened,null);assert.ok(focused);assert.equal(JSON.stringify(posted),JSON.stringify({type:'go',go:'orders'}));
  // App: Schalter und Direkt-Link vorhanden, nur bekannte Bereiche
  const app=fs.readFileSync(R('app.js'),'utf8');
- assert.match(app,/function pushButton\(\)/);assert.match(app,/\['chat','orders','roles','team','messages'\]\.includes\(g\)/);
+ assert.match(app,/function pushButton\(\)/);assert.match(app,/\['chat','orders','roles','team','messages'(,'vorhaben')?\]\.includes\(g\)/);
  // Ein Schalter in den Einstellungen für alles, Glocken-Hinweise gehen mit
  assert.match(app,/function pushSettingsCard\(\)/);assert.match(app,/current==='me'\?settingsPage\(\)/);assert.match(app,/if\(teamOnline\(\)\)out\+=pushSettingsCard\(\)/);assert.doesNotMatch(app,/k==='admin'\?pushSettingsCard/);assert.match(app,/kind:'hint'/);
  const fn=fs.readFileSync(R('supabase/functions/push/index.ts'),'utf8');assert.match(fn,/kind === 'hint'/);assert.match(fn,/hintrate:/);

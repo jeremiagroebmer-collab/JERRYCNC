@@ -60,6 +60,9 @@ assert.equal(pts.find(t=>/Geschäftskonto/.test(t.title)).who,pa.id);assert.equa
 assert.ok(pts.filter(t=>t.cat==='Idee').every(t=>t.due===''));
 assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:''}),/Startdatum/);
 assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:'2027-01-04',title:'Aufbauplan Rohling 2027'}),/gibt es schon/);
+// Werkstatt-Brücke: startet heute, alles für eine Person, kein Einladungscode im öffentlichen Code
+const wb=V.TEMPLATES.find(t=>t.id==='werkstatt-bruecke');assert.ok(wb&&wb.startToday&&wb.tasks.length>=10);assert.deepEqual(V.roleLetters(wb),['A']);
+assert.ok(!/ROH-[A-Z2-9]{4}-[A-Z2-9]{4}/.test(JSON.stringify(V.TEMPLATES)),'kein echter Einladungscode in Vorlagen');
 // Ohne Zuordnung wird eine Rolle gemeinsam
 const kp=V.applyTemplate(db,'kundenprojekt',{start:'2027-03-01',map:{A:pa.id}},now);assert.ok(V.get(db).tasks.filter(t=>t.project===kp.id&&/Fertigen/.test(t.title)).every(t=>t.who===V.ALLE));
 // Eigenes Vorhaben als Vorlage speichern und für ein neues Vorhaben wiederverwenden
