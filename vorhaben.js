@@ -97,7 +97,6 @@ const TEMPLATES=[
   roles:{A:'Büro, Kunden, Papierkram',B:'Werkstatt, Maschinen, Technik'},
   description:'Alles, was für Rohling ansteht: Gründung, Werkstatt-Technik, Start der Kundenseite, wiederkehrende Einnahmen, CNC und alle Ideen aus dem Strategie-Dokument. Die Fristen sind ein Vorschlag nach dem Fahrplan 2027 (vier Phasen), bitte anpassen.',
   tasks:[
-   T('Entscheiden: Live-Meldungen der Werkstatt-Brücke freischalten (Datenbank-Erweiterung werkstatt.sql)','alle',3,'App','Erst nach eurem Ja wird die Erweiterung eingespielt.','hoch'),
    T('Team-Konto „Werkstatt-Brücke“ anlegen (Berechtigung Mitarbeiter)','A',7,'App','Mit diesem Konto meldet die Brücke den Druckerstatus.'),
    T('Raspberry Pi oder alten Laptop für die Werkstatt-Brücke besorgen','B',10,'Werkstatt','Ein Gerät reicht für alle Drucker und Kameras.'),
    T('NFC-Aufkleber (NTAG215) kaufen und an jede Maschine kleben','B',14,'Werkstatt','In Rohling: Maschine öffnen, „Auf NFC-Aufkleber schreiben“.'),
