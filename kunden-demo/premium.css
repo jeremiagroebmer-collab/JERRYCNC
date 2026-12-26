@@ -149,6 +149,8 @@ html.pm-scrolled header .bar{min-height:64px}
 .page-cta{padding:clamp(26px,4.4vw,56px)}
 .launch-next.personal-services{width:min(calc(100% - 44px),1120px);grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:clamp(26px,4.4vw,56px);margin-block:clamp(16px,3vw,34px)}
 .launch-next.personal-services h2{font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.02}
+/* Handy: Text und Knopf untereinander, sonst drückt der Knopf die Spalte auf wenige Pixel zusammen */
+@media(max-width:700px){.launch-next.personal-services{grid-template-columns:1fr;justify-items:start}}
 .page-cta h2{color:#fffdf2;font-size:clamp(1.9rem,4vw,3.2rem)}
 
 /* ---------- Unterseiten ---------- */
