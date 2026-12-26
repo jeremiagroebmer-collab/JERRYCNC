@@ -712,7 +712,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const keys=['vhStatus','vhEdit','vhDel','vhTaskNew','vhProjectNew','vhProjectEdit','vhProjectDel','vhProject','vhPerson','vhDone','vhTemplate','vhTplSave','vhTplDel','vhDup','vhIcs'];if(!keys.some(k=>k in d))return;
  const write=['vhStatus','vhEdit','vhDel','vhTaskNew','vhProjectNew','vhProjectEdit','vhProjectDel','vhTemplate','vhTplSave','vhTplDel','vhDup'];if(vhReadOnly()&&write.some(k=>k in d)){toast('Nur Lesezugriff');return}
  try{
- if('vhStatus' in d){const t=V.cycleStatus(db,d.vhStatus);save();render();toast((t.title.length>44?t.title.slice(0,44).replace(/\s+\S*$/,'')+' …':t.title)+': '+V.STATUS[t.status])}
+ if('vhStatus' in d){const t=V.cycleStatus(db,d.vhStatus);save();render();toast(V.STATUS[t.status]+': '+(t.title.length>44?t.title.slice(0,44).replace(/\s+\S*$/,'')+' …':t.title))}
  else if('vhEdit' in d)vhTaskForm(d.vhEdit);
  else if('vhTaskNew' in d)vhTaskForm('');
  else if('vhDel' in d){const t=V.removeTask(db,d.vhDel);$('actionModal')?.close();save();render();toast('Aufgabe gelöscht',()=>{V.ensure(db).tasks.push(t);save();render()})}
