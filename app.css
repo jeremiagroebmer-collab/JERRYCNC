@@ -901,3 +901,12 @@ html body #app .guide-group .guide-links>button small{display:block;margin-top:3
 .pr-notes{margin:0;padding-left:18px;line-height:1.5;color:var(--muted);font-size:13.5px}
 .pr-notes li{margin:5px 0}
 @media(max-width:700px){.pr-scen{grid-template-columns:1fr}.pr-scen button{min-height:0;flex-direction:row;justify-content:space-between;align-items:center}.pr-grid{grid-template-columns:1fr}.pr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-kpis .stat-metric strong{font-size:18px}.pr-lead{font-size:15px}}
+.welcome-founding{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.welcome-founding>span{color:var(--muted);font-size:13px;font-weight:600;margin-right:4px}
+@media(max-width:700px){.welcome-founding>span{flex-basis:100%}.welcome-founding button{flex:1 1 0;min-width:0}}
+/* Meldung unten: so breit wie der Text, nicht nur die halbe Bildschirmbreite (left:50% begrenzt sonst die Breite) */
+.toast{width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;line-height:1.4}
+.toast-undo{flex:none}
+/* Stammdaten: Pflichtfelder für die Rechnung markieren */
+.master-need{font-weight:700;color:var(--ink)}
+.master-need input,.master-need textarea{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
