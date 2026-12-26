@@ -104,7 +104,6 @@ const TEMPLATES=[
    T('Lagerbestand und Preise für ASA, ABS und TPU nachtragen','B',14,'Werkstatt'),
    T('Werkstatt-Brücke an P1S und U1 einrichten und testen','B',17,'Werkstatt','Anleitung: werkstatt-bruecke/LIESMICH.md'),
    T('Steuerberater: OHG gegen zwei Einzelfirmen im Pauschalsystem durchrechnen lassen','A',14,'Gründung','Vor dem Notar. Als OHG-Gesellschafter ist das Pauschalsystem ausgeschlossen.','hoch'),
-   T('Eigenes Design und Logo festlegen (Vorbilder sammeln)','alle',21,'Marke'),
    T('Entscheidung Rechtsform: OHG, GmbH oder zwei Einzelfirmen','alle',28,'Gründung','Schwelle 1 im Fahrplan: der Vergleich muss für die OHG sprechen.','hoch'),
    T('Optional: IP-Kamera für die Werkstatt entscheiden','alle',30,'Werkstatt'),
    T('Gesellschaftsvertrag vorbereiten: Zweck, Einlagen, Gewinnverteilung, Entnahmen, Unterschriften, Ausstieg, Streit','alle',35,'Gründung','Checkliste im Reiter „OHG & Gründung“.'),
