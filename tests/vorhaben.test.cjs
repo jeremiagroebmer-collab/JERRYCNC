@@ -61,7 +61,10 @@ assert.ok(pts.filter(t=>t.cat==='Idee').every(t=>t.due===''));
 assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:''}),/Startdatum/);
 assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:'2027-01-04',title:'Aufbauplan Rohling 2027'}),/gibt es schon/);
 // Werkstatt-Brücke: startet heute, alles für eine Person, kein Einladungscode im öffentlichen Code
-const wb=V.TEMPLATES.find(t=>t.id==='werkstatt-bruecke');assert.ok(wb&&wb.startToday&&wb.tasks.length>=10);assert.deepEqual(V.roleLetters(wb),['A']);
+const wb=V.TEMPLATES.find(t=>t.id==='werkstatt-bruecke');assert.ok(wb&&!wb.startToday&&wb.tasks.length>=10);
+// Aufbauplan: erst gründen, dann Werkstatt, erst danach Brücke, NFC und Kamera
+{const d=re=>tpl.tasks.find(t=>re.test(t.t)).d;const shop=d(/^Werkstatt einrichten/);assert.ok(d(/^Notartermin/)<d(/^Mietvertrag/)&&d(/^Mietvertrag/)<shop,'Werkstatt nach der Gründung');
+ for(const t of tpl.tasks.filter(t=>t.cat==='Werkstatt-Brücke'||/NFC|Raspberry/.test(t.t)))assert.ok(t.d>shop,'nach der Werkstatt: '+t.t);}assert.deepEqual(V.roleLetters(wb),['A']);
 assert.ok(!/ROH-[A-Z2-9]{4}-[A-Z2-9]{4}/.test(JSON.stringify(V.TEMPLATES)),'kein echter Einladungscode in Vorlagen');
 // Ohne Zuordnung wird eine Rolle gemeinsam
 const kp=V.applyTemplate(db,'kundenprojekt',{start:'2027-03-01',map:{A:pa.id}},now);assert.ok(V.get(db).tasks.filter(t=>t.project===kp.id&&/Fertigen/.test(t.title)).every(t=>t.who===V.ALLE));
@@ -71,6 +74,13 @@ assert.throws(()=>V.saveTemplate(db,kp.id,{title:'unser kundenprojekt'}),/gibt e
 const again=V.applyTemplate(db,own.id,{start:'2027-06-01',title:'Kunde Huber',map:{A:pc.id}},now);
 assert.equal(V.get(db).tasks.find(t=>t.project===again.id&&/Angebot schicken/.test(t.title)).due,'2027-06-04');
 assert.throws(()=>V.removeTemplate(db,'aufbau-rohling'),/eigene/);V.removeTemplate(db,own.id);assert.ok(!V.templates(db).some(t=>t.id===own.id));
+// Fristen verschieben: nur offene Aufgaben ab dem Datum, optional nur ein Bereich
+{const before=V.get(db).tasks.filter(t=>t.project===plan.id).map(t=>({...t}));const shop=before.find(t=>/^Werkstatt einrichten/.test(t.title));
+ const n=V.shiftTasks(db,plan.id,{from:shop.due,days:30});const after=V.get(db).tasks.filter(t=>t.project===plan.id);
+ assert.equal(n,before.filter(t=>t.status!=='erledigt'&&t.due&&t.due>=shop.due).length);
+ for(const t of before){const a=after.find(x=>x.id===t.id);assert.equal(a.due,t.due&&t.due>=shop.due&&t.status!=='erledigt'?V.addDays(t.due,30):t.due)}
+ assert.equal(V.shiftTasks(db,plan.id,{from:'2027-01-01',days:-3,cat:'Werkstatt-Brücke'}),after.filter(t=>t.cat==='Werkstatt-Brücke'&&t.due>='2027-01-01').length);
+ assert.throws(()=>V.shiftTasks(db,plan.id,{from:'2027-01-01',days:0}),/365/);assert.throws(()=>V.shiftTasks(db,plan.id,{from:'',days:5}),/Datum/);}
 // Duplizieren verschiebt alle Fristen
 const dup=V.duplicateProject(db,kp.id,{start:'2027-04-01'},now);const dt=V.get(db).tasks.filter(t=>t.project===dup.id);
 assert.equal(dt.find(t=>/Liefern/.test(t.title)).due,'2027-04-15');assert.ok(dt.every(t=>t.status==='offen'));assert.equal(dup.title,'Kundenprojekt (Kopie)');

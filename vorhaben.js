@@ -97,22 +97,25 @@ const TEMPLATES=[
   roles:{A:'Büro, Kunden, Papierkram',B:'Werkstatt, Maschinen, Technik'},
   description:'Alles, was für Rohling ansteht: Gründung, Werkstatt-Technik, Start der Kundenseite, wiederkehrende Einnahmen, CNC und alle Ideen aus dem Strategie-Dokument. Die Fristen sind ein Vorschlag nach dem Fahrplan 2027 (vier Phasen), bitte anpassen.',
   tasks:[
-   T('Team-Konto „Werkstatt-Brücke“ anlegen (Berechtigung Mitarbeiter)','A',7,'App','Mit diesem Konto meldet die Brücke den Druckerstatus.'),
-   T('Raspberry Pi oder alten Laptop für die Werkstatt-Brücke besorgen','B',10,'Werkstatt','Ein Gerät reicht für alle Drucker und Kameras.'),
-   T('NFC-Aufkleber (NTAG215) kaufen und an jede Maschine kleben','B',14,'Werkstatt','In Rohling: Maschine öffnen, „Auf NFC-Aufkleber schreiben“.'),
    T('Lagerbestand und Preise für ASA, ABS und TPU nachtragen','B',14,'Werkstatt'),
-   T('Werkstatt-Brücke an P1S und U1 einrichten und testen','B',17,'Werkstatt','Anleitung: werkstatt-bruecke/LIESMICH.md'),
    T('Steuerberater: OHG gegen zwei Einzelfirmen im Pauschalsystem durchrechnen lassen','A',14,'Gründung','Vor dem Notar. Als OHG-Gesellschafter ist das Pauschalsystem ausgeschlossen.','hoch'),
    T('Entscheidung Rechtsform: OHG, GmbH oder zwei Einzelfirmen','alle',28,'Gründung','Schwelle 1 im Fahrplan: der Vergleich muss für die OHG sprechen.','hoch'),
-   T('Optional: IP-Kamera für die Werkstatt entscheiden','alle',30,'Werkstatt'),
    T('Gesellschaftsvertrag vorbereiten: Zweck, Einlagen, Gewinnverteilung, Entnahmen, Unterschriften, Ausstieg, Streit','alle',35,'Gründung','Checkliste im Reiter „OHG & Gründung“.'),
    T('Je Drucker festlegen: Sacheinlage mit Wert oder Vermietung an die OHG','alle',35,'Gründung'),
+   T('Werkstatt-Raum suchen: Miete, Strom, Internet und Brandschutz klären','alle',42,'Werkstatt','Den Mietvertrag erst abschließen, wenn die OHG eingetragen ist.'),
    T('Notartermin: Gesellschaftsvertrag unterschreiben','alle',49,'Gründung','','hoch'),
    T('Eintragung im Handelsregister der Handelskammer Bozen, Partita IVA','A',56,'Gründung'),
    T('Handwerksverzeichnis klären und INPS-Anmeldung','A',63,'Gründung','Mindestbeitrag rund 4.460 € je mitarbeitendem Gesellschafter und Jahr (Stand 2025).'),
+   T('Mietvertrag für die Werkstatt auf die OHG abschließen','alle',60,'Werkstatt','','hoch'),
    T('Geschäftskonto eröffnen','A',63,'Geld'),
    T('Betriebs- und Produkthaftpflicht abschließen','A',70,'Recht','Vor dem ersten echten Auftrag: in der OHG haftet jeder privat.','hoch'),
    T('Gesellschafter-Konto in Rohling einrichten (Anteile, Stundensatz, Rücklage)','A',70,'Geld'),
+   T('Werkstatt einrichten: Strom, WLAN, Rauchmelder, Feuerlöscher, Drucker aufstellen','B',75,'Werkstatt','Ab hier hängen alle Werkstatt-Aufgaben daran. Kommt die Werkstatt später: beim Vorhaben „Fristen verschieben“ ab diesem Datum.','hoch'),
+   T('Konto für die Werkstatt-Brücke registrieren (Einladungscode, Berechtigung Mitarbeiter)','A',78,'Werkstatt-Brücke','Den Code erst kurz vorher unter Einstellungen → Team erzeugen, er gilt höchstens 30 Tage. Eigene E-Mail nur für die Brücke.'),
+   T('Raspberry Pi oder alten Laptop für die Werkstatt-Brücke besorgen','B',78,'Werkstatt-Brücke','Ca. 80–130 €. Ein Gerät reicht für alle Drucker und Kameras.'),
+   T('NFC-Aufkleber (NTAG215) kaufen und an jede Maschine kleben','B',80,'Werkstatt','In Rohling: Maschine öffnen, „Auf NFC-Aufkleber schreiben“.'),
+   T('Werkstatt-Brücke an P1S und U1 einrichten und testen','B',85,'Werkstatt-Brücke','Alle Einzelschritte: „Aus Vorlage“ → „Werkstatt-Brücke einrichten“. Anleitung: werkstatt-bruecke/LIESMICH.md'),
+   T('Optional: IP-Kamera für die Fräse oder Drucker ohne Kamera','alle',90,'Werkstatt-Brücke','Muss RTSP können, z. B. Tapo C200 oder C210, ca. 25–45 €.'),
    T('INPS-Raten und Steuertermine in Rohling unter Fristen eintragen','A',77,'Geld'),
    T('Pflichtangaben auf der Kundenseite: Partita IVA, Impressum, Datenschutz','A',88,'Kundenseite'),
    T('Herstellerangabe auf Produkten für Privatkunden (EU-Produktsicherheitsverordnung)','B',92,'Recht'),
@@ -149,9 +152,9 @@ const TEMPLATES=[
   tasks:[T('Anfrage prüfen und Rückfragen klären','A',0,'Angebot'),T('Zeichnung oder CAD klären','B',2,'Konstruktion'),T('Angebot schicken','A',3,'Angebot'),
    T('Material bestellen oder reservieren','alle',5,'Material'),T('Fertigen','B',10,'Fertigung'),T('Prüfen und verpacken','B',12,'Qualität'),
    T('Liefern und Rechnung stellen','A',14,'Abschluss'),T('Beim Kunden nachfragen, ob alles passt','A',21,'Abschluss')]},
- {id:'werkstatt-bruecke',title:'Werkstatt-Brücke einrichten',builtin:true,startToday:true,roles:{A:'Richtet die Brücke ein'},
-  description:'Schritt für Schritt, bis Rohling an der Maschine live zeigt, was die Drucker machen. Anleitung im Projekt: werkstatt-bruecke/LIESMICH.md.',
-  tasks:[T('Konto für die Brücke registrieren: privates Fenster, eigene E-Mail, Einladungscode','A',0,'Konto','Eigene E-Mail nur für die Brücke, z. B. eure Gmail-Adresse mit +werkstatt vor dem @. Den Einladungscode gibt der Chef (Berechtigung Mitarbeiter, gilt höchstens 30 Tage). Das Passwort kommt nur auf den Raspberry Pi.','hoch'),
+ {id:'werkstatt-bruecke',title:'Werkstatt-Brücke einrichten',builtin:true,roles:{A:'Richtet die Brücke ein'},
+  description:'Erst wenn die Werkstatt steht: als Start den Tag wählen, an dem Strom, WLAN und Drucker da sind. Schritt für Schritt, bis Rohling an der Maschine live zeigt, was die Drucker machen.',
+  tasks:[T('Konto für die Brücke registrieren: privates Fenster, eigene E-Mail, Einladungscode','A',0,'Konto','Eigene E-Mail nur für die Brücke, z. B. eure Gmail-Adresse mit +werkstatt vor dem @. Den Einladungscode erzeugt der Chef kurz vorher unter Einstellungen → Team (Berechtigung Mitarbeiter, gilt höchstens 30 Tage). Das Passwort kommt nur auf den Raspberry Pi.','hoch'),
    T('Prüfen: „Werkstatt-Brücke“ steht unter Einstellungen → Team als Mitarbeiter','A',1,'Konto'),
    T('Raspberry Pi 4 oder 5 kaufen (Netzteil, Gehäuse, microSD 32 GB) oder alten Laptop nehmen','A',3,'Einkauf','Ca. 80–130 €. Ein Gerät reicht für alle Drucker und Kameras.'),
    T('Am Bambu P1S IP-Adresse, Zugangscode und Seriennummer aufschreiben','A',4,'Drucker','Display: Einstellungen → WLAN (IP und Zugangscode), Einstellungen → Gerät (Seriennummer). LAN-Liveview einschalten, falls es den Schalter gibt.'),
@@ -199,6 +202,14 @@ function duplicateProject(db,id,{title,start}={},now){
  for(const t of r.tasks.filter(x=>x.project===id))addTask(db,{project:p.id,title:t.title,who:t.who,due:t.due?addDays(t.due,shift):'',cat:t.cat,note:t.note,prio:t.prio,remind:t.remind},now);
  return p}
 
+// Offene Aufgaben ab einem Datum verschieben, z. B. wenn die Werkstatt später kommt. Erledigtes und Aufgaben ohne Frist bleiben.
+function shiftTasks(db,projectId,{from,days,cat}={}){
+ const r=ensure(db);if(!r.projects.some(p=>p.id===projectId))throw Error('Vorhaben nicht gefunden.');
+ if(!isDay(from))throw Error('Bitte ein Datum wählen, ab dem verschoben wird.');
+ const n=Number(days);if(!Number.isInteger(n)||n===0||Math.abs(n)>365)throw Error('Bitte 1 bis 365 Tage eingeben (minus für früher).');
+ const hit=r.tasks.filter(t=>t.project===projectId&&t.status!=='erledigt'&&t.due&&t.due>=from&&(!cat||t.cat===cat));
+ for(const t of hit)t.due=addDays(t.due,n);return hit.length}
+
 // ---------- Kalenderdatei (.ics) mit Erinnerung ----------
 function icsText(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
 function fold(line){const out=[];let cur='';for(const ch of line){if(utf8Len(cur+ch)>74){out.push(cur);cur=' '+ch}else cur+=ch}out.push(cur);return out.join('\r\n')}
@@ -215,7 +226,7 @@ function ics(db,{person,project,now}={}){
   lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsText('Rohling: '+t.title),'TRIGGER:'+trig,'END:VALARM','END:VEVENT')}
  lines.push('END:VCALENDAR');return {text:lines.map(fold).join('\r\n')+'\r\n',count:ts.length}}
 
-const api={ID,ALLE,STATUS,PRIO,NEXT,MONTHS,get,ensure,setPeople,personName,addProject,updateProject,removeProject,progress,addTask,updateTask,cycleStatus,removeTask,urgency,timeline,reminders,load,TEMPLATES,templates,roleLetters,applyTemplate,saveTemplate,removeTemplate,duplicateProject,ics,addDays,diffDays,isDay};
+const api={ID,ALLE,STATUS,PRIO,NEXT,MONTHS,get,ensure,setPeople,personName,addProject,updateProject,removeProject,progress,addTask,updateTask,cycleStatus,removeTask,urgency,timeline,reminders,load,TEMPLATES,templates,roleLetters,applyTemplate,saveTemplate,removeTemplate,duplicateProject,shiftTasks,ics,addDays,diffDays,isDay};
 if(typeof module!=='undefined')module.exports=api;
 root.CncVorhaben=api;
 })(typeof window!=='undefined'?window:globalThis);

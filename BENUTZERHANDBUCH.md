@@ -14,7 +14,8 @@ Ein Zeitstrahl für alles, was ansteht: jede Aufgabe hat eine Person oder gehör
 4. Der Kreis links vor jeder Aufgabe schaltet weiter: Offen, In Arbeit, Erledigt. Über die drei Punkte rechts ändert ihr Frist, Person, Erinnerung oder Notiz.
 5. Oben stehen die Karten je Person: wie viel offen und was überfällig ist. Ein Tipp darauf zeigt nur diese Person und die gemeinsamen Aufgaben.
 6. „Erinnerung im Handy“ lädt eine Kalenderdatei. Öffnen und hinzufügen: jede Aufgabe meldet sich um 9 Uhr so viele Tage vor der Frist, wie bei ihr eingestellt ist. Nach Änderungen die Datei neu laden.
-7. Für das nächste Projekt: beim Vorhaben „Als Vorlage speichern“ oder „Kopieren mit neuem Start“. Alle Fristen rücken mit.
+7. Verzögert sich etwas, zum Beispiel die Werkstatt: beim Vorhaben „Fristen verschieben“. Alle offenen Aufgaben ab einem Datum rücken um gleich viele Tage, auf Wunsch nur ein Bereich.
+8. Für das nächste Projekt: beim Vorhaben „Als Vorlage speichern“ oder „Kopieren mit neuem Start“. Alle Fristen rücken mit.
 
 **Hinweis:** Aufgaben ohne Frist stehen unten unter „Ohne Frist: Ideen und später“. Alles wird mit der Sicherung und im Team-Abgleich gespeichert. Wer nur Lesezugriff hat, sieht den Zeitstrahl, kann aber nichts ändern.
 
