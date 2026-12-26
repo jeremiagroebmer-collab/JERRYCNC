@@ -1,0 +1,86 @@
+// Vorhaben & Aufgaben: Personen, Fristen, Status, Zeitstrahl, Erinnerungen, Vorlagen, Kalenderdatei.
+const assert=require('node:assert/strict');
+const V=require('../vorhaben.js');
+const db={settings:[]},now='2027-01-04T08:00:00.000Z',today='2027-01-10';
+// Personen: doppelte und leere Namen fallen weg, „Gemeinsam“ ist reserviert
+const people=V.setPeople(db,['Person A',' Person B ','person a','']);assert.equal(people.length,2);
+assert.throws(()=>V.setPeople(db,['Gemeinsam']),/von selbst/);
+const [a,b]=V.get(db).people;assert.equal(V.personName(db,V.ALLE),'Gemeinsam');assert.equal(V.personName(db,b.id),'Person B');
+// Ids bleiben beim erneuten Speichern gleich
+assert.equal(V.setPeople(db,['Person A','Person B','Person C'])[0].id,a.id);
+// Vorhaben
+assert.throws(()=>V.addProject(db,{title:'  '}),/Namen/);
+const p=V.addProject(db,{title:'Gründung',start:'2027-01-04'});assert.throws(()=>V.addProject(db,{title:'gründung'}),/gibt es schon/);
+assert.throws(()=>V.addProject(db,{title:'X',start:'2027-02-30'}),/Startdatum/);
+// Aufgaben mit Prüfung
+assert.throws(()=>V.addTask(db,{project:p.id,title:''}),/beschreiben/);
+assert.throws(()=>V.addTask(db,{project:'nope',title:'x'}),/Vorhaben/);
+assert.throws(()=>V.addTask(db,{project:p.id,title:'x',who:'fremd'}),/Person/);
+assert.throws(()=>V.addTask(db,{project:p.id,title:'x',due:'2027-13-01'}),/Frist/);
+assert.throws(()=>V.addTask(db,{project:p.id,title:'x',remind:99}),/60/);
+const t1=V.addTask(db,{project:p.id,title:'Steuerberater anrufen',who:a.id,due:'2027-01-08',prio:'hoch'},now);
+const t2=V.addTask(db,{project:p.id,title:'Notar',who:V.ALLE,due:'2027-01-12'},now);
+const t3=V.addTask(db,{project:p.id,title:'Brücke testen',who:b.id,due:'2027-02-03',remind:0},now);
+const t4=V.addTask(db,{project:p.id,title:'Idee sammeln',who:b.id},now);
+assert.equal(t1.status,'offen');assert.equal(t1.remind,3);
+// Status: Offen → In Arbeit → Erledigt → Offen
+assert.equal(V.cycleStatus(db,t2.id,now).status,'laeuft');
+const done=V.cycleStatus(db,t2.id,'2027-01-09T10:00:00.000Z');assert.equal(done.status,'erledigt');assert.equal(done.doneAt,'2027-01-09T10:00:00.000Z');
+assert.equal(V.cycleStatus(db,t2.id,now).status,'offen');assert.equal(V.get(db).tasks.find(t=>t.id===t2.id).doneAt,undefined);
+// Dringlichkeit
+assert.equal(V.urgency(t1,today),'ueberfaellig');assert.equal(V.urgency(t2,today),'bald');assert.equal(V.urgency(t3,today),'spaeter');assert.equal(V.urgency(t4,today),'ohne');
+assert.equal(V.urgency({...t2,due:today},today),'heute');
+// Zeitstrahl: überfällig zuerst, dann je Monat, ohne Frist extra
+const tl=V.timeline(db,{today});
+assert.deepEqual(tl.overdue.map(t=>t.title),['Steuerberater anrufen']);
+assert.deepEqual(tl.months.map(m=>m.label),['Januar 2027','Februar 2027']);
+assert.deepEqual(tl.noDue.map(t=>t.title),['Idee sammeln']);assert.equal(tl.count.open,4);
+// Filter: eine Person sieht ihre Aufgaben und die gemeinsamen
+const forB=V.timeline(db,{today,person:b.id});assert.deepEqual([...forB.months.flatMap(m=>m.tasks),...forB.noDue].map(t=>t.title).sort(),['Brücke testen','Idee sammeln','Notar']);
+const joint=V.timeline(db,{today,person:'alle'});assert.deepEqual(joint.months.flatMap(m=>m.tasks).map(t=>t.title),['Notar']);
+// Erledigtes nur auf Wunsch
+V.updateTask(db,t4.id,{status:'erledigt'},now);assert.equal(V.timeline(db,{today}).done.length,0);assert.equal(V.timeline(db,{today,showDone:true}).done.length,1);
+// Erinnerungen: überfällig und innerhalb der Vorwarnzeit, nicht das Ferne und nicht das Erledigte
+assert.deepEqual(V.reminders(db,today).map(t=>t.title),['Steuerberater anrufen','Notar']);
+assert.deepEqual(V.reminders(db,'2027-02-03').map(t=>t.title),['Steuerberater anrufen','Notar','Brücke testen']);
+// Wer hat wie viel offen
+const ld=V.load(db,today);assert.equal(ld.find(x=>x.id===a.id).overdue,1);assert.equal(ld.find(x=>x.id===V.ALLE).open,1);assert.equal(ld.find(x=>x.name==='Person C').open,0);
+// Fortschritt
+V.updateTask(db,t1.id,{status:'erledigt'},now);const pr=V.progress(db,p.id);assert.equal(pr.total,4);assert.equal(pr.done,2);assert.equal(pr.pct,50);assert.equal(pr.first,'2027-01-08');
+// Person entfernen: ihre Aufgaben werden gemeinsam
+V.setPeople(db,['Person A','Person C']);assert.equal(V.get(db).tasks.find(t=>t.id===t3.id).who,V.ALLE);
+// Vorlage anwenden: Rollen A/B auf Personen, Fristen ab Start, Ideen ohne Frist
+const [pa,pc]=V.get(db).people;
+const tpl=V.TEMPLATES.find(t=>t.id==='aufbau-rohling');assert.ok(tpl.tasks.length>=40);assert.deepEqual(V.roleLetters(tpl),['A','B']);
+assert.ok(tpl.tasks.every(t=>t.t.length<=140&&(t.d===null||Number.isInteger(t.d))&&['A','B','alle'].includes(t.who)),'Vorlage gültig');
+const plan=V.applyTemplate(db,'aufbau-rohling',{start:'2027-01-04',map:{A:pa.id,B:pc.id}},now);
+const pts=V.get(db).tasks.filter(t=>t.project===plan.id);assert.equal(pts.length,tpl.tasks.length);
+const notar=pts.find(t=>/Notartermin/.test(t.title));assert.equal(notar.due,V.addDays('2027-01-04',49));assert.equal(notar.who,V.ALLE);
+assert.equal(pts.find(t=>/Geschäftskonto/.test(t.title)).who,pa.id);assert.equal(pts.find(t=>/NFC-Aufkleber/.test(t.title)).who,pc.id);
+assert.ok(pts.filter(t=>t.cat==='Idee').every(t=>t.due===''));
+assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:''}),/Startdatum/);
+assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:'2027-01-04',title:'Aufbauplan Rohling 2027'}),/gibt es schon/);
+// Ohne Zuordnung wird eine Rolle gemeinsam
+const kp=V.applyTemplate(db,'kundenprojekt',{start:'2027-03-01',map:{A:pa.id}},now);assert.ok(V.get(db).tasks.filter(t=>t.project===kp.id&&/Fertigen/.test(t.title)).every(t=>t.who===V.ALLE));
+// Eigenes Vorhaben als Vorlage speichern und für ein neues Vorhaben wiederverwenden
+const own=V.saveTemplate(db,kp.id,{title:'Unser Kundenprojekt'});assert.equal(own.tasks.find(t=>/Angebot schicken/.test(t.t)).d,3);assert.equal(own.tasks.find(t=>/Angebot schicken/.test(t.t)).who,'A');
+assert.throws(()=>V.saveTemplate(db,kp.id,{title:'unser kundenprojekt'}),/gibt es schon/);
+const again=V.applyTemplate(db,own.id,{start:'2027-06-01',title:'Kunde Huber',map:{A:pc.id}},now);
+assert.equal(V.get(db).tasks.find(t=>t.project===again.id&&/Angebot schicken/.test(t.title)).due,'2027-06-04');
+assert.throws(()=>V.removeTemplate(db,'aufbau-rohling'),/eigene/);V.removeTemplate(db,own.id);assert.ok(!V.templates(db).some(t=>t.id===own.id));
+// Duplizieren verschiebt alle Fristen
+const dup=V.duplicateProject(db,kp.id,{start:'2027-04-01'},now);const dt=V.get(db).tasks.filter(t=>t.project===dup.id);
+assert.equal(dt.find(t=>/Liefern/.test(t.title)).due,'2027-04-15');assert.ok(dt.every(t=>t.status==='offen'));assert.equal(dup.title,'Kundenprojekt (Kopie)');
+// Löschen eines Vorhabens nimmt seine Aufgaben mit
+const before=V.get(db).tasks.length;const rem=V.removeProject(db,dup.id);assert.equal(V.get(db).tasks.length,before-rem.tasks.length);
+// Kalenderdatei: ganztägig, Erinnerung um 9 Uhr, Zeilen höchstens 75 Byte, Sonderzeichen maskiert
+V.addTask(db,{project:p.id,title:'Komma, Semikolon; und Umlaute äöü sehr lange Beschreibung damit die Zeile umbrechen muss bitte',who:pa.id,due:'2027-01-20',remind:1,note:'Zeile 1\nZeile 2'},now);
+const cal=V.ics(db,{project:p.id,now});const lines=cal.text.split('\r\n');
+assert.ok(cal.text.startsWith('BEGIN:VCALENDAR\r\n')&&cal.text.endsWith('END:VCALENDAR\r\n'));
+assert.ok(lines.every(l=>Buffer.byteLength(l)<=75),'Zeilen gefaltet');
+assert.match(cal.text,/DTSTART;VALUE=DATE:20270120\r\nDTEND;VALUE=DATE:20270121/);
+assert.match(cal.text,/TRIGGER:-PT15H/,'1 Tag vorher: 9 Uhr am Vortag');
+assert.match(cal.text,/Komma\\, Semikolon\\; und/);assert.match(cal.text.replace(/\r\n /g,''),/Zeile 1\\nZeile 2/);
+assert.ok(!/Steuerberater anrufen/.test(cal.text),'Erledigtes nicht im Kalender');
+const calB=V.ics(db,{now,person:pc.id});assert.ok(calB.count>0&&/TRIGGER:-P2DT15H/.test(calB.text),'3 Tage vorher');
+console.log('PASS: Vorhaben & Aufgaben (Personen, Fristen, Status, Zeitstrahl, Erinnerungen, Vorlagen, Duplizieren, Kalenderdatei).');

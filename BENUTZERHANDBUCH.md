@@ -2,6 +2,22 @@
 
 Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
+## Vorhaben & Aufgaben: wer macht was bis wann
+
+**Weg:** Kalender & Chat → Vorhaben & Aufgaben
+
+Ein Zeitstrahl für alles, was ansteht: jede Aufgabe hat eine Person oder gehört euch gemeinsam, eine Frist und einen Status. Rohling zeigt fällige Aufgaben auf der Startseite und erinnert auf Wunsch im Handy-Kalender. Fertige Vorhaben speichert ihr als Vorlage für das nächste Mal.
+
+1. Kalender & Chat öffnen und oben auf „Vorhaben & Aufgaben“ tippen.
+2. Beim ersten Mal die Namen eintragen, die mitplanen. „Gemeinsam“ gibt es immer.
+3. Eine Vorlage wählen, zum Beispiel den „Aufbauplan Rohling 2027“ mit allen offenen Punkten aus dem Strategie-Dokument, oder ein leeres Vorhaben. Beim Anlegen sagt ihr, wer Rolle A (Büro, Kunden) und wer Rolle B (Werkstatt, Technik) übernimmt.
+4. Der Kreis links vor jeder Aufgabe schaltet weiter: Offen, In Arbeit, Erledigt. Über die drei Punkte rechts ändert ihr Frist, Person, Erinnerung oder Notiz.
+5. Oben stehen die Karten je Person: wie viel offen und was überfällig ist. Ein Tipp darauf zeigt nur diese Person und die gemeinsamen Aufgaben.
+6. „Erinnerung im Handy“ lädt eine Kalenderdatei. Öffnen und hinzufügen: jede Aufgabe meldet sich um 9 Uhr so viele Tage vor der Frist, wie bei ihr eingestellt ist. Nach Änderungen die Datei neu laden.
+7. Für das nächste Projekt: beim Vorhaben „Als Vorlage speichern“ oder „Kopieren mit neuem Start“. Alle Fristen rücken mit.
+
+**Hinweis:** Aufgaben ohne Frist stehen unten unter „Ohne Frist: Ideen und später“. Alles wird mit der Sicherung und im Team-Abgleich gespeichert. Wer nur Lesezugriff hat, sieht den Zeitstrahl, kann aber nichts ändern.
+
 ## Zusammen drucken: gleiche Farbe und gleiches Material auf eine Platte
 
 **Weg:** Aufträge → Zusammen drucken
