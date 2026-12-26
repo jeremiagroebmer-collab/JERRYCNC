@@ -910,3 +910,7 @@ html body #app .guide-group .guide-links>button small{display:block;margin-top:3
 /* Stammdaten: Pflichtfelder für die Rechnung markieren */
 .master-need{font-weight:700;color:var(--ink)}
 .master-need input,.master-need textarea{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+/* Stundensatz-Dialog: eigener Kasten für den 3D-Druck */
+.rate-print{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 4px;background:var(--surface-2);display:grid;gap:10px}
+.rate-print h3{margin:0;font-size:15px}
+.rate-print p{margin:0}
