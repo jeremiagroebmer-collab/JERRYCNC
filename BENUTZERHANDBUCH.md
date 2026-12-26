@@ -2,6 +2,21 @@
 
 Suche nach einer Aufgabe, zum Beispiel „Werkzeug zusammenbauen“ oder „Groben Arbeitsplan“. Die Bilder zeigen das Demo-Konto mit erfundenen Beispieldaten. Dieses Handbuch wird aus der Hilfe in der App erzeugt und bleibt dadurch gleich.
 
+## Plan-Rechner: Was wäre, wenn?
+
+**Weg:** Geld & Firma → Plan-Rechner
+
+Rechnet eure Gründung Monat für Monat durch: Startkapital, Notar, Steuerberater, INPS, Werkstatt, eure Stunden und die Aufträge. Dazu spielt Rohling 1.500 Verläufe mit Zufall durch (weniger Kunden, Krankheit, kaputter Drucker, Reklamation, Großauftrag) und zeigt, wie oft die Kasse leer wird und wie viel Startkapital sicher reicht. Die Werte sind Annahmen zum Nachrechnen, kein Steuerrat.
+
+1. Geld & Firma öffnen und „Plan-Rechner“ wählen.
+2. Oben die Marktannahme wählen: Vorsichtig, Realistisch oder Gut. Darunter eure Lage eintragen: Personen, Stunden pro Woche, Startkapital, Gründungsmonat, ab wann Aufträge kommen, INPS ja oder nein und ob ihr eine Werkstatt mietet.
+3. Unter „Weitere Annahmen“ eigene Werte setzen, zum Beispiel den Wert je Auftrag aus euren echten Angeboten oder die Kosten für den Steuerberater.
+4. Das Ergebnis rechnet sofort neu: Gewinn im zweiten Jahr, was pro Arbeitsstunde nach Steuern bleibt, wie oft die Kasse leer wird und welches Startkapital in 9 von 10 Fällen reicht.
+5. Das Diagramm zeigt den Kassenstand: die Linie ist die Mitte, die Fläche der Bereich, in dem 9 von 10 Verläufen liegen. Auf einen Monat zeigen oder tippen zeigt die Werte.
+6. Mit „Unsere Startwerte“ kommt ihr zurück zu zwei Leuten nebenberuflich, ohne Werkstatt, mit 3.000 € Startkapital.
+
+**Hinweis:** Die Simulation ersetzt keinen Steuerberater. Vor allem die INPS-Frage (müssen Vollzeit-Angestellte den Festbeitrag zahlen?) und die Steuern für euren Fall prüfen lassen. Gleiche Eingaben ergeben immer das gleiche Ergebnis.
+
 ## Vorhaben & Aufgaben: wer macht was bis wann
 
 **Weg:** Kalender & Chat → Vorhaben & Aufgaben

@@ -852,3 +852,52 @@ html body #app .guide-group .guide-links>button small{display:block;margin-top:3
  .vh-edit{width:40px;height:40px;min-height:40px;align-self:start}
  .vh-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* Plan-Rechner: Was wäre, wenn? */
+.pr-form h2,.pr-result h2{margin-top:0}
+.pr-scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.pr-scen button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);min-height:58px;cursor:pointer}
+.pr-scen button small{color:var(--muted);font-size:12px;line-height:1.3}
+.pr-scen button.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.pr-scen button.active b{color:var(--accent)}
+.pr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pr-grid label small{display:block;font-weight:400;font-size:12px;margin-top:4px;line-height:1.35}
+.pr-more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.pr-more>summary{cursor:pointer;font-weight:600;color:var(--accent);list-style-position:outside}
+.pr-more[open]>summary{margin-bottom:10px}
+.pr-lead{font-size:16px;line-height:1.5;margin:0 0 14px}
+.pr-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.pr-kpis .stat-metric{padding:14px 15px;gap:5px;min-height:0}
+.pr-kpis .stat-metric span{font-size:12.5px;color:var(--muted)}
+.pr-kpis .stat-metric strong{font-size:21px;font-variant-numeric:tabular-nums}
+.pr-kpis .stat-metric small{font-size:12px;color:var(--muted);line-height:1.35}
+.pr-figure{margin:6px 0 14px}
+.pr-chart{display:block;width:100%;max-width:100%;height:auto;overflow:visible}
+.pr-chart .pr-grid{stroke:var(--line);stroke-width:1}
+.pr-chart .pr-zero{stroke:var(--muted);stroke-width:1.2}
+.pr-chart .pr-tick{fill:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.pr-chart .pr-band{fill:var(--accent);fill-opacity:.16;stroke:none}
+.pr-chart .pr-line{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.pr-chart .pr-neg{fill:var(--danger-bg)}
+.pr-chart .pr-neg-label{fill:var(--danger);font-size:11.5px;font-weight:600}
+.pr-chart .pr-direct{fill:var(--ink);font-size:12px}
+.pr-chart .pr-cross{stroke:var(--ink);stroke-opacity:.35;stroke-width:1;pointer-events:none}
+.pr-chart .pr-hit{fill:transparent;cursor:crosshair;outline:none}
+.pr-chart .pr-hit:focus-visible{fill:var(--accent);fill-opacity:.08}
+.pr-readout{font-size:13px;color:var(--muted);margin-top:6px;min-height:2.6em;line-height:1.4}
+.pr-advice{list-style:none;padding:0;margin:6px 0 18px;display:grid;gap:8px}
+.pr-advice li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);line-height:1.45}
+.pr-advice li svg{flex:none;margin-top:2px}
+.pr-advice .pr-good svg{color:var(--accent)}
+.pr-advice .pr-warn{background:var(--warning-bg);border-color:transparent}
+.pr-advice .pr-warn svg{color:var(--warning)}
+.pr-advice .pr-info svg{color:var(--muted)}
+.pr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0}
+.pr-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:560px}
+.pr-table th,.pr-table td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.pr-table th:first-child{text-align:left}
+.pr-table thead th{color:var(--muted);font-weight:600;font-size:12px}
+.pr-neg-text{color:var(--danger);font-weight:600}
+.pr-notes{margin:0;padding-left:18px;line-height:1.5;color:var(--muted);font-size:13.5px}
+.pr-notes li{margin:5px 0}
+@media(max-width:700px){.pr-scen{grid-template-columns:1fr}.pr-scen button{min-height:0;flex-direction:row;justify-content:space-between;align-items:center}.pr-grid{grid-template-columns:1fr}.pr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-kpis .stat-metric strong{font-size:18px}.pr-lead{font-size:15px}}
