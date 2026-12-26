@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Rohling-Design „Werkstück“
+   Ein Rohling ist der rohe Block vor der Bearbeitung. Darum sieht alles aus wie
+   Werkstück und technische Zeichnung:
+   - Fase statt Rundung: 45°-Schräge an Knöpfen und Kennzeichen, Ecken sonst scharf
+   - Graphit, Zeichenpapier und Signalorange; Orange mit dunkler Schrift wie Werkstattbeschriftung
+   - Archivo breit für Überschriften (Typenschild), IBM Plex Mono für Zahlen und Kennzeichnungen
+   - Haarlinien statt weicher Schatten, Bemaßungslinie unter jedem Seitentitel
+   Diese Datei liegt als letzte Schicht über app.css und responsive-polish.css.
+   ========================================================================== */
+@font-face{font-family:"Archivo";src:url(kunden-demo/fonts/archivo.woff2) format("woff2-variations"),url(kunden-demo/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(kunden-demo/fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(kunden-demo/fonts/plex-mono-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(kunden-demo/fonts/plex-mono-600.woff2) format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
+
+:root{
+ color-scheme:light;
+ --font-ui:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --font-mono:"Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+ /* Zeichenpapier und Graphit */
+ --bg:#ecebe6;--surface:#faf9f6;--surface-2:#f2f1ec;--ink:#17191b;--text:#17191b;--muted:#585c5a;
+ --line:#d5d3cb;--line-strong:#a8a59c;
+ /* Signalorange: Flächen mit Graphitschrift, Text in dunklem Orange */
+ --accent:#f26a21;--accent-ink:#a3400a;--accent-soft:#fbe5d6;--on-accent:#17191b;--signal:#f26a21;
+ --nav:#17191b;
+ --shadow:none;--ui-shadow:none;--ui-radius:0px;
+ --workspace-radius:0px;--workspace-radius-control:0px;--workspace-focus:#f26a21;
+ --sm-mint:#f26a21;--sm-brass:#a3400a;--sm-glow:242 106 33;
+ --rad:0px;--rad-pill:0px;--fase:10px;
+ --good:#2b7a4b;--signal-green:#22663f;--signal-green-bg:#e1efe4;
+ --warning:#8a5a00;--warning-bg:#fbefcf;--signal-yellow:#7a5000;--signal-yellow-bg:#fbefcf;
+ --danger:#b02f25;--danger-bg:#f9e4e1;--signal-red:#a32a22;--signal-red-bg:#f9e4e1;
+ --signal-na:#4f5452;--signal-na-bg:#e9e8e3;
+ font-family:var(--font-ui);font-stretch:100%;
+}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --bg:#111214;--surface:#191b1e;--surface-2:#202327;--ink:#ebe9e3;--text:#ebe9e3;--muted:#a3a6a2;
+ --line:#30343a;--line-strong:#4b5057;
+ --accent:#ff7a33;--accent-ink:#ff9b60;--accent-soft:#3a2417;--on-accent:#121314;--signal:#ff7a33;
+ --nav:#0b0c0d;--workspace-focus:#ff7a33;
+ --sm-mint:#ff7a33;--sm-brass:#ff9b60;--sm-glow:255 122 51;
+ --good:#7fd19c;--signal-green:#8fdcaa;--signal-green-bg:#1e3326;
+ --warning:#ffcf7a;--warning-bg:#3a2e17;--signal-yellow:#ffd88f;--signal-yellow-bg:#3a2e17;
+ --danger:#ffa294;--danger-bg:#3d2320;--signal-red:#ffab9e;--signal-red-bg:#3d2320;
+ --signal-na:#c3c6c2;--signal-na-bg:#2a2d31;
+}
+
+/* ---------- Schrift ---------- */
+html,body,button,input,select,textarea{font-family:var(--font-ui)}
+body{background:var(--bg);color:var(--ink);font-stretch:100%;letter-spacing:0}
+h1,h2,h3,h4{font-family:var(--font-ui);color:var(--ink)}
+h1{font-stretch:125%;font-weight:800;letter-spacing:-.012em;line-height:1.05}
+h2{font-stretch:112%;font-weight:720;letter-spacing:-.005em}
+h3{font-stretch:105%;font-weight:680}
+.eyebrow,.ck-label,.navlabel{font-family:var(--font-mono);font-weight:500;letter-spacing:.07em;text-transform:uppercase}
+.eyebrow{color:var(--accent-ink);font-size:12px}
+.eyebrow::before{content:"";display:inline-block;width:12px;height:2px;margin:0 8px 0 0;vertical-align:middle;background:var(--accent)}
+code,kbd,.mono,.num{font-family:var(--font-mono)}
+
+/* Seitentitel wie ein Schriftfeld: kräftige Linie oben, Bemaßungslinie unter dem Titel */
+.page-head h1::after{content:"";display:block;width:min(220px,55%);height:9px;margin-top:12px;border-left:2px solid var(--accent);border-right:2px solid var(--accent);background:linear-gradient(var(--accent),var(--accent)) center/100% 2px no-repeat}
+
+/* ---------- Knöpfe ---------- */
+.primary,button.primary,a.primary,:root[data-theme] .primary{background:var(--accent)!important;color:var(--on-accent)!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:680;letter-spacing:.005em;text-shadow:none;
+ clip-path:polygon(0 0,calc(100% - var(--fase)) 0,100% var(--fase),100% 100%,0 100%)}
+.primary:hover:not(:disabled),:root[data-theme] .primary:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 84%,var(--ink))!important;transform:none!important;box-shadow:none!important}
+.primary:active:not(:disabled){transform:translateY(1px)!important}
+.secondary,button.secondary,a.secondary,:root[data-theme] .secondary{background:transparent;color:var(--ink);border:1.5px solid var(--line-strong);border-radius:0!important;box-shadow:none!important;font-weight:600}
+.secondary:hover:not(:disabled),:root[data-theme] .secondary:hover:not(:disabled){border-color:var(--ink);background:var(--surface);transform:none}
+.icon-button{border-radius:0}
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+
+/* ---------- Flächen ---------- */
+.card,dialog,.notice{border-radius:0;box-shadow:none}
+.card{border:1px solid var(--line);background-color:var(--surface)}
+/* Eckmarke: kleine Fase oben rechts in jeder Karte, wie die Fase im Logo */
+.card{background-image:linear-gradient(225deg,var(--line-strong) 0 calc(var(--fase) * .7071),transparent 0);background-repeat:no-repeat;background-position:100% 0;background-size:var(--fase) var(--fase)}
+dialog{border:1px solid var(--line-strong);border-top:3px solid var(--ink)}
+dialog::backdrop{background:#17191bb3}
+input,select,textarea{border-radius:0!important;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);box-shadow:none}
+.tag{border-radius:0;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+
+/* Filter-Chips: eckige Schalter, aktiv in Graphit */
+.filter-chips button,.batch-chip,.auth-tabs button{border-radius:0}
+.filter-chips button span{font-family:var(--font-mono);border-radius:0}
+.filter-chips button.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.filter-chips button.active span{background:var(--accent);color:var(--on-accent)}
+
+/* ---------- Kopf, Seitenleiste, Leiste unten ---------- */
+header{background:var(--surface)!important;border-bottom:2px solid var(--ink)!important;box-shadow:none!important;backdrop-filter:none!important}
+.brand-word{width:115px;height:13.3px}
+:root[data-theme=dark] .brand-mark{filter:invert(.93) hue-rotate(180deg) saturate(1.25)}
+#sidebar{background:var(--nav)!important;border-right:0!important;--nav-focus:var(--accent);--nav-subtle:#b9b7b0;--nav-item:#dcdad3;--nav-tile:transparent}
+#sidebar .navbtn{border-radius:0}
+#sidebar .navbtn.active{background:#ffffff12;color:#fff;box-shadow:inset 3px 0 var(--accent)}
+#sidebar .navbtn.active .nav-icon-tile{background:transparent;color:var(--accent)}
+#sidebar .navbtn:hover{border-color:#ffffff24}
+nav.bottom{background:var(--nav)!important;border-top:2px solid var(--accent)!important;box-shadow:none!important;backdrop-filter:none!important}
+nav.bottom button{color:#cfcdc6}
+nav.bottom button.active{color:#fff}
+nav.bottom button.active .nav-icon-tile,nav.bottom button.active svg{color:var(--accent)}
+
+/* ---------- Cockpit ---------- */
+/* Diagrammfarben: Graphit, Signalorange, Stahlgrau, Gelb, Hellgrau */
+.ck{--ck-s0:#17191b;--ck-s1:#f26a21;--ck-s2:#8d9196;--ck-s3:#e0a12e;--ck-s4:#d5d3cb}
+:root[data-theme=dark] .ck{--ck-s0:#ebe9e3;--ck-s1:#ff7a33;--ck-s2:#7b8087;--ck-s3:#e8b04a;--ck-s4:#3a3e44}
+html body .ck-card,html body .ck-stat,html body .ck-hero{border-radius:0!important;box-shadow:none!important}
+/* kein Lichtschein, der der Maus folgt */
+html body .ck-card,html body .ck-card:hover,html body .ck-card.is-touched,html body #app .guide-group .guide-links>button{--glow:0!important;--sm-glow:0 0 0}
+html body .ck-card:not(.ck-hero),:root[data-theme] body .ck-card:not(.ck-hero){background-image:none!important;background-color:var(--surface)!important}
+/* Umsatz-Karte: Graphit mit feinem Zeichenraster statt Leuchten */
+html body .ck-card.ck-hero,html body .ck-hero,:root[data-theme] body .ck-card.ck-hero{--ink:#efede7;--muted:#b4b2ab;--line:#ffffff24;--surface:#ffffff0d;--surface-2:#ffffff14;--accent:#ff7a33;--accent-ink:#ff9b60;--accent-soft:#ffffff14;--on-accent:#121314;
+ color:var(--ink);background-color:#17191b!important;border:1px solid #17191b!important;
+ background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px)!important;background-size:24px 24px!important;background-position:-1px -1px!important}
+:root[data-theme=dark] body .ck-card.ck-hero{background-color:#0c0d0f!important;border-color:var(--line-strong)!important;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px)!important}
+html body .ck-hero [data-ck-kind]{border-radius:0;background:transparent;border-color:#ffffff33}
+html body .ck-hero [data-ck-kind].on{background:var(--accent)!important;color:#121314;border-color:var(--accent)}
+html body .ck-hero .ck-delta.up{background:#ff7a3326;color:#ffb48a}
+.ck-hero::after,.ck-strip .ck-stat:first-child::after{display:none!important}
+.ck-kpi,.ck-stat b,.ck-hero .ck-kpi{font-family:var(--font-ui);font-stretch:112%}
+
+/* ---------- Flach statt Verlauf und Leuchten ---------- */
+html body,:root[data-theme=dark] body{background:var(--bg)!important}
+html body #sidebar,:root[data-theme=dark] body #sidebar{background:var(--nav)!important}
+html body dialog[open]::backdrop{background:#0c0d0fb8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .money-hero>div:first-child{background:var(--surface)!important;border-top:3px solid var(--accent)!important}
+html body .ck-stat:not(.warn) .ck-stat-ico,html body .ck-kpi-ico{background:var(--surface-2)!important;color:var(--ink);border-radius:0!important}
+html body .practice-coach.demo-strip,:root[data-theme=dark] body .practice-coach.demo-strip{background:var(--surface)!important;border-radius:0!important;border-left:3px solid var(--accent)!important}
+html body #app .cal-kpi.warn{background:var(--warning-bg)!important}
+html body .cal-invites{background:var(--accent-soft)!important}
+html body .cal-day.today{background:var(--accent-soft)!important}
+html body .cal-day.today .cal-d,:root[data-theme=dark] body .cal-day.today .cal-d{background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:none!important;border-radius:0!important}
+html body .set-portrait{background:var(--surface-2)!important;border-color:var(--line-strong)!important}
+html body .card,html body .notice{box-shadow:none!important}
+
+/* ---------- Bewegung zurücknehmen, wo sie nur glänzt ---------- */
+.card,.ck-card,.ck-stat{transition:border-color .15s}
