@@ -914,3 +914,37 @@ html body #app .guide-group .guide-links>button small{display:block;margin-top:3
 .rate-print{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 4px;background:var(--surface-2);display:grid;gap:10px}
 .rate-print h3{margin:0;font-size:15px}
 .rate-print p{margin:0}
+/* Aufgaben & Plan auf der Startseite */
+.ck>.vh-home{margin:0 0 16px}
+.vh-home-invite p{margin:6px 0 14px;max-width:68ch}
+.vh-home-invite .actions{align-items:center}
+.vh-home-progress{display:grid;gap:6px;margin:4px 0 12px}
+.vh-home-progress>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.vh-home-progress progress{width:100%;height:8px}
+.vh-home-people{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vh-home-person{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.vh-home-person:hover{border-color:var(--accent)}
+.vh-home-person span{display:grid;line-height:1.25}
+.vh-home-person small{color:var(--muted);font-size:12px}
+.vh-home-person.late small{color:var(--danger)}
+@media(max-width:700px){.vh-home-person{flex:1 1 100%}}
+/* Aufgaben & Plan: aufgeräumter Zeitstrahl */
+.vh-project-filter[hidden]{display:none}
+.vh-person-text .vh-role{color:var(--accent);font-weight:650}
+.vh-filter-note{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
+.vh-top-progress{padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.vh-fold{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.vh-fold>summary{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:14px 16px;cursor:pointer;list-style:none;min-height:48px;box-sizing:border-box}
+.vh-fold>summary::-webkit-details-marker{display:none}
+.vh-fold>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin-right:4px;transition:transform .15s}
+.vh-fold[open]>summary::before{transform:rotate(45deg)}
+.vh-fold>summary b{flex:1}
+.vh-fold>summary small{color:var(--muted)}
+.vh-fold>.vh-group{padding:0 12px 8px}
+.vh-home .vh-note{display:none}
+.vh-tpl-only{border-color:var(--accent)}
+.vh-tpl-h{margin:16px 0 4px;font-size:15px}
+.vh-tpl-other{margin:6px 0 0}
+.vh-home-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(max-width:700px){.vh-home-person{flex:initial}}
+.vh-person-text .vh-role{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

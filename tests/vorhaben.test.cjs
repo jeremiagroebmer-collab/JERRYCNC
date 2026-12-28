@@ -58,6 +58,16 @@ const pts=V.get(db).tasks.filter(t=>t.project===plan.id);assert.equal(pts.length
 const notar=pts.find(t=>/Notartermin/.test(t.title));assert.equal(notar.due,V.addDays('2027-01-04',49));assert.equal(notar.who,V.ALLE);
 assert.equal(pts.find(t=>/Geschäftskonto/.test(t.title)).who,pa.id);assert.equal(pts.find(t=>/NFC-Aufkleber/.test(t.title)).who,pc.id);
 assert.ok(pts.filter(t=>t.cat==='Idee').every(t=>t.due===''));
+// Rollen: Termine und Gespräche (A), Technik (B); die Rolle wird bei der Person gemerkt, eine vorhandene bleibt
+assert.ok(/Termine/.test(tpl.roles.A)&&/Technik/.test(tpl.roles.B));
+assert.equal(V.get(db).people.find(x=>x.id===pa.id).role,tpl.roles.A);assert.equal(V.get(db).people.find(x=>x.id===pc.id).role,tpl.roles.B);
+const by=re=>pts.find(t=>re.test(t.title));
+assert.equal(by(/^Termin beim Notar/).who,pa.id);assert.equal(by(/Kundenseite live/).who,pc.id);assert.equal(by(/Besichtigungen/).who,pa.id);assert.equal(by(/technisch prüfen/).who,pc.id);assert.equal(by(/Mietvertrag/).who,V.ALLE);
+assert.ok(tpl.short&&tpl.short.length<200,'Kurzbeschreibung für den Dialog');
+V.setPeople(db,['Person A','Person C']);assert.equal(V.get(db).people.find(x=>x.id===pa.id).role,tpl.roles.A,'Rolle bleibt beim Speichern der Namen');
+// Namen aus dem Link (?a=…&b=…) werden bereinigt; im öffentlichen Code steht kein echter Name
+{const src=require('fs').readFileSync(__dirname+'/../app.js','utf8');const m=src.match(/function vhLinkName\(v\)\{[^\n]*\}/);assert.ok(m,'vhLinkName fehlt');const f=new Function(m[0]+';return vhLinkName')();
+ assert.equal(f('  Max <b>"Muster"</b>  '),'Max bMuster/b');assert.equal(f('x'.repeat(60)).length,40);assert.equal(f(null),'');}
 assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:''}),/Startdatum/);
 assert.throws(()=>V.applyTemplate(db,'aufbau-rohling',{start:'2027-01-04',title:'Aufbauplan Rohling 2027'}),/gibt es schon/);
 // Werkstatt-Brücke: startet heute, alles für eine Person, kein Einladungscode im öffentlichen Code

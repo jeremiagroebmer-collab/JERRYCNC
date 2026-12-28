@@ -99,6 +99,7 @@ function html(c,ctx){
  const kindName=K.find(k=>k[0]===c.kind)[1];
  let out='<section class="ck" aria-label="Überblick">';
  out+='<div class="ck-head"><div><div class="eyebrow">'+e(ctx.dateLabel)+'</div><h1 class="ck-hello">'+greet(ctx.hour)+(ctx.name?', <em>'+e(ctx.name)+'</em>':'')+'</h1><div class="ck-todos">'+sub+'</div></div>'+(ctx.actions||'')+'</div>';
+ if(ctx.lead)out+=ctx.lead;
  if(ctx.canMoney){
   const g=c.goal;
   out+='<div class="ck-grid-top">';

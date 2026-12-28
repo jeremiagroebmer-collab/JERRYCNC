@@ -17,22 +17,23 @@ Rechnet eure Gründung Monat für Monat durch: Startkapital, Notar, Steuerberate
 
 **Hinweis:** Die Simulation ersetzt keinen Steuerberater. Vor allem die INPS-Frage (müssen Vollzeit-Angestellte den Festbeitrag zahlen?) und die Steuern für euren Fall prüfen lassen. Gleiche Eingaben ergeben immer das gleiche Ergebnis.
 
-## Vorhaben & Aufgaben: wer macht was bis wann
+## Aufgaben & Plan: wer macht was bis wann
 
-**Weg:** Kalender & Chat → Vorhaben & Aufgaben
+**Weg:** Start → Aufgaben & Plan
 
-Ein Zeitstrahl für alles, was ansteht: jede Aufgabe hat eine Person oder gehört euch gemeinsam, eine Frist und einen Status. Rohling zeigt fällige Aufgaben auf der Startseite und erinnert auf Wunsch im Handy-Kalender. Fertige Vorhaben speichert ihr als Vorlage für das nächste Mal.
+Ein Zeitstrahl für alles, was ansteht: jede Aufgabe hat eine Person oder gehört euch gemeinsam, eine Frist und einen Status. Die nächsten Aufgaben stehen auf der Startseite ganz oben, mit Fortschritt und wer wie viel offen hat. Fertige Vorhaben speichert ihr als Vorlage für das nächste Mal.
 
-1. Kalender & Chat öffnen und oben auf „Vorhaben & Aufgaben“ tippen.
-2. Beim ersten Mal die Namen eintragen, die mitplanen. „Gemeinsam“ gibt es immer.
-3. Eine Vorlage wählen, zum Beispiel den „Aufbauplan Rohling 2027“ mit allen offenen Punkten aus dem Strategie-Dokument, oder ein leeres Vorhaben. Beim Anlegen sagt ihr, wer Rolle A (Büro, Kunden) und wer Rolle B (Werkstatt, Technik) übernimmt.
+1. Auf der Startseite in der Karte „Euer Plan“ auf „Aufbauplan anlegen“ tippen, oder unter „Häufige Aufgaben“ auf „Aufgaben & Plan“.
+2. Beim ersten Mal die Namen eintragen, die mitplanen, mit Komma getrennt. „Gemeinsam“ gibt es immer.
+3. Im Dialog „Plan anlegen“ sagt ihr, wer was übernimmt: „Termine, Gespräche, Kunden, Papierkram“ und „Technik: Drucker, CNC, Kundenseite, Rohling, Werkstatt“. Entscheidungen, Verträge und Geld bleiben gemeinsam. Dann „Anlegen“.
 4. Der Kreis links vor jeder Aufgabe schaltet weiter: Offen, In Arbeit, Erledigt. Über die drei Punkte rechts ändert ihr Frist, Person, Erinnerung oder Notiz.
-5. Oben stehen die Karten je Person: wie viel offen und was überfällig ist. Ein Tipp darauf zeigt nur diese Person und die gemeinsamen Aufgaben.
-6. „Erinnerung im Handy“ lädt eine Kalenderdatei. Öffnen und hinzufügen: jede Aufgabe meldet sich um 9 Uhr so viele Tage vor der Frist, wie bei ihr eingestellt ist. Nach Änderungen die Datei neu laden.
-7. Verzögert sich etwas, zum Beispiel die Werkstatt: beim Vorhaben „Fristen verschieben“. Alle offenen Aufgaben ab einem Datum rücken um gleich viele Tage, auf Wunsch nur ein Bereich.
-8. Für das nächste Projekt: beim Vorhaben „Als Vorlage speichern“ oder „Kopieren mit neuem Start“. Alle Fristen rücken mit.
+5. Oben stehen die Karten je Person mit Rolle und wie viel offen ist. Ein Tipp darauf zeigt nur diese Person, „Alle zeigen“ hebt das auf. Auf der Startseite führt ein Tipp auf eine Person direkt dorthin.
+6. Die nächsten drei Monate sind aufgeklappt. Spätere Aufgaben stehen unter „Später“, Ideen ohne Frist unter „Ohne Frist: Ideen“.
+7. „Erinnerung im Handy“ lädt eine Kalenderdatei. Öffnen und hinzufügen: jede Aufgabe meldet sich um 9 Uhr so viele Tage vor der Frist, wie bei ihr eingestellt ist. Nach Änderungen die Datei neu laden.
+8. Verzögert sich etwas, zum Beispiel die Werkstatt: beim Vorhaben „Fristen verschieben“. Alle offenen Aufgaben ab einem Datum rücken um gleich viele Tage, auf Wunsch nur ein Bereich.
+9. Für das nächste Projekt: beim Vorhaben „Als Vorlage speichern“ oder „Kopieren mit neuem Start“. Alle Fristen rücken mit.
 
-**Hinweis:** Aufgaben ohne Frist stehen unten unter „Ohne Frist: Ideen und später“. Alles wird mit der Sicherung und im Team-Abgleich gespeichert. Wer nur Lesezugriff hat, sieht den Zeitstrahl, kann aber nichts ändern.
+**Hinweis:** Ein Link wie …/?go=vorhaben&vorlage=aufbau-rohling&a=Name&b=Name öffnet den Aufbauplan mit euren Namen schon eingetragen (a = Termine und Gespräche, b = Technik). Nur einer legt den Plan an, sonst steht er doppelt drin. Alles wird mit der Sicherung und im Team-Abgleich gespeichert. Wer nur Lesezugriff hat, sieht den Zeitstrahl, kann aber nichts ändern.
 
 ## Zusammen drucken: gleiche Farbe und gleiches Material auf eine Platte
 
