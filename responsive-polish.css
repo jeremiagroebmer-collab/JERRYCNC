@@ -646,3 +646,44 @@ html body #app .cal-kpi b{font-size:24px;letter-spacing:-.02em}
 .ws-fil{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:13px;color:var(--muted)}
 .ws-fil span{display:inline-flex;align-items:center;gap:6px}.ws-fil span.on{color:var(--text,inherit);font-weight:650}
 .ws-cam img{display:block;width:100%;max-width:720px;border-radius:12px;margin-top:10px;background:#000}
+/* Handy-Feinschliff: mehr Platz für Inhalt, lesbare Schrift, Tippflächen */
+.order-progress-now{display:none}
+:root[data-theme=dark] .secondary.danger,:root[data-theme=dark] button.secondary.danger{color:var(--danger)!important;border-color:color-mix(in srgb,var(--danger) 55%,var(--line))!important}
+@media(max-width:560px){
+ /* Seitenpfad: eine Zeile, lange Namen mit … statt drei Zeilen */
+ .location-bar{flex-wrap:nowrap;gap:4px;margin:0 0 12px}
+ .location-bar>.cnc-icon{width:14px;height:14px}
+ .location-bar button[data-nav]:not(.crumb-all){display:block;flex:0 1 auto;min-width:0;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;line-height:1.2}
+ .location-bar [aria-current=location]{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+ .location-bar .crumb-all,.location-bar .crumb-help{flex:none}
+ /* Kopf mit Knopf daneben: Knopf rutscht unter den Text statt aus der Karte */
+ .section-title{flex-wrap:wrap}
+ .section-title>div:first-child{flex:1 1 200px;min-width:0}
+ .wp-card-main>.section-title>button{white-space:nowrap}
+ /* Kennzahlen-Kacheln: kompakter, damit die Liste früher kommt */
+ #app .money-hero{margin:12px 0 16px}
+ #app .money-hero>div{padding:10px 12px;gap:3px}
+ #app .money-hero small{font-size:12px;line-height:1.35}
+ .ck-kpi{padding-right:48px}
+ .ck-kpi .ck-kpi-ico{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:10px}
+ .ck-kpi strong{margin-top:0}
+ .ck-col-v{font-size:10.5px}
+ /* Auftrag: Fortschritt als Balken plus ein lesbarer Satz statt 9-px-Beschriftung */
+ main .order-progress{gap:4px;margin:16px 0 8px;overflow:visible}
+ main .order-progress span{font-size:0;line-height:0;padding:0;min-width:0;border-top-width:5px;border-radius:3px}
+ .order-progress-now{display:block;margin:0 0 14px;font-size:13px;color:var(--muted)}
+ .order-progress-now b{color:var(--accent)}
+ .page-head.order-heading>.actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
+ .page-head.order-heading>.actions>*{grid-column:span 2;min-width:0;padding-inline:6px}
+ .page-head.order-heading>.actions>:nth-child(-n+2){grid-column:span 3}
+ /* Arbeitsvorrat: Ampel-Filter als eine wischbare Zeile statt drei Reihen */
+ .wp-worklist-tools .wp-filter{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .wp-worklist-tools .wp-filter::-webkit-scrollbar{display:none}
+ .wp-worklist-tools .wp-filter>*{flex:none}
+}
+/* Finger statt Maus: kleine Knöpfe auf mindestens 40 bis 44 px */
+@media(pointer:coarse){
+ .ck-mini-btn,.chat-head .secondary,.chat-main .actions>button{min-height:44px}
+ .ck-chips button,.cal-bar .seg button,.ck-todo,.team-bit{min-height:40px}
+ section.demo-strip .stack-actions button{min-height:40px!important}
+}

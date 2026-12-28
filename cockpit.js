@@ -62,8 +62,9 @@ function financeCompute(db,today){
 
 // ---------- Zeichnen ----------
 const sh=v=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+' Mio':a>=1e4?Math.round(a/1e3)+' T':a>=1e3?(a/1e3).toFixed(1).replace('.',',')+' T':String(Math.round(a)))};
-function area(vals,labels,cur){
- const W=640,H=190,pl=40,pr=10,pt=14,pb=26,pw=W-pl-pr,ph=H-pt-pb,mx=Math.max(1,...vals)*1.12,n=vals.length;
+// narrow: Handy-Format, damit die Achsenschrift nicht auf 6 px schrumpft
+function area(vals,labels,narrow){
+ const W=narrow?340:640,H=narrow?170:190,pl=narrow?34:40,pr=narrow?8:10,pt=14,pb=26,pw=W-pl-pr,ph=H-pt-pb,mx=Math.max(1,...vals)*1.12,n=vals.length;
  const x=i=>pl+(n===1?pw/2:pw*i/(n-1)),yv=v=>pt+ph-v/mx*ph;
  let d='';vals.forEach((v,i)=>{const X=x(i),Y=yv(v);if(!i)d='M'+X+','+Y;else{const px=x(i-1),py=yv(vals[i-1]),cx=(px+X)/2;d+=' C'+cx+','+py+' '+cx+','+Y+' '+X+','+Y}});
  let g='';[0,.5,1].forEach(f=>{const Y=pt+ph-f*ph/1.12;g+='<line class="ck-grid" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y+'" y2="'+Y+'"/><text class="ck-ax" x="'+(pl-6)+'" y="'+Y+'" text-anchor="end" dominant-baseline="middle">'+sh(mx/1.12*f)+'</text>'});
@@ -105,7 +106,7 @@ function html(c,ctx){
   out+='<div class="ck-grid-top">';
   out+='<article class="ck-card ck-hero"><div class="ck-card-head"><div><div class="ck-label">'+e(kindName)+' · '+e(MON[+c.cur.slice(5,7)-1])+'</div><div class="ck-big"><strong>'+m(c.now)+'</strong>'+dl+'</div><div class="ck-note">'+(c.before>0?'Vormonat '+m(c.before):'Vormonat noch ohne Wert')+'</div></div>'+
    '<div class="ck-chips" role="tablist" aria-label="Kennzahl">'+K.map(([k,l])=>'<button type="button" role="tab" data-ck-kind="'+k+'" aria-selected="'+(k===c.kind)+'" class="'+(k===c.kind?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+
-   (c.vals.some(v=>v>0)?area(c.vals,labels):'<p class="ck-empty">Noch keine Werte in den letzten 6 Monaten. Sobald Aufträge ausgeliefert sind, wächst hier die Kurve.</p>')+'</article>';
+   (c.vals.some(v=>v>0)?area(c.vals,labels,ctx.narrow):'<p class="ck-empty">Noch keine Werte in den letzten 6 Monaten. Sobald Aufträge ausgeliefert sind, wächst hier die Kurve.</p>')+'</article>';
   out+='<article class="ck-card ck-goal"><div class="ck-card-head"><div><div class="ck-label">Monatsziel</div><div class="ck-note">'+(g.target?(g.own?'Dein Ziel ':'Vorschlag ')+m(g.target):'Noch kein Ziel')+'</div></div><button type="button" class="ck-mini-btn" data-ck-target="1">'+(g.own?'Ändern':'Ziel setzen')+'</button></div>'+
    (g.target?gauge(g.pct,g.pace)+'<div class="ck-goal-row"><div><b>'+m(g.reached)+'</b><small>erreicht</small></div><div><b>'+m(Math.max(0,g.target-g.reached))+'</b><small>fehlt noch</small></div><div><b>'+g.daysLeft+'</b><small>Tage übrig</small></div></div>'+
     '<p class="ck-pace '+(g.pct>=g.pace?'ok':'low')+'">'+(g.pct>=1?'Ziel erreicht.':g.pct>=g.pace?'Du liegst vor dem Soll für heute.':'Du liegst hinter dem Soll für heute'+(g.perDay?': etwa '+m(g.perDay)+' pro Tag nötig.':'.'))+'</p>'
