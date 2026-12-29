@@ -1,0 +1,15 @@
+{
+  "name": "Rohling Werkstatt-Brücke",
+  "version": "1.0.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [{ "path": "firmware/rohling_werkstatt_esp32-erstinstallation.bin", "offset": 0 }]
+    },
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [{ "path": "firmware/rohling_werkstatt_esp32s3-erstinstallation.bin", "offset": 0 }]
+    }
+  ]
+}

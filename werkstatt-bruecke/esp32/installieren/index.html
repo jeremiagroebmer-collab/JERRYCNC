@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Drucker-Überwachung mit dem ESP32 · Rohling</title>
+<link rel="icon" href="../../../icons/icon-192.png">
+<link rel="stylesheet" href="anleitung.css?v=1">
+<script type="module" src="vendor/esp-web-tools/install-button.js"></script>
+</head>
+<body>
+<header><div class="wrap"><img src="../../../icons/icon-192.png" alt=""><div><b>Rohling · Werkstatt-Brücke</b><span>Drucker-Überwachung mit dem ESP32 (Testphase)</span></div></div></header>
+<main class="wrap">
+
+<h1>Drucker-Überwachung mit dem ESP32</h1>
+<p class="lead">Am Ende steckt ein kleiner ESP32 in der Werkstatt an einem USB-Netzteil. Er liest eure Drucker im WLAN und zeigt in Rohling an jeder Maschine unter „Live aus der Werkstatt“, was gerade passiert: Zustand, Fortschritt, Restzeit, Schicht, Filament und Fehler.</p>
+<div class="box"><b>Gut zu wissen:</b> Die Brücke liest nur. Sie startet, stoppt oder ändert keinen Druck. Gedruckt wird weiter wie gewohnt mit Bambu Studio. Kein Laptop muss laufen. Programmieren musst du nichts, das Programm ist fertig. Rechne mit etwa 45 Minuten.</div>
+
+<ul class="toc">
+<li><a href="#brauchst"><span>1</span>Was du brauchst</a></li>
+<li><a href="#rohling"><span>2</span>Rohling vorbereiten</a></li>
+<li><a href="#drucker"><span>3</span>Drucker vorbereiten</a></li>
+<li><a href="#aufspielen"><span>4</span>Programm aufspielen</a></li>
+<li><a href="#einrichten"><span>5</span>Einrichten am Handy</a></li>
+<li><a href="#pruefen"><span>6</span>Prüfen</a></li>
+<li><a href="#hilfe"><span>7</span>Wenn etwas nicht geht</a></li>
+<li><a href="#spaeter"><span>8</span>Später: Raspberry Pi</a></li>
+</ul>
+
+<section class="step" id="brauchst">
+<h2><span class="nr">1</span>Was du brauchst</h2>
+<p class="dauer">Zum Abhaken. Das Meiste hast du schon.</p>
+<ul class="check">
+<li><label><input type="checkbox" id="b-esp"><span><b>Ein ESP32-Board</b><small>Passend: „ESP32 DevKit“ mit <b>ESP32-WROOM-32</b> auf dem Blechdeckel oder ein <b>ESP32-S3</b>. Nicht passend: ESP8266 und ESP32-C3 (dafür gibt es noch keine Datei, sag mir Bescheid, falls du nur so eins hast).</small></span></label></li>
+<li><label><input type="checkbox" id="b-kabel"><span><b>USB-Kabel, das Daten überträgt</b><small>Reine Ladekabel gehen nicht. Stecker passend zum Board: Micro-USB oder USB-C. Am besten ein Kabel, mit dem schon einmal Daten von einem Handy kopiert wurden.</small></span></label></li>
+<li><label><input type="checkbox" id="b-pc"><span><b>PC oder Laptop mit Chrome oder Edge</b><small>Nur einmal zum Aufspielen. Windows, Mac oder Linux. Firefox, Safari und das Handy gehen dafür nicht.</small></span></label></li>
+<li><label><input type="checkbox" id="b-netzteil"><span><b>USB-Netzteil 5 V, mindestens 1 A</b><small>Ein altes Handy-Ladegerät reicht. Damit läuft der ESP32 später dauerhaft in der Werkstatt.</small></span></label></li>
+<li><label><input type="checkbox" id="b-wlan"><span><b>WLAN in der Werkstatt mit 2,4 GHz</b><small>Der ESP32 kann kein 5 GHz. Drucker und ESP32 müssen im selben WLAN sein, nicht im Gäste-WLAN. Name und Passwort bereithalten.</small></span></label></li>
+<li><label><input type="checkbox" id="b-handy"><span><b>Ein Handy</b><small>Zum Einrichten (Schritt 5).</small></span></label></li>
+<li><label><input type="checkbox" id="b-router"><span><b>Zugang zum Router</b><small>Damit Drucker und ESP32 immer dieselbe IP-Adresse bekommen (Schritt 3).</small></span></label></li>
+</ul>
+<p>Falls du etwas kaufen musst: Ein ESP32-DevKit und ein Datenkabel kosten zusammen nur ein paar Euro (Elektronikhandel oder Online-Versand).</p>
+<h3>Zettel zum Ausfüllen</h3>
+<p>Diese Werte trägst du später am Handy ein. Am besten jetzt aufschreiben (in den Schritten 2 und 3 steht, wo du sie findest). Den Zettel nicht fotografieren und nicht verschicken: Der Zugangscode ist wie ein Passwort.</p>
+<div class="scroll"><table class="zettel">
+<tr><th>Drucker</th><th>Maschinennummer in Rohling</th><th>IP-Adresse</th><th>Seriennummer</th><th>Zugangscode</th></tr>
+<tr><td>Bambu P1S 1</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Bambu P1S 2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Snapmaker U1</td><td></td><td></td><td>nicht nötig</td><td>meist leer</td></tr>
+</table></div>
+<p>Dazu: WLAN-Name, WLAN-Passwort, E-Mail und Passwort des Brücken-Kontos (Schritt 2) und ein neues Passwort für die Einstellungsseite des ESP32.</p>
+</section>
+
+<section class="step" id="rohling">
+<h2><span class="nr">2</span>Rohling vorbereiten</h2>
+<p class="dauer">ca. 10 Minuten, am Handy oder PC</p>
+<ul class="check">
+<li><label><input type="checkbox" id="r-maschinen"><span><b>Jeden Drucker als Maschine anlegen</b><small>In Rohling unter <b>Maschinen</b>, falls noch nicht da. Oben auf der Maschinenseite steht die <b>Maschinennummer</b>, z. B. <code>MA-00001</code>. Die kommt auf den Zettel. Nur mit der richtigen Nummer erscheint der Status an der richtigen Maschine.</small></span></label></li>
+<li><label><input type="checkbox" id="r-konto"><span><b>Ein eigenes Konto für die Brücke anlegen</b><small>In Rohling ein neues Teammitglied einladen, z. B. „Werkstatt-Brücke“, mit einer eigenen E-Mail-Adresse und der Berechtigung <b>Mitarbeiter</b> (nicht „Nur lesen“). Dann mit dem Einladungscode registrieren. Nimm nicht dein eigenes Konto: Das Passwort liegt später im ESP32.</small></span></label></li>
+</ul>
+<div class="box">Die Datenbank ist schon vorbereitet, dafür musst du nichts tun.</div>
+</section>
+
+<section class="step" id="drucker">
+<h2><span class="nr">3</span>Drucker vorbereiten</h2>
+<p class="dauer">ca. 10 Minuten, direkt an den Druckern und am Router</p>
+<h3>Bambu Lab P1S (bei beiden)</h3>
+<ul class="check">
+<li><label><input type="checkbox" id="d-ip"><span><b>IP-Adresse und Zugangscode ablesen</b><small>Am Druckerdisplay: <b>Einstellungen → WLAN</b>. Dort stehen die IP-Adresse (z. B. <code>192.168.1.50</code>) und der Zugangscode (Access Code, 8 Zeichen).</small></span></label></li>
+<li><label><input type="checkbox" id="d-sn"><span><b>Seriennummer ablesen</b><small>Am Display unter <b>Einstellungen → Gerät</b> oder in Bambu Studio unter <b>Gerät</b>. Genau abschreiben, ohne Leerzeichen.</small></span></label></li>
+<li><label><input type="checkbox" id="d-lan"><span><b>Vorerst nichts umstellen</b><small>Zuerst ohne Änderung testen. Erst wenn in Schritt 6 „Zugangscode falsch oder LAN-Zugriff aus“ steht, siehe Schritt 7.</small></span></label></li>
+</ul>
+<h3>Snapmaker U1</h3>
+<ul class="check">
+<li><label><input type="checkbox" id="d-u1"><span><b>IP-Adresse ablesen und kurz testen</b><small>IP in den Netzwerk-Einstellungen am Display. Dann am PC im selben WLAN im Browser öffnen: <code>http://IP-DES-U1:7125/printer/info</code>. Steht dort Text mit <code>"state"</code>, passt es.</small></span></label></li>
+</ul>
+<h3>Router: immer dieselbe Adresse</h3>
+<ul class="check">
+<li><label><input type="checkbox" id="d-fest"><span><b>Feste IP für jeden Drucker</b><small>Sonst ändert sich die Adresse nach einem Neustart und die Brücke findet den Drucker nicht mehr. Bei einer FRITZ!Box: <b>Heimnetz → Netzwerk</b>, beim Drucker auf den Stift, „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“ anhaken. Bei anderen Routern heißt es meist „DHCP-Reservierung“ oder „Statische IP“. Den ESP32 machst du in Schritt 6 genauso.</small></span></label></li>
+</ul>
+</section>
+
+<section class="step" id="aufspielen">
+<h2><span class="nr">4</span>Programm aufspielen</h2>
+<p class="dauer">ca. 5 Minuten, am PC mit Chrome oder Edge. Diese Seite dafür am PC öffnen.</p>
+<ol>
+<li>Den ESP32 mit dem USB-Kabel an den PC stecken.</li>
+<li>Auf den grünen Knopf drücken.</li>
+</ol>
+<div class="install">
+<esp-web-install-button manifest="manifest.json">
+<button slot="activate">Programm auf den ESP32 aufspielen</button>
+<span slot="unsupported" class="hinweis">Dieser Browser kann das nicht. Bitte die Seite am PC in Chrome oder Edge öffnen.</span>
+<span slot="not-allowed" class="hinweis">Nur über eine sichere Verbindung möglich. Bitte die Seite über https öffnen.</span>
+</esp-web-install-button>
+<span class="klein">Der Knopf erkennt selbst, ob du einen ESP32 oder ESP32-S3 hast.</span>
+</div>
+<ol start="3">
+<li>Es öffnet sich eine Liste mit Anschlüssen. Den ESP32 wählen und <b>Verbinden</b> drücken. Er heißt zum Beispiel „CP2102 USB to UART“, „USB-SERIAL CH340“, „USB JTAG/serial debug unit“ oder „COM3“.</li>
+<li>Im Fenster (auf Englisch) beim ersten Mal <b>Erase device</b> anhaken, dann <b>Next</b> und <b>Install</b>.</li>
+<li>Warten, bis „Installation complete!“ kommt (1 bis 2 Minuten). Dann das Fenster schließen.</li>
+<li>Den ESP32 vom PC abziehen und an das USB-Netzteil in der Werkstatt stecken.</li>
+</ol>
+<div class="box warn"><b>Kein Anschluss in der Liste?</b> Meist liegt es am Kabel (nur Ladekabel) oder am Treiber. Anderes Kabel probieren. Den Treiber gibt es beim Hersteller des kleinen Chips neben der USB-Buchse: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" rel="noopener">CP210x (Silicon Labs)</a> oder <a href="https://www.wch.cn/downloads/CH341SER_ZIP.html" rel="noopener">CH340 (WCH, Windows)</a> / <a href="https://www.wch.cn/downloads/CH34XSER_MAC_ZIP.html" rel="noopener">CH340 (WCH, Mac)</a>.<br><b>Verbindung bricht ab?</b> Die Taste <kbd>BOOT</kbd> gedrückt halten, kurz <kbd>EN</kbd> bzw. <kbd>RST</kbd> drücken, <kbd>BOOT</kbd> loslassen und noch einmal aufspielen.</div>
+</section>
+
+<section class="step" id="einrichten">
+<h2><span class="nr">5</span>Einrichten am Handy</h2>
+<p class="dauer">ca. 5 Minuten, in der Werkstatt, Zettel bereithalten</p>
+<ol>
+<li>Der ESP32 öffnet beim ersten Start ein eigenes WLAN: <b>Rohling-Werkstatt-XXXX</b>. Am Handy damit verbinden. Passwort: <code>rohling123</code>. Fragt das Handy „Kein Internet, trotzdem verbinden?“, mit Ja antworten.</li>
+<li>Die Einstellungsseite geht meist von selbst auf. Sonst im Browser <code>http://192.168.4.1</code> öffnen.</li>
+<li>Ausfüllen:
+<ul>
+<li><b>1. Werkstatt-WLAN:</b> Name und Passwort (2,4 GHz).</li>
+<li><b>2. Rohling:</b> E-Mail und Passwort des Brücken-Kontos aus Schritt 2.</li>
+<li><b>3. Schutz dieser Seite:</b> ein eigenes Passwort ausdenken. Später heißt der Benutzer dafür <code>admin</code>.</li>
+<li><b>Drucker 1 und 2:</b> Art „Bambu Lab“, ein Name (z. B. „P1S links“), Maschinennummer, IP-Adresse, Seriennummer, Zugangscode.</li>
+<li><b>Drucker 3:</b> Art „Klipper/Moonraker“, Name „Snapmaker U1“, Maschinennummer, IP-Adresse. Zugangscode leer lassen.</li>
+</ul></li>
+<li><b>Speichern und neu starten</b> drücken. Der ESP32 verbindet sich jetzt mit dem Werkstatt-WLAN, sein eigenes WLAN verschwindet.</li>
+<li>Das Handy wieder ins normale WLAN. Im Browser <code>http://rohling-werkstatt.local</code> öffnen. Geht das nicht (bei manchen Android-Handys), im Router nach dem Gerät „rohling-werkstatt“ schauen und dessen IP-Adresse öffnen.</li>
+</ol>
+<div class="box">Passwörter und Codes stehen danach nur im ESP32. Sie sind nicht im Programm und nicht in Rohling gespeichert. Die Einstellungsseite zeigt sie nie wieder an.</div>
+</section>
+
+<section class="step" id="pruefen">
+<h2><span class="nr">6</span>Prüfen</h2>
+<p class="dauer">ca. 5 Minuten</p>
+<ul class="check">
+<li><label><input type="checkbox" id="p-seite"><span><b>Statusseite des ESP32</b><small>Jeder Drucker zeigt nach höchstens einer Minute „bereit“, „druckt“ oder „fertig“. Unten bei Rohling steht „OK“.</small></span></label></li>
+<li><label><input type="checkbox" id="p-rohling"><span><b>In Rohling</b><small>Eine Maschine öffnen. Unter „An der Maschine“ erscheint <b>Live aus der Werkstatt</b> mit Zustand und Fortschritt. Der Stand wird etwa alle 20 Sekunden erneuert.</small></span></label></li>
+<li><label><input type="checkbox" id="p-druck"><span><b>Mit einem kleinen Testdruck</b><small>In Bambu Studio etwas Kleines drucken. Fortschritt, Restzeit und Schicht laufen in Rohling mit.</small></span></label></li>
+<li><label><input type="checkbox" id="p-ipfest"><span><b>Feste IP auch für den ESP32</b><small>Wie in Schritt 3 im Router, Gerät „rohling-werkstatt“.</small></span></label></li>
+</ul>
+<p>Klappt alles? Dann ist die Testphase eingerichtet. Schreib mir, was angezeigt wird, auch wenn etwas komisch aussieht. Dann passe ich das Programm an.</p>
+</section>
+
+<section class="step" id="hilfe">
+<h2><span class="nr">7</span>Wenn etwas nicht geht</h2>
+<div class="scroll"><table class="tabelle">
+<tr><th>Was du siehst</th><th>Was du tun kannst</th></tr>
+<tr><td>Kein WLAN „Rohling-Werkstatt-…“ zu sehen</td><td>ESP32 kurz vom Strom nehmen. Ist er schon eingerichtet, öffnet er sein WLAN nur, wenn er eine Minute lang das Werkstatt-WLAN nicht findet. Neu anfangen: im Betrieb die Taste <kbd>BOOT</kbd> 10 Sekunden halten, dann sind alle Einstellungen gelöscht.</td></tr>
+<tr><td>ESP32 kommt nicht ins Werkstatt-WLAN</td><td>WLAN-Name genau so schreiben wie im Router, Passwort prüfen, 2,4 GHz muss an sein. Nach einer Minute öffnet der ESP32 wieder sein eigenes WLAN, dann die Einstellungen korrigieren.</td></tr>
+<tr><td>Drucker: „nicht erreichbar … (aus oder falsche IP?)“</td><td>Ist der Drucker an? IP am Display noch einmal ablesen. Drucker und ESP32 im selben WLAN? Feste IP einstellen (Schritt 3).</td></tr>
+<tr><td>Drucker: „Zugangscode falsch oder LAN-Zugriff aus“</td><td>Code noch einmal genau abschreiben (kann sich ändern). Hilft das nicht: am Drucker unter <b>Einstellungen → WLAN</b> den <b>LAN-Only-Modus</b> einschalten. Achtung: Dann geht die Bambu-Handy-App unterwegs nicht mehr, Bambu Studio im selben Netz schon. Bei manchen neueren Firmware-Ständen braucht es zusätzlich den <b>Entwicklermodus</b> in diesem Menü. Gib mir Bescheid, bevor du das einschaltest.</td></tr>
+<tr><td>Rohling: „Anmeldung bei Rohling fehlgeschlagen“</td><td>E-Mail und Passwort des Brücken-Kontos prüfen. Wurde die Einladung angenommen und das Konto registriert?</td></tr>
+<tr><td>Rohling: „Rohling kennt die Werkstatt-Funktion nicht“ oder „Fehler 4xx“</td><td>Mir den genauen Text schicken.</td></tr>
+<tr><td>Statusseite zeigt alles, Rohling aber nichts</td><td>Maschinennummer genau wie in Rohling schreiben (z. B. <code>MA-00001</code>). Das Brücken-Konto muss im selben Team sein. In Rohling angemeldet und online?</td></tr>
+<tr><td>Snapmaker U1: „nicht erreichbar unter …:7125“</td><td>Test aus Schritt 3 im Browser wiederholen. Klappt der auch nicht, mir Bescheid geben.</td></tr>
+<tr><td>Einstellungsseite fragt nach Benutzer und Passwort</td><td>Benutzer <code>admin</code>, Passwort aus Schritt 5. Vergessen: <kbd>BOOT</kbd> 10 Sekunden halten und neu einrichten.</td></tr>
+</table></div>
+<h3>Neue Version aufspielen</h3>
+<p>Wenn ich das Programm verbessere, geht das ohne Kabel: auf der Statusseite <b>Einstellungen → Programm aktualisieren</b>, die Datei <code>rohling_werkstatt_esp32-update.bin</code> (bzw. <code>…esp32s3-update.bin</code>) wählen, die ich dir schicke. Oder diese Seite noch einmal mit dem Kabel benutzen und dabei <b>Erase device</b> nicht anhaken: Dann bleiben die Einstellungen erhalten.</p>
+</section>
+
+<section class="step" id="spaeter">
+<h2><span class="nr">8</span>Später: Umstieg auf den Raspberry Pi</h2>
+<p>Der ESP32 ist für die Testphase. Für Kamerabilder und mehr Drucker kommt später ein Raspberry Pi mit der fertigen Brücke aus dem Ordner <code>werkstatt-bruecke</code> (Anleitung dort in <code>LIESMICH.md</code>).</p>
+<ul>
+<li>Der Pi schickt die Daten im <b>gleichen Format</b>. Rohling merkt den Wechsel nicht.</li>
+<li>Gleiche Maschinennummern und gleiches Brücken-Konto verwenden.</li>
+<li>Wenn der Pi läuft, den ESP32 abstecken. Nicht beide gleichzeitig melden lassen.</li>
+<li>Die Kamera im P1S und weitere Kameras gehen erst mit dem Pi.</li>
+</ul>
+</section>
+
+<footer><button type="button" id="hakerlLoeschen" class="linkbtn">Alle Hakerl zurücksetzen</button> · Aufspielen mit <a href="vendor/esp-web-tools/LICENSE">ESP Web Tools</a> (Apache-2.0)</footer>
+</main>
+<div class="fortschritt"><div class="wrap"><span id="fortschrittText">0 erledigt</span><div class="bar"><i id="fortschrittBar"></i></div></div></div>
+<script src="anleitung.js?v=1"></script>
+</body>
+</html>

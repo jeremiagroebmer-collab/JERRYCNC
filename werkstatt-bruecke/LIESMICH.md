@@ -1,5 +1,7 @@
 # Werkstatt-Brücke
 
+> **Testphase mit dem ESP32 statt Raspberry Pi:** siehe Ordner `esp32` und die Anleitung mit Knopf zum Aufspielen: https://jeremiagroebmer-collab.github.io/JERRYCNC/werkstatt-bruecke/esp32/installieren/ – gleiche Daten an Rohling, später ohne Aufwand auf den Pi umsteigen.
+
 Ein kleines Programm für einen Raspberry Pi oder einen alten PC in der Werkstatt. Es liest
 
 - **Bambu-Lab-Drucker** (P1S, P1P, X1, A1): Status, Fortschritt, Restzeit, Schicht, Filament im AMS, Kamerabild
