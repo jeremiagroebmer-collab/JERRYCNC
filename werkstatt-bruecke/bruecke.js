@@ -15,6 +15,7 @@ const log = (...a) => console.log(new Date().toLocaleTimeString('de-DE'), ...a);
 let cfg;
 try { cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8')); }
 catch(e) { console.error('Konfiguration nicht lesbar: ' + cfgPath + '\n' + e.message + '\nTipp: config.beispiel.json nach config.json kopieren und ausfüllen.'); process.exit(1); }
+{ const o = S.ohneOffene(cfg); cfg = o.cfg; o.uebersprungen.forEach(g => console.log('Übersprungen, noch nicht ausgefüllt: ' + (g.name || g.nummer))); }
 const errs = S.checkConfig(cfg);
 if(errs.length){ console.error('Bitte config.json korrigieren:\n- ' + errs.join('\n- ')); process.exit(1); }
 

@@ -95,6 +95,15 @@ function bambuCameraFrame(buf){
 const isJpeg = b => Buffer.isBuffer(b) && b.length > 4 && b[0] === 0xFF && b[1] === 0xD8;
 
 // Prüft die Konfiguration und gibt verständliche Fehler zurück.
+// Felder, in denen noch ein Platzhalter mit „?“ aus config.beispiel.json steht.
+function offeneFelder(g){ return g ? ['nummer', 'ip', 'seriennummer', 'zugangscode', 'rtsp', 'kamera_url'].filter(k => typeof g[k] === 'string' && g[k].includes('?')) : []; }
+// Nicht ausgefüllte Geräte überspringen, solange mindestens eines ausgefüllt ist. So kann man mit einem Drucker anfangen.
+function ohneOffene(c){
+  const list = c && Array.isArray(c.geraete) ? c.geraete : [];
+  const offen = list.filter(g => offeneFelder(g).length);
+  if(!offen.length || offen.length === list.length) return {cfg:c, uebersprungen:[]};
+  return {cfg:Object.assign({}, c, {geraete:list.filter(g => !offen.includes(g))}), uebersprungen:offen};
+}
 function checkConfig(c){
   const errs = [];
   if(!c || typeof c !== 'object') return ['config.json ist leer oder kein JSON.'];
@@ -110,11 +119,11 @@ function checkConfig(c){
     if(g && (g.typ === 'bambu' || g.typ === 'moonraker') && !g.ip) errs.push(wo + ': „ip“ fehlt.');
     if(g && g.typ === 'bambu' && (!g.seriennummer || !g.zugangscode)) errs.push(wo + ': „seriennummer“ und „zugangscode“ (LAN-Zugangscode vom Druckerdisplay) fehlen.');
     if(g && g.typ === 'kamera' && !g.kamera_url && !g.rtsp) errs.push(wo + ': „kamera_url“ (Standbild-Adresse) oder „rtsp“ fehlt.');
-    const offen = g ? ['nummer', 'ip', 'seriennummer', 'zugangscode', 'rtsp', 'kamera_url'].filter(k => typeof g[k] === 'string' && g[k].includes('?')) : [];
+    const offen = offeneFelder(g);
     if(offen.length) errs.push(wo + ': noch nicht ausgefüllt (' + offen.join(', ') + '). Die Fragezeichen durch die echten Werte ersetzen.');
   });
   if(c.supabase && c.supabase.email && (!c.supabase.url || !c.supabase.key || !c.supabase.passwort)) errs.push('supabase: url, key, email und passwort gehören zusammen.');
   return errs;
 }
 
-module.exports = {mergeBambu, bambuStatus, moonrakerStatus, bambuCameraAuth, bambuCameraFrame, isJpeg, checkConfig};
+module.exports = {mergeBambu, bambuStatus, moonrakerStatus, bambuCameraAuth, bambuCameraFrame, isJpeg, checkConfig, offeneFelder, ohneOffene};

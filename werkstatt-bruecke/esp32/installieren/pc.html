@@ -61,11 +61,21 @@
 <h2><span class="nr">4</span>Drucker eintragen</h2>
 <p class="dauer">ca. 10 Minuten</p>
 <ul class="check">
-<li><label><input type="checkbox" id="p-start1"><span><b>Doppelklick auf <code>start-windows.bat</code></b><small>Beim ersten Mal richtet sie sich kurz ein und öffnet die Datei <code>config.json</code> im Editor. Warnt Windows mit „Der Computer wurde durch Windows geschützt“: auf <b>Weitere Informationen</b>, dann <b>Trotzdem ausführen</b>.</small></span></label></li>
-<li><label><input type="checkbox" id="p-fragezeichen"><span><b>Alle Fragezeichen ersetzen</b><small>Pro Drucker eine Zeile. <code>nummer</code> = Maschinennummer aus Rohling, <code>ip</code>, <code>seriennummer</code> und <code>zugangscode</code> vom Display. Die Anführungszeichen stehen lassen, z. B. <code>"ip": "192.168.1.50"</code>.</small></span></label></li>
-<li><label><input type="checkbox" id="p-speichern"><span><b>Speichern und schließen</b><small><kbd>Strg</kbd>+<kbd>S</kbd>, Editor schließen, das schwarze Fenster mit einer Taste schließen.</small></span></label></li>
+<li><label><input type="checkbox" id="p-start1"><span><b>Im Ordner <code>werkstatt-bruecke</code> doppelt auf <code>start-windows.bat</code> klicken</b><small>Warnt Windows mit „Der Computer wurde durch Windows geschützt“: auf <b>Weitere Informationen</b>, dann <b>Trotzdem ausführen</b>. Ein schwarzes Fenster richtet sich 1 bis 2 Minuten ein. Danach öffnet sich der <b>Editor</b> mit der Datei <code>config.json</code>.</small></span></label></li>
+<li><label><input type="checkbox" id="p-fragezeichen"><span><b>Im Editor die Fragezeichen ersetzen</b><small>Ganz unten stehen deine Drucker, jeder in einer eigenen Zeile. Ersetze dort jedes Fragezeichen durch den echten Wert. Die Anführungszeichen und Kommas bleiben stehen. Beispiel unten.</small></span></label></li>
+<li><label><input type="checkbox" id="p-speichern"><span><b>Speichern und schließen</b><small><kbd>Strg</kbd>+<kbd>S</kbd> drücken, den Editor schließen, im schwarzen Fenster eine Taste drücken.</small></span></label></li>
 </ul>
-<div class="box"><b>E-Mail und Passwort bleiben vorerst leer.</b> Dann zeigt die Brücke die Drucker erst nur auf deinem PC an. Die Zugangscodes bleiben in dieser Datei auf deinem PC. Bitte nie in einen Chat schreiben.</div>
+<div class="box"><b>So sieht eine Drucker-Zeile vorher aus:</b><br><code>{ "nummer": "MA-?????", "name": "Bambu Lab P1S 1", "typ": "bambu", "ip": "192.168.?.?", "seriennummer": "?", "zugangscode": "?", "kamera": true },</code><br><br><b>Und so nachher</b> (deine Werte sind andere):<br><code>{ "nummer": "MA-00001", "name": "Bambu Lab P1S 1", "typ": "bambu", "ip": "192.168.1.50", "seriennummer": "01P00A123456789", "zugangscode": "12345678", "kamera": true },</code></div>
+<div class="scroll"><table class="tabelle">
+<tr><th>Feld</th><th>Wo du den Wert findest</th></tr>
+<tr><td><code>nummer</code></td><td>In Rohling unter <b>Maschinen</b> den Drucker öffnen. Oben steht die Nummer, z. B. <code>MA-00001</code>.</td></tr>
+<tr><td><code>ip</code></td><td>Am Drucker-Display: <b>Einstellungen → WLAN</b>. Sieht aus wie <code>192.168.1.50</code>.</td></tr>
+<tr><td><code>zugangscode</code></td><td>Am Display: <b>Einstellungen → WLAN</b>, „Access Code“, 8 Zeichen. Nur bei den P1S.</td></tr>
+<tr><td><code>seriennummer</code></td><td>Am Display: <b>Einstellungen → Gerät</b>, „SN“. Nur bei den P1S.</td></tr>
+</table></div>
+<div class="box"><b>Einen Drucker noch nicht eintragen?</b> Dann seine Zeile einfach so lassen. Solange noch Fragezeichen drinstehen, wird er übersprungen. Du kannst also mit einem Drucker anfangen.</div>
+<div class="box warn"><b>Es öffnet sich nichts, das Fenster geht gleich wieder zu?</b> Das lag an einem Fehler in der ersten Fassung der Startdatei. Lade die ZIP-Datei aus Schritt 3 neu herunter und entpacke sie. Den alten Ordner kannst du löschen.</div>
+<div class="box"><b>E-Mail und Passwort weiter oben bleiben vorerst leer.</b> Dann zeigt die Brücke die Drucker erst nur auf deinem PC an. Die Zugangscodes bleiben in dieser Datei auf deinem PC. Bitte nie in einen Chat schreiben.</div>
 </section>
 
 <section class="step" id="pruefen">

@@ -26,7 +26,10 @@ const bad=Buffer.from(all);bad[16]=0;assert.equal(S.bambuCameraFrame(bad).kaputt
  assert.equal(beispiel.supabase.email,'','Beispiel meldet ohne Konto nur lokal');
  const voll=JSON.parse(JSON.stringify(beispiel));voll.geraete.forEach((g,i)=>{g.nummer='MA-0000'+(i+1);g.ip='192.168.1.'+(50+i);if(g.typ==='bambu'){g.seriennummer='01P00A000000000';g.zugangscode='12345678'}});
  assert.deepEqual(S.checkConfig(voll),[],'ausgefüllt ohne Fehler');
- for(const f of ['start-windows.bat','pruefen-windows.bat']){const b=fs.readFileSync(path.join(root,'werkstatt-bruecke',f),'utf8');assert.ok(/\r\n/.test(b)&&!/[^\r]\n/.test(b),f+' mit Windows-Zeilenenden');assert.match(b,/cd \/d "%~dp0"/)}}
+ const teil=JSON.parse(JSON.stringify(beispiel));Object.assign(teil.geraete[0],voll.geraete[0]);const o=S.ohneOffene(teil);
+ assert.equal(o.cfg.geraete.length,1,'nur der ausgefüllte Drucker bleibt');assert.equal(o.uebersprungen.length,2);assert.deepEqual(S.checkConfig(o.cfg),[]);
+ assert.equal(S.ohneOffene(beispiel).cfg.geraete.length,3,'alles offen: nichts überspringen, Prüfung meldet es');
+ for(const f of ['start-windows.bat','pruefen-windows.bat']){const b=fs.readFileSync(path.join(root,'werkstatt-bruecke',f),'utf8');assert.ok(/\r\n/.test(b)&&!/[^\r]\n/.test(b),f+' mit Windows-Zeilenenden');assert.match(b,/cd \/d "%~dp0"/);for(const l of b.split('\r\n'))if(/^echo/i.test(l))assert.ok(!/[()&|<>^%!]/.test(l),f+': Sonderzeichen in '+l);assert.ok(!/\(\s*$/m.test(b),f+': keine Klammer-Blöcke')}}
 assert.ok(S.checkConfig({geraete:[{nummer:'A',typ:'bambu',ip:'1'},{nummer:'A',typ:'drucker'}]}).join('|').match(/zugangscode.*doppelt.*typ/s));
 // Geheimnisse bleiben aus dem Repository
 assert.match(fs.readFileSync(path.join(root,'werkstatt-bruecke','.gitignore'),'utf8'),/^config\.json$/m);
