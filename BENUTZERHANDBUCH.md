@@ -679,7 +679,7 @@ Sichert Datensätze und gleicht mit der Cloud ab, sobald du angemeldet bist.
 
 1. Sicherung herunterladen und Originaldateien zusätzlich separat aufbewahren.
 2. Zum Import passende JSON-Sicherung auswählen und die angezeigten Optionen prüfen.
-3. Für Gerätewechsel auf Gerät A anmelden und den Stand einmal von Hand in die Cloud speichern. Danach gleicht die App Änderungen nach wenigen Sekunden automatisch ab und holt neue Stände, wenn du zur App zurückkehrst. Erst danach auf Gerät B anmelden und den Cloud-Stand laden.
+3. Auf jedem Gerät mit demselben Konto anmelden. Ein leeres Gerät lädt den Cloud-Stand von selbst. Liegen auf einem Gerät andere Daten als in der Cloud, fragt Rohling einmal „Welcher Stand ist richtig?“: zuerst auf dem Gerät mit den richtigen Daten „Dieses Gerät ist richtig“ wählen, danach auf den anderen „Cloud-Stand übernehmen“. Ab dann gleicht die App Änderungen nach wenigen Sekunden automatisch ab und holt neue Stände, wenn du zur App zurückkehrst. Abbrechen geht immer, unter Einstellungen & Daten startest du den Abgleich mit „Mit der Cloud abgleichen“ neu.
 4. Benötigte lokale Anhänge auf Gerät B separat hinterlegen oder HTTPS-Dateilinks verwenden.
 
 ![Einstellungen & Daten](docs/anleitung/daten.png)

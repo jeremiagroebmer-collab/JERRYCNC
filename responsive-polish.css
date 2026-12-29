@@ -729,3 +729,13 @@ html body #app .cal-kpi b{font-size:24px;letter-spacing:-.02em}
 .td-home .td-item{padding:8px 0}
 .td-home h2 small{font-size:13px;font-weight:500;margin-left:6px}
 @media(max-width:560px){.td-quick-who{flex:1 1 140px}.td-quick .primary{flex:1 1 120px}.td-home h2 small{display:block;margin:2px 0 0}}
+/* Geräte-Abgleich: Welcher Stand ist richtig? */
+.ws-diff{width:100%;border-collapse:collapse;margin:4px 0 6px;font-size:14px}
+.ws-diff th,.ws-diff td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ws-diff th{font-size:12px;color:var(--muted);font-weight:600}
+.ws-diff td:not(:first-child),.ws-diff th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.ws-diff-on td{font-weight:700}
+.ws-pick{display:flex;gap:10px;align-items:flex-start;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.ws-pick:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ws-pick input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+.ws-pick span{display:flex;flex-direction:column;gap:3px;min-width:0}
