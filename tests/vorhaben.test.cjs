@@ -106,4 +106,45 @@ assert.match(cal.text,/TRIGGER:-PT15H/,'1 Tag vorher: 9 Uhr am Vortag');
 assert.match(cal.text,/Komma\\, Semikolon\\; und/);assert.match(cal.text.replace(/\r\n /g,''),/Zeile 1\\nZeile 2/);
 assert.ok(!/Steuerberater anrufen/.test(cal.text),'Erledigtes nicht im Kalender');
 const calB=V.ics(db,{now,person:pc.id});assert.ok(calB.count>0&&/TRIGGER:-P2DT15H/.test(calB.text),'3 Tage vorher');
-console.log('PASS: Vorhaben & Aufgaben (Personen, Fristen, Status, Zeitstrahl, Erinnerungen, Vorlagen, Duplizieren, Kalenderdatei).');
+
+// Vorlage „Server & Werkstatt-Technik“: Stufe 1 erledigt, Pi-Fristen ab der Eintragung der Firma, Stufe 3 ohne Datum
+{const d2={settings:[]};V.setPeople(d2,['Person A','Person B']);const [pa,pb]=V.get(d2).people;
+ const tplS=V.templates(d2).find(t=>t.id==='server-technik');assert.ok(tplS&&tplS.builtin&&tplS.startToday,'Server-Vorlage eingebaut, startet heute');
+ assert.deepEqual(V.roleLetters(tplS),['B'],'nur die Technik-Rolle');
+ for(const t of tplS.tasks){assert.ok(t.t.length<=140,'Titel kurz: '+t.t);assert.ok(!t.note||t.note.length<=600,'Notiz passt: '+t.t)}
+ V.applyTemplate(d2,'aufbau-rohling',{start:'2027-01-04',map:{A:pa.id,B:pb.id}},now);
+ const hr=V.get(d2).tasks.find(t=>/Handelsregister/.test(t.title));
+ const ps=V.applyTemplate(d2,'server-technik',{start:'2026-12-29',map:{B:pb.id}},now);
+ const st=V.get(d2).tasks.filter(t=>t.project===ps.id);
+ assert.ok(st.every(t=>t.who===pb.id),'alles bei der Technik-Person');
+ const esp=st.find(t=>/ESP32/.test(t.title)&&/Stufe 1/.test(t.title));assert.equal(esp.status,'erledigt');assert.ok(esp.doneAt,'erledigt mit Zeitpunkt');assert.equal(esp.due,'2026-12-29');
+ const pi=st.find(t=>/Stufe 2/.test(t.title));assert.equal(pi.due,V.addDays(hr.due,30),'Pi-Prüfung einen Monat nach der Eintragung');
+ assert.ok(st.filter(t=>/^Einkauf Pi/.test(t.title)).length>=3,'Einkaufsliste in mehreren Aufgaben');
+ assert.ok(st.filter(t=>!t.due).length>=2&&st.some(t=>!t.due&&/Stufe 3/.test(t.title)),'Stufe 3 auf Abruf ohne Datum');
+ assert.equal(V.progress(d2,ps.id).done,1);
+ const d3={settings:[]};V.setPeople(d3,['X']);const p3=V.applyTemplate(d3,'server-technik',{start:'2027-02-01',map:{B:V.get(d3).people[0].id}},now);
+ assert.equal(V.get(d3).tasks.find(t=>t.project===p3.id&&/Stufe 2/.test(t.title)).due,V.addDays('2027-02-01',90),'ohne Gründungsplan: Start + 60 + 30 Tage')}
+
+// To-do-Liste: einmalige Aufgaben ohne Zeitstrahl
+{const d4={settings:[]};V.setPeople(d4,['Person A','Person B']);const [pa,pb]=V.get(d4).people;
+ assert.deepEqual(V.todos(d4),[]);assert.throws(()=>V.todoAdd(d4,{title:'  '}),/aufschreiben/);
+ assert.throws(()=>V.todoAdd(d4,{title:'x',who:'per-gibtsnicht'}),/Person/);assert.throws(()=>V.todoAdd(d4,{title:'x',due:'2027-02-31'}),/Datum/);
+ const t1=V.todoAdd(d4,{title:'Für A',who:pa.id,from:'Person B'},now),t2=V.todoAdd(d4,{title:'Gemeinsam ohne Datum'},now),t3=V.todoAdd(d4,{title:'Für B wichtig',who:pb.id,prio:'hoch',due:'2027-01-20'},now);
+ assert.equal(t2.who,V.ALLE);assert.equal(t1.from,'Person B');assert.ok(d4.settings.some(r=>r.id===V.TODO_ID),'eigene Zeile in den Einstellungen (Sicherung, Team-Abgleich)');
+ assert.deepEqual(V.todoList(d4,{person:pa.id}).open.map(t=>t.title),['Für A','Gemeinsam ohne Datum'],'eigene und gemeinsame');
+ assert.deepEqual(V.todoList(d4,{}).open.map(t=>t.title),['Für B wichtig','Für A','Gemeinsam ohne Datum'],'wichtig zuerst');
+ V.todoToggle(d4,t1.id,now);assert.ok(t1.done&&t1.doneAt);assert.equal(V.todoList(d4,{person:pa.id}).count.done,1);
+ V.todoToggle(d4,t1.id);assert.ok(!t1.done&&!('doneAt' in t1),'wieder offen');
+ V.todoUpdate(d4,t2.id,{title:'Geändert',who:pb.id});assert.equal(t2.title,'Geändert');assert.equal(t2.who,pb.id);
+ assert.deepEqual(V.todoCounts(d4).map(c=>c.open),[1,2,0]);
+ V.todoToggle(d4,t3.id,now);assert.equal(V.todoClearDone(d4).length,1);assert.equal(V.todos(d4).length,2);
+ V.todoRemove(d4,t1.id);assert.equal(V.todos(d4).length,1);assert.throws(()=>V.todoRemove(d4,t1.id),/nicht gefunden/);
+ // Link von Claude: Umlaute, Namen ohne Groß/klein, Unbekannte werden gemeinsam, doppelte offene Titel fallen weg
+ const param=V.todoLinkParam([{title:'Router: feste IP für „Drucker“ – ä ö ü ß',whoName:'person b',due:'2027-01-12',note:'Zeile 1\nZeile 2'},{title:'Wer ist das?',whoName:'Unbekannt',prio:'hoch'},{title:'Geändert',whoName:'Person B'}]);
+ assert.match(param,/^[A-Za-z0-9_-]+$/,'Link-tauglich');
+ const items=V.todoParse(param);assert.equal(items.length,3);assert.equal(items[0].title,'Router: feste IP für „Drucker“ – ä ö ü ß');assert.equal(items[0].note,'Zeile 1\nZeile 2');
+ const imp=V.todoImport(d4,items,{from:'Claude'},now);assert.equal(imp.added.length,2);assert.deepEqual(imp.skipped,['Geändert']);
+ assert.equal(imp.added[0].who,pb.id);assert.equal(imp.added[1].who,V.ALLE);assert.equal(imp.added[1].prio,'hoch');assert.equal(imp.added[0].from,'Claude');
+ for(const bad of ['','%%%','e30',V.todoLinkParam([]),'x'.repeat(13000)])assert.throws(()=>V.todoParse(bad),'kaputter Link: '+bad.slice(0,10));
+ assert.equal(V.todoParse(V.todoLinkParam(Array.from({length:40},(_,i)=>({title:'T'+i})))).length,30,'höchstens 30 auf einmal')}
+console.log('PASS: Vorhaben & Aufgaben (Personen, Fristen, Status, Zeitstrahl, Erinnerungen, Vorlagen, Duplizieren, Kalenderdatei, Server-Vorlage, To-do-Liste).');

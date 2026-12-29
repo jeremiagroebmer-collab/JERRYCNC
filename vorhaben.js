@@ -184,7 +184,22 @@ const TEMPLATES=[
   description:'Von der Auswahl bis die Maschine auf der Kundenseite steht.',
   tasks:[T('Angebote vergleichen, unter „Maschinen planen“ durchrechnen','A',0,'Einkauf'),T('Kaufen oder leasen','alle',7,'Einkauf'),
    T('Aufstellen, anschließen, Sicherheit prüfen','B',21,'Werkstatt'),T('Kalibrieren und Testteile fertigen','B',24,'Werkstatt'),
-   T('In Rohling anlegen: Stundensatz, Wartung, NFC-Aufkleber','B',26,'App'),T('Preise und Sofortpreis anpassen','A',28,'Preise'),T('Auf der Kundenseite zeigen','A',30,'Kundenseite')]}
+   T('In Rohling anlegen: Stundensatz, Wartung, NFC-Aufkleber','B',26,'App'),T('Preise und Sofortpreis anpassen','A',28,'Preise'),T('Auf der Kundenseite zeigen','A',30,'Kundenseite')]},
+ {id:'server-technik',title:'Server & Werkstatt-Technik',builtin:true,startToday:true,
+  short:'Technik in drei Stufen: ESP32 jetzt (erledigt), Raspberry Pi mit Kameras nach der Gründung, wenn es sich lohnt, stärkerer Server und CNC-Anbindung auf Abruf ohne Datum. Mit Einkaufsliste.',
+  roles:{B:'Technik: Drucker, CNC, Kundenseite, Rohling, Werkstatt'},
+  description:'Technik-Fahrplan in drei Stufen. Stufe 1 jetzt: ESP32 liest die Drucker. Stufe 2 nach der Gründung, wenn es sich lohnt: Raspberry Pi mit Kameras, gleiche Daten an Rohling. Stufe 3 auf Abruf ohne Datum: stärkerer Server oder CNC-Anbindung. Die Einkaufsliste steht in den Notizen der Aufgaben.',
+  tasks:[
+   {...T('Stufe 1: ESP32-Testbrücke für die Drucker einrichten','B',0,'Server','Liest beide P1S und den Snapmaker U1 im WLAN und zeigt sie in Rohling an der Maschine („Live aus der Werkstatt“). Anleitung mit Knopf zum Aufspielen: werkstatt-bruecke/esp32/installieren auf der Rohling-Seite. Grenze: Arbeitsspeicher (gut 300 KB), keine Kamerabilder. Mehr Luft gäbe ein ESP32-S3 mit 8 MB PSRAM.'),s:'erledigt'},
+   {...T('Stufe 2 prüfen: Lohnt sich jetzt der Raspberry Pi?','B',30,'Server','Frist: einen Monat nach der Eintragung der Firma. Ja, wenn eins davon zutrifft: Kamerabilder in Rohling gewünscht, mehr als 4 Drucker, der ESP32 läuft nicht stabil, ein alter Drucker soll per USB dazu (Anycubic), ihr wollt ein eigenes Netzlaufwerk für CAD-Dateien. Sonst bleibt der ESP32 und diese Aufgabe wird um 3 Monate verschoben.','hoch'),anchor:'Handelsregister',fallback:60},
+   {...T('Einkauf Pi: Rechner, Strom, Speicher (abhaken, was schon da ist)','B',37,'Server','Rechner: Raspberry Pi 5 mit 4 GB (reicht für Brücke und Kameras) oder 8 GB (wenn Netzlaufwerk oder Nextcloud dazukommt). Ein vorhandener Pi 4 mit 4 GB geht auch. Strom: offizielles 27-W-Netzteil mit USB-C. Kühlung: Active Cooler oder Gehäuse mit Lüfter. Speicher fürs System: microSD 32 bis 64 GB (A2, für Dauerbetrieb) oder besser eine NVMe-SSD ab 256 GB mit M.2-HAT+. Für Netzlaufwerk oder Aufnahmen: USB-3-SSD mit 1 bis 2 TB.'),anchor:'Handelsregister',fallback:60},
+   {...T('Einkauf Pi: Kameras auswählen','B',37,'Server','Wichtig: Das Bild muss im Netz abrufbar sein (RTSP oder Standbild-Adresse, beim Kauf auf RTSP oder ONVIF achten), ohne Cloud-Zwang. Gut geeignet: Reolink (z. B. E1 Pro im WLAN, RLC-510A oder RLC-520A mit PoE) und TP-Link Tapo C100, C200 oder C210 (günstig, WLAN, RTSP mit eigenem Kamerakonto). Die Kamera im P1S ist schon eingebaut. Nicht geeignet: Blink (nur Cloud). USB-Webcam oder Pi-Kamera direkt am Pi brauchen einen kleinen Zusatz in der Brücke.'),anchor:'Handelsregister',fallback:60},
+   {...T('Einkauf Pi: Kabel und Adapter','B',37,'Server','LAN-Kabel (Cat 6) zum Router, der Pi läuft besser per Kabel als im WLAN. microSD-Kartenleser für den PC, falls keiner da ist. Micro-HDMI-auf-HDMI-Kabel nur, wenn du den Pi am Bildschirm einrichten willst. PoE-Kameras: PoE-Switch oder PoE-Injektor. Vorhandene 2,5-Zoll-SSD: USB-3-SATA-Adapter. Pi-Kamera am Pi 5: Kamerakabel 22 auf 15 Pin. Anycubic: USB-Kabel zum Drucker. Optional: kleine USV gegen Stromausfall.'),anchor:'Handelsregister',fallback:60},
+   {...T('Raspberry Pi einrichten: Werkstatt-Brücke wie beim ESP32, dann ESP32 abstecken','B',44,'Server','Anleitung im Projekt: werkstatt-bruecke/LIESMICH.md. Gleiche Maschinennummern und gleiches Brücken-Konto, dann merkt Rohling den Wechsel nicht. Nicht beide gleichzeitig melden lassen. Sicherheit: eigenes starkes Passwort, regelmäßig Updates, Zugangscodes bleiben nur auf dem Pi. Am Router nichts freigeben: Der Pi sendet nur nach außen.'),anchor:'Handelsregister',fallback:60},
+   {...T('Kameras in der Brücke eintragen und in Rohling prüfen','B',51,'Server','Feste IP für jede Kamera im Router. Bilder kommen beim Drucken jede Minute, sonst alle 10 Minuten, gespeichert wird nur das letzte.'),anchor:'Handelsregister',fallback:60},
+   T('Optional: Netzlaufwerk auf dem Pi und Zugriff von unterwegs','B',null,'Server','Wie der Ordner „S:“ in Firmen: Die Dateien liegen auf dem Pi, PC und Handy zeigen sie als Ordner. Samba für den PC, Nextcloud, wenn ihr eine App fürs Handy wollt. Unterwegs: Tailscale auf Pi, Laptop und Handy, für kleine Teams kostenlos, am Router wird nichts geöffnet. Unterwegs nur so schnell wie der Upload der Werkstatt. Backup nicht vergessen: zweite Platte oder Cloud.'),
+   T('Stufe 3 auf Abruf: stärkerer Server, wenn der Pi nicht mehr reicht','B',null,'Server','Erst nötig bei vielen Maschinen, Kamera-Aufnahmen über Tage oder vielen großen Dateien. Ein Server ist nur ein Rechner, der immer läuft. Vorschlag: Mini-PC mit Intel N100 (sparsam, etwa 150 bis 300 €) oder ein NAS (z. B. Synology) mit viel Speicher für Kameras. Mehrere Pis zusammenschließen lohnt sich nicht, lieber jedem Gerät eine Aufgabe geben. Firmendaten (Rohling) bleiben in der Cloud mit Backups, selbst betrieben werden nur Maschinen-Sachen.'),
+   T('Stufe 3 auf Abruf: CNC-Maschinen und Laser anbinden','B',null,'Server','Viele Industriesteuerungen haben offene Schnittstellen: Haas, Okuma, Hurco und DMG Mori oft MTConnect, DMG Mori, Grob und Trumpf OPC UA (umati). Pi oder Mini-PC fragen Status, Laufzeit und Alarme ab und melden sie an Rohling. Wichtig beim Kauf: Die Schnittstelle ist oft eine bezahlte Option, gleich mitbestellen. Kleine Fräsen mit GRBL oder FluidNC gehen über USB oder WLAN.')]}
 ];
 function templates(db){return [...TEMPLATES,...get(db).templates]}
 function roleLetters(tpl){const set=new Set(list(tpl.tasks).map(t=>t.who).filter(w=>w&&w!==ALLE));return [...set].sort()}
@@ -196,7 +211,10 @@ function applyTemplate(db,tplId,{title,start,map}={},now){
  const p=addProject(db,{title:clean(title,80)||tpl.title,start,note:tpl.description||''});
  // Rolle aus der Vorlage bei der Person merken (z. B. „Termine, Gespräche …“), falls sie noch keine hat
  for(const [l,pid] of Object.entries(m)){const per=r.people.find(x=>x.id===pid);if(per&&!per.role&&tpl.roles&&tpl.roles[l])per.role=clean(tpl.roles[l],80)}
- for(const t of list(tpl.tasks))addTask(db,{project:p.id,title:t.t,who:t.who===ALLE?ALLE:(m[t.who]||ALLE),due:t.d===null||t.d===undefined?'':addDays(start,t.d),cat:t.cat,note:t.note,prio:t.prio},now);
+ // anchor: Frist ab einer schon geplanten Aufgabe (z. B. Eintragung der Firma), sonst ab Start + fallback Tagen
+ const anchorDay=a=>{let re;try{re=new RegExp(a,'i')}catch(e){return ''}const hit=r.tasks.filter(x=>x.due&&x.project!==p.id&&re.test(x.title)).sort((x,y)=>x.due.localeCompare(y.due))[0];return hit?hit.due:''};
+ const dueOf=t=>t.d===null||t.d===undefined?'':t.anchor?addDays(anchorDay(t.anchor)||addDays(start,t.fallback||0),t.d):addDays(start,t.d);
+ for(const t of list(tpl.tasks))addTask(db,{project:p.id,title:t.t,who:t.who===ALLE?ALLE:(m[t.who]||ALLE),due:dueOf(t),cat:t.cat,note:t.note,prio:t.prio,status:STATUS[t.s]?t.s:'offen'},now);
  return p}
 // Eigenes Vorhaben als Vorlage: Fristen werden zu Tagen ab Start, Personen zu Rollen A, B, C … in Reihenfolge der Personenliste
 function saveTemplate(db,projectId,{title}={}){
@@ -242,7 +260,45 @@ function ics(db,{person,project,now}={}){
   lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsText('Rohling: '+t.title),'TRIGGER:'+trig,'END:VALARM','END:VEVENT')}
  lines.push('END:VCALENDAR');return {text:lines.map(fold).join('\r\n')+'\r\n',count:ts.length}}
 
-const api={ID,ALLE,STATUS,PRIO,NEXT,MONTHS,get,ensure,setPeople,personName,addProject,updateProject,removeProject,progress,addTask,updateTask,cycleStatus,removeTask,urgency,timeline,reminders,load,TEMPLATES,templates,roleLetters,applyTemplate,saveTemplate,removeTemplate,duplicateProject,shiftTasks,ics,addDays,diffDays,isDay};
+// ---------- To-do-Liste: einfache, einmalige Aufgaben ohne Zeitstrahl ----------
+// Eigene Zeile in db.settings, damit Sicherung und Team-Abgleich mitlaufen. Personen wie bei den Vorhaben.
+const TODO_ID='cncos-todo';
+function todoRow(db){return list(db&&db.settings).find(x=>x&&x.id===TODO_ID)||null}
+function todos(db){return list((todoRow(db)||{}).items)}
+function todoEnsure(db){db.settings=list(db.settings);let r=todoRow(db);if(!r){r={id:TODO_ID,number:'TODO',title:'To-do-Liste',items:[]};db.settings.push(r)}r.items=list(r.items);return r}
+function todoCheck(db,x){const title=clean(x.title,140);if(!title)throw Error('Bitte kurz aufschreiben, was zu tun ist.');
+ const who=x.who||ALLE;if(who!==ALLE&&!get(db).people.some(p=>p.id===who))throw Error('Diese Person gibt es nicht.');
+ if(x.due&&!isDay(x.due))throw Error('Bitte ein gültiges Datum wählen.');
+ return {title,who,due:x.due||'',prio:x.prio==='hoch'?'hoch':'normal',from:clean(x.from,40),note:note(x.note,600)}}
+function todoAdd(db,x={},now){const r=todoEnsure(db);if(r.items.length>=500)throw Error('Höchstens 500 Einträge. Bitte zuerst Erledigte löschen.');
+ const t={id:uid('todo'),...todoCheck(db,x),done:false,created:now||new Date().toISOString()};r.items.push(t);return t}
+function todoUpdate(db,id,patch={}){const t=todoEnsure(db).items.find(x=>x.id===id);if(!t)throw Error('Eintrag nicht gefunden.');Object.assign(t,todoCheck(db,{...t,...patch}));return t}
+function todoToggle(db,id,now){const t=todoEnsure(db).items.find(x=>x.id===id);if(!t)throw Error('Eintrag nicht gefunden.');t.done=!t.done;if(t.done)t.doneAt=now||new Date().toISOString();else delete t.doneAt;return t}
+function todoRemove(db,id){const r=todoEnsure(db),i=r.items.findIndex(x=>x.id===id);if(i<0)throw Error('Eintrag nicht gefunden.');return r.items.splice(i,1)[0]}
+function todoClearDone(db){const r=todoEnsure(db),gone=r.items.filter(t=>t.done);r.items=r.items.filter(t=>!t.done);return gone}
+function todoSort(a,b){return (a.prio==='hoch'?0:1)-(b.prio==='hoch'?0:1)||(a.due||'9999-99-99').localeCompare(b.due||'9999-99-99')||String(a.created||'').localeCompare(String(b.created||''))}
+// person: Personen-ID (eigene + gemeinsame), 'alle' (nur gemeinsame) oder leer (alle Einträge)
+function todoList(db,{person}={}){const ts=todos(db).filter(t=>matches(t,{person}));
+ return {open:ts.filter(t=>!t.done).sort(todoSort),done:ts.filter(t=>t.done).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))),count:{open:ts.filter(t=>!t.done).length,done:ts.filter(t=>t.done).length}}}
+function todoCounts(db){const g=get(db),ts=todos(db).filter(t=>!t.done);return [...g.people.map(p=>({id:p.id,name:p.name,open:ts.filter(t=>t.who===p.id).length})),{id:ALLE,name:'Gemeinsam',open:ts.filter(t=>t.who===ALLE).length}]}
+// Link zum Übernehmen (?go=todo&todo=…): Liste als JSON in Base64url, Einträge {t:Titel,w:Name oder 'gemeinsam',d:Datum,n:Notiz,p:1 für wichtig}
+function b64urlDecode(s){s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');if(!/^[A-Za-z0-9+/]*={0,2}$/.test(s))throw Error('Der Link ist beschädigt.');while(s.length%4)s+='=';
+ if(typeof Buffer!=='undefined')return Buffer.from(s,'base64').toString('utf8');const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function b64urlEncode(txt){const b64=typeof Buffer!=='undefined'?Buffer.from(txt,'utf8').toString('base64'):btoa(String.fromCharCode(...new TextEncoder().encode(txt)));return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function todoParse(param){if(!param||String(param).length>12000)throw Error('Der Link ist zu lang oder leer.');let arr;try{arr=JSON.parse(b64urlDecode(param))}catch(e){throw Error('Der Link ist beschädigt.')}
+ if(!Array.isArray(arr))throw Error('Der Link ist beschädigt.');
+ const out=[];for(const x of arr.slice(0,30)){if(!x||typeof x!=='object')continue;const title=clean(x.t,140);if(!title)continue;
+  out.push({title,whoName:clean(x.w,40),due:isDay(x.d)?x.d:'',note:note(x.n,600),prio:x.p?'hoch':'normal'})}
+ if(!out.length)throw Error('Im Link steht keine Aufgabe.');return out}
+function todoLinkParam(items){return b64urlEncode(JSON.stringify(list(items).map(x=>{const o={t:x.title||x.t};const w=x.whoName||x.w;if(w)o.w=w;if(x.due||x.d)o.d=x.due||x.d;if(x.note||x.n)o.n=x.note||x.n;if(x.prio==='hoch'||x.p)o.p=1;return o})))}
+function todoWhoByName(db,name){const n=clean(name,40).toLowerCase();if(!n||n==='gemeinsam'||n==='alle'||n==='beide')return ALLE;const p=get(db).people.find(x=>x.name.toLowerCase()===n);return p?p.id:ALLE}
+// Übernimmt Einträge aus dem Link; gleiche offene Titel werden übersprungen
+function todoImport(db,items,{from}={},now){const added=[],skipped=[];const openTitles=new Set(todos(db).filter(t=>!t.done).map(t=>t.title.toLowerCase()));
+ for(const x of list(items)){const title=clean(x.title,140);if(!title)continue;if(openTitles.has(title.toLowerCase())){skipped.push(title);continue}
+  added.push(todoAdd(db,{title,who:todoWhoByName(db,x.whoName),due:x.due,note:x.note,prio:x.prio,from},now));openTitles.add(title.toLowerCase())}
+ return {added,skipped}}
+
+const api={ID,ALLE,STATUS,PRIO,NEXT,MONTHS,get,ensure,setPeople,personName,addProject,updateProject,removeProject,progress,addTask,updateTask,cycleStatus,removeTask,urgency,timeline,reminders,load,TEMPLATES,templates,roleLetters,applyTemplate,saveTemplate,removeTemplate,duplicateProject,shiftTasks,ics,addDays,diffDays,isDay,TODO_ID,todos,todoEnsure,todoAdd,todoUpdate,todoToggle,todoRemove,todoClearDone,todoList,todoCounts,todoParse,todoLinkParam,todoWhoByName,todoImport};
 if(typeof module!=='undefined')module.exports=api;
 root.CncVorhaben=api;
 })(typeof window!=='undefined'?window:globalThis);

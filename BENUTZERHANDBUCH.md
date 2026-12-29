@@ -32,6 +32,7 @@ Ein Zeitstrahl für alles, was ansteht: jede Aufgabe hat eine Person oder gehör
 7. „Erinnerung im Handy“ lädt eine Kalenderdatei. Öffnen und hinzufügen: jede Aufgabe meldet sich um 9 Uhr so viele Tage vor der Frist, wie bei ihr eingestellt ist. Nach Änderungen die Datei neu laden.
 8. Verzögert sich etwas, zum Beispiel die Werkstatt: beim Vorhaben „Fristen verschieben“. Alle offenen Aufgaben ab einem Datum rücken um gleich viele Tage, auf Wunsch nur ein Bereich.
 9. Für das nächste Projekt: beim Vorhaben „Als Vorlage speichern“ oder „Kopieren mit neuem Start“. Alle Fristen rücken mit.
+10. Für die Technik gibt es die Vorlage Server & Werkstatt-Technik: Stufe 1 ESP32 (schon erledigt), Stufe 2 Raspberry Pi mit Einkaufsliste ab der Eintragung der Firma, Stufe 3 stärkerer Server und CNC-Anbindung auf Abruf ohne Datum.
 
 **Hinweis:** Ein Link wie …/?go=vorhaben&vorlage=aufbau-rohling&a=Name&b=Name öffnet den Aufbauplan mit euren Namen schon eingetragen (a = Termine und Gespräche, b = Technik). Nur einer legt den Plan an, sonst steht er doppelt drin. Alles wird mit der Sicherung und im Team-Abgleich gespeichert. Wer nur Lesezugriff hat, sieht den Zeitstrahl, kann aber nichts ändern.
 
@@ -928,6 +929,21 @@ Ein PDF mit den wichtigsten Zahlen der Firma zum Weitergeben an den Steuerberate
 *Der Knopf oben rechts in der Karte*
 
 **Hinweis:** Das PDF besteht aus deinen Eingaben und Planwerten. Es ist keine Buchhaltung und keine Steuerberatung. Der Steuerberater prüft die Werte.
+
+## To-do-Liste: kurze Aufgaben ohne Zeitplan
+
+**Weg:** Start → To-do-Liste
+
+Für einmalige Aufgaben, die keinen Zeitstrahl brauchen: schnell notiert, für dich, für die anderen oder gemeinsam, mit oder ohne Datum. Größere Vorhaben mit Fristen bleiben unter Aufgaben & Plan.
+
+1. Auf der Startseite die Kachel To-do-Liste antippen oder unter Aufgaben & Plan oben auf To-do-Liste.
+2. Oben eintippen, was zu tun ist, wählen für wen und Hinzufügen tippen. Mit Datum, Notiz oder Wichtigkeit öffnet das ausführliche Fenster.
+3. Den Kreis vor einem Eintrag antippen, dann ist er erledigt. Nochmal antippen macht ihn wieder offen.
+4. Mit den Knöpfen über der Liste nur die eigenen und die gemeinsamen Einträge zeigen, nur die einer anderen Person oder alle.
+5. Erledigte zeigen blendet die fertigen Einträge ein, dort lassen sie sich auch löschen.
+6. Schickt dir jemand einen Link mit Aufgaben (zum Beispiel Claude), öffnet Rohling ein Fenster mit allen Vorschlägen. Haken weg bei allem, was du nicht willst, dann Übernehmen.
+
+**Hinweis:** Die Namen sind dieselben wie bei Aufgaben & Plan. Offene To-dos stehen auch auf der Startseite. Die Liste läuft mit der Sicherung und dem Team-Abgleich mit.
 
 ## Rundgang: Schritt für Schritt durch die App
 
