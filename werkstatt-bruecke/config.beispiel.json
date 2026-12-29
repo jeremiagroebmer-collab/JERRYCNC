@@ -4,32 +4,14 @@
   "bild_sekunden_leerlauf": 600,
   "port": 8787,
   "supabase": {
-    "url": "https://DEIN-PROJEKT.supabase.co",
-    "key": "PUBLISHABLE-KEY-AUS-ROHLING",
-    "email": "werkstatt@eure-firma.example",
-    "passwort": "PASSWORT-DES-BRUECKEN-KONTOS"
+    "url": "https://hhtarwvodqiszfmlrtiu.supabase.co",
+    "key": "sb_publishable_v7kFAJdFTvh2n7SiSEcRUQ_FxslVP87",
+    "email": "",
+    "passwort": ""
   },
   "geraete": [
-    {
-      "nummer": "MA-00001",
-      "name": "Bambu Lab P1S",
-      "typ": "bambu",
-      "ip": "192.168.1.50",
-      "seriennummer": "01P00A000000000",
-      "zugangscode": "12345678",
-      "kamera": true
-    },
-    {
-      "nummer": "MA-00002",
-      "name": "Snapmaker U1",
-      "typ": "moonraker",
-      "ip": "192.168.1.51"
-    },
-    {
-      "nummer": "MA-00006",
-      "name": "Fräse mit Kamera",
-      "typ": "kamera",
-      "rtsp": "rtsp://BENUTZER:PASSWORT@192.168.1.60:554/stream2"
-    }
+    { "nummer": "MA-?????", "name": "Bambu Lab P1S 1", "typ": "bambu", "ip": "192.168.?.?", "seriennummer": "?", "zugangscode": "?", "kamera": true },
+    { "nummer": "MA-?????", "name": "Bambu Lab P1S 2", "typ": "bambu", "ip": "192.168.?.?", "seriennummer": "?", "zugangscode": "?", "kamera": true },
+    { "nummer": "MA-?????", "name": "Snapmaker U1", "typ": "moonraker", "ip": "192.168.?.?" }
   ]
 }

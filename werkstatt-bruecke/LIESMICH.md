@@ -1,6 +1,8 @@
 # Werkstatt-Brücke
 
 > **Testphase mit dem ESP32 statt Raspberry Pi:** siehe Ordner `esp32` und die Anleitung mit Knopf zum Aufspielen: https://jeremiagroebmer-collab.github.io/JERRYCNC/werkstatt-bruecke/esp32/installieren/ – gleiche Daten an Rohling, später ohne Aufwand auf den Pi umsteigen.
+>
+> **Noch kein ESP32 da?** Test am Windows-PC mit Doppelklick auf `start-windows.bat` und `pruefen-windows.bat`: https://jeremiagroebmer-collab.github.io/JERRYCNC/werkstatt-bruecke/esp32/installieren/pc.html
 
 Ein kleines Programm für einen Raspberry Pi oder einen alten PC in der Werkstatt. Es liest
 
@@ -100,7 +102,8 @@ nano config.json
 
 - `nummer`: die **Maschinennummer aus Rohling** (steht auf dem QR-Etikett und oben auf der Maschinenseite, z. B. `MA-00001`). Nur so erscheint der Status an der richtigen Maschine.
 - `typ`: `bambu`, `moonraker` oder `kamera`.
-- Den Block `"supabase"` erst einmal **ganz löschen**. Dann läuft nur die Werkstatt-Seite. Die Verbindung zu Rohling kommt in Schritt 7.
+- Alle Fragezeichen durch die echten Werte ersetzen. Sonst meldet die Prüfung „noch nicht ausgefüllt“.
+- Im Block `"supabase"` **E-Mail und Passwort erst leer lassen**. Dann läuft nur die Werkstatt-Seite. Die Verbindung zu Rohling kommt in Schritt 7.
 - Speichern mit `Strg+O`, Enter, beenden mit `Strg+X`.
 
 Die Datei `config.json` enthält Zugangscodes und Passwörter. Sie bleibt auf dem Pi und kommt nie ins Repository (steht in `.gitignore`).
@@ -135,7 +138,7 @@ Damit der Status in Rohling an der Maschine erscheint:
 1. **Datenbank einmal erweitern:** die Datei `supabase/werkstatt.sql` im Supabase-SQL-Editor ausführen (nach `team.sql`). Mehrfaches Ausführen schadet nicht.
 2. **Eigenes Konto für die Brücke:** in Rohling ein neues Teammitglied einladen, z. B. „Werkstatt-Brücke“, mit einer eigenen E-Mail-Adresse und Berechtigung **Mitarbeiter** (nicht „Nur lesen“). Mit dem Einladungscode registrieren.
 3. In `config.json` den Block `"supabase"` ausfüllen:
-   - `url` und `key`: dieselbe Supabase-Adresse und derselbe öffentliche Schlüssel (Publishable/Anon Key), die Rohling benutzt (Supabase-Dashboard → *Project Settings → API*).
+   - `url` und `key` stehen schon drin: dieselbe Adresse und derselbe öffentliche Schlüssel, die auch die Rohling-Seite benutzt.
    - `email` und `passwort`: das Konto aus Punkt 2.
 4. `node bruecke.js --pruefen`, dann `sudo systemctl restart werkstatt-bruecke`.
 5. In Rohling die Maschine öffnen: „Live aus der Werkstatt“ zeigt Status, Fortschritt und fertig ca., „Kamerabild ansehen“ das letzte Bild.

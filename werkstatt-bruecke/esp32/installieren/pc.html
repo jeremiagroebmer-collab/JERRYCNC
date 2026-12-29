@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Drucker-Überwachung am Windows-PC testen · Rohling</title>
+<link rel="icon" href="../../../icons/icon-192.png">
+<link rel="stylesheet" href="anleitung.css?v=1">
+</head>
+<body data-speicher="rohling-pc-anleitung">
+<header><div class="wrap"><img src="../../../icons/icon-192.png" alt=""><div><b>Rohling · Werkstatt-Brücke</b><span>Test am Windows-PC, solange noch kein ESP32 da ist</span></div></div></header>
+<main class="wrap">
+
+<h1>Heute schon testen: am Windows-PC</h1>
+<p class="lead">Solange der ESP32 noch nicht da ist, läuft dieselbe Brücke als kleines Programm auf deinem PC. Sie liest die Drucker im Netz und meldet sie an Rohling. In Rohling sieht es genauso aus wie später mit dem ESP32.</p>
+<div class="box"><b>Gut zu wissen:</b> Du kannst am PC ganz normal weiterarbeiten, auch mit CAD. Die Brücke braucht kaum Leistung und liest nur, sie steuert keinen Druck. Sie läuft, solange ihr Fenster offen ist. Schläft der PC, macht sie Pause und verbindet sich danach von selbst wieder. Nach dem Ausschalten startest du sie mit einem Doppelklick neu (oder richtest den Autostart in Schritt 8 ein). Rechne mit etwa 30 Minuten.</div>
+
+<ul class="toc">
+<li><a href="#brauchst"><span>1</span>Was du brauchst</a></li>
+<li><a href="#node"><span>2</span>Node.js installieren</a></li>
+<li><a href="#laden"><span>3</span>Programm herunterladen</a></li>
+<li><a href="#eintragen"><span>4</span>Drucker eintragen</a></li>
+<li><a href="#pruefen"><span>5</span>Prüfen</a></li>
+<li><a href="#starten"><span>6</span>Starten</a></li>
+<li><a href="#rohling"><span>7</span>Mit Rohling verbinden</a></li>
+<li><a href="#autostart"><span>8</span>Autostart (freiwillig)</a></li>
+<li><a href="#esp32"><span>9</span>Wenn der ESP32 da ist</a></li>
+<li><a href="#hilfe"><span>10</span>Wenn etwas nicht geht</a></li>
+</ul>
+
+<section class="step" id="brauchst">
+<h2><span class="nr">1</span>Was du brauchst</h2>
+<ul class="check">
+<li><label><input type="checkbox" id="p-pc"><span><b>Windows-PC im selben Netz wie die Drucker</b><small>WLAN oder Kabel am selben Router, nicht im Gäste-WLAN.</small></span></label></li>
+<li><label><input type="checkbox" id="p-daten"><span><b>Daten der Drucker</b><small>P1S (bei beiden): IP-Adresse und Zugangscode unter <b>Einstellungen → WLAN</b>, Seriennummer unter <b>Einstellungen → Gerät</b>. Snapmaker U1: nur die IP-Adresse.</small></span></label></li>
+<li><label><input type="checkbox" id="p-nummern"><span><b>Maschinennummern aus Rohling</b><small>Oben auf jeder Maschinenseite und auf dem QR-Etikett, z. B. <code>MA-00001</code>. Fehlt ein Drucker in Rohling, zuerst unter <b>Maschinen</b> anlegen.</small></span></label></li>
+</ul>
+<p>Die Datenbank für die Anzeige in Rohling ist schon vorbereitet. Das Brücken-Konto brauchst du erst in Schritt 7.</p>
+</section>
+
+<section class="step" id="node">
+<h2><span class="nr">2</span>Node.js installieren</h2>
+<p class="dauer">ca. 5 Minuten, nur einmal</p>
+<ul class="check">
+<li><label><input type="checkbox" id="p-node"><span><b>Node.js von nodejs.org laden</b><small>Auf <b>nodejs.org</b> die Version mit „<b>LTS</b>“ herunterladen und installieren. Alle Einstellungen so lassen. Den Haken für „Tools for Native Modules“ brauchst du nicht.</small></span></label></li>
+</ul>
+</section>
+
+<section class="step" id="laden">
+<h2><span class="nr">3</span>Programm herunterladen</h2>
+<p class="dauer">ca. 2 Minuten</p>
+<ul class="check">
+<li><label><input type="checkbox" id="p-zip"><span><b>ZIP herunterladen</b><small><a href="https://github.com/jeremiagroebmer-collab/JERRYCNC/archive/refs/heads/main.zip">Rohling als ZIP herunterladen</a> (ca. 15 MB).</small></span></label></li>
+<li><label><input type="checkbox" id="p-entpacken"><span><b>Entpacken und den Ordner ablegen</b><small>Rechtsklick auf die ZIP-Datei, <b>Alle extrahieren</b>. Darin liegt der Ordner <code>werkstatt-bruecke</code>. Kopiere ihn an einen festen Ort, z. B. nach <b>Dokumente</b>. Den Rest brauchst du nicht.</small></span></label></li>
+</ul>
+</section>
+
+<section class="step" id="eintragen">
+<h2><span class="nr">4</span>Drucker eintragen</h2>
+<p class="dauer">ca. 10 Minuten</p>
+<ul class="check">
+<li><label><input type="checkbox" id="p-start1"><span><b>Doppelklick auf <code>start-windows.bat</code></b><small>Beim ersten Mal richtet sie sich kurz ein und öffnet die Datei <code>config.json</code> im Editor. Warnt Windows mit „Der Computer wurde durch Windows geschützt“: auf <b>Weitere Informationen</b>, dann <b>Trotzdem ausführen</b>.</small></span></label></li>
+<li><label><input type="checkbox" id="p-fragezeichen"><span><b>Alle Fragezeichen ersetzen</b><small>Pro Drucker eine Zeile. <code>nummer</code> = Maschinennummer aus Rohling, <code>ip</code>, <code>seriennummer</code> und <code>zugangscode</code> vom Display. Die Anführungszeichen stehen lassen, z. B. <code>"ip": "192.168.1.50"</code>.</small></span></label></li>
+<li><label><input type="checkbox" id="p-speichern"><span><b>Speichern und schließen</b><small><kbd>Strg</kbd>+<kbd>S</kbd>, Editor schließen, das schwarze Fenster mit einer Taste schließen.</small></span></label></li>
+</ul>
+<div class="box"><b>E-Mail und Passwort bleiben vorerst leer.</b> Dann zeigt die Brücke die Drucker erst nur auf deinem PC an. Die Zugangscodes bleiben in dieser Datei auf deinem PC. Bitte nie in einen Chat schreiben.</div>
+</section>
+
+<section class="step" id="pruefen">
+<h2><span class="nr">5</span>Prüfen</h2>
+<p class="dauer">ca. 1 Minute</p>
+<ul class="check">
+<li><label><input type="checkbox" id="p-pruefen"><span><b>Doppelklick auf <code>pruefen-windows.bat</code></b><small>Für jeden Drucker steht <b>OK</b> oder <b>FEHLT</b> mit dem Grund. Am Ende „Alles bereit“. Steht noch „noch nicht ausgefüllt“, fehlt ein Wert in <code>config.json</code>.</small></span></label></li>
+<li><label><input type="checkbox" id="p-ergebnis"><span><b>Ergebnis an Claude schicken</b><small>Ein Foto oder Text vom Fenster. Zugangscodes vorher schwärzen.</small></span></label></li>
+</ul>
+</section>
+
+<section class="step" id="starten">
+<h2><span class="nr">6</span>Starten</h2>
+<ul class="check">
+<li><label><input type="checkbox" id="p-start2"><span><b>Doppelklick auf <code>start-windows.bat</code></b><small>Das Fenster offen lassen, Minimieren reicht. Zum Beenden das Fenster schließen.</small></span></label></li>
+<li><label><input type="checkbox" id="p-seite"><span><b>Werkstatt-Seite ansehen</b><small>Im Browser <code>http://localhost:8787</code> öffnen. Dort stehen alle Drucker mit Zustand, Fortschritt und Kamerabild der P1S.</small></span></label></li>
+<li><label><input type="checkbox" id="p-firewall"><span><b>Frage der Windows-Firewall</b><small><b>Abbrechen</b> reicht, wenn du die Seite nur am PC ansiehst. <b>Zugriff zulassen</b> (nur privates Netz), wenn du sie auch am Handy öffnen willst, dann mit der IP-Adresse des PCs statt localhost.</small></span></label></li>
+</ul>
+</section>
+
+<section class="step" id="rohling">
+<h2><span class="nr">7</span>Mit Rohling verbinden</h2>
+<p class="dauer">ca. 10 Minuten</p>
+<ul class="check">
+<li><label><input type="checkbox" id="p-konto"><span><b>Brücken-Konto anlegen</b><small>In Rohling ein neues Teammitglied einladen, z. B. „Werkstatt-Brücke“, mit eigener E-Mail-Adresse und Berechtigung <b>Mitarbeiter</b>. Mit dem Einladungscode registrieren. Nicht dein eigenes Konto nehmen. Dasselbe Konto nutzt später auch der ESP32.</small></span></label></li>
+<li><label><input type="checkbox" id="p-eintragen"><span><b>E-Mail und Passwort eintragen</b><small>In <code>config.json</code> bei <code>"email"</code> und <code>"passwort"</code>. Adresse und Schlüssel von Rohling stehen schon drin. Speichern.</small></span></label></li>
+<li><label><input type="checkbox" id="p-neu"><span><b>Neu starten und in Rohling nachsehen</b><small>Fenster schließen, <code>pruefen-windows.bat</code> (jetzt mit „Rohling: OK“), dann <code>start-windows.bat</code>. In Rohling die Maschine öffnen: „Live aus der Werkstatt“ zeigt den Zustand.</small></span></label></li>
+</ul>
+</section>
+
+<section class="step" id="autostart">
+<h2><span class="nr">8</span>Autostart (freiwillig)</h2>
+<p>Damit die Brücke nach dem Einschalten des PCs von selbst startet:</p>
+<ul class="check">
+<li><label><input type="checkbox" id="p-auto"><span><b>Verknüpfung in den Autostart legen</b><small><kbd>Windows</kbd>+<kbd>R</kbd>, <code>shell:startup</code> eintippen, Enter. Es öffnet sich ein Ordner. Die Datei <code>start-windows.bat</code> mit der <b>rechten</b> Maustaste hineinziehen und <b>Verknüpfungen hier erstellen</b> wählen.</small></span></label></li>
+</ul>
+<p>Ausschalten: die Verknüpfung in diesem Ordner wieder löschen.</p>
+</section>
+
+<section class="step" id="esp32">
+<h2><span class="nr">9</span>Wenn der ESP32 da ist</h2>
+<ul class="check">
+<li><label><input type="checkbox" id="p-stop"><span><b>Brücke am PC beenden</b><small>Fenster schließen und die Autostart-Verknüpfung löschen, falls angelegt. Sonst melden PC und ESP32 dieselben Drucker und die Anzeige springt hin und her.</small></span></label></li>
+<li><label><input type="checkbox" id="p-esp"><span><b>ESP32 einrichten</b><small>Mit der <a href="./">ESP32-Anleitung</a>. Dieselben Maschinennummern und dasselbe Brücken-Konto verwenden. Rohling merkt den Wechsel nicht.</small></span></label></li>
+</ul>
+</section>
+
+<section class="step" id="hilfe">
+<h2><span class="nr">10</span>Wenn etwas nicht geht</h2>
+<div class="scroll"><table class="tabelle">
+<tr><th>Was du siehst</th><th>Was du tun kannst</th></tr>
+<tr><td>„Node.js fehlt“</td><td>Node.js installieren (Schritt 2), danach den PC einmal neu starten.</td></tr>
+<tr><td>„noch nicht ausgefüllt“</td><td>In <code>config.json</code> steht noch ein Fragezeichen. Ersetzen und speichern.</td></tr>
+<tr><td>„Konfiguration nicht lesbar“</td><td>In <code>config.json</code> fehlt ein Komma oder ein Anführungszeichen. Mit der Zeile im Beispiel vergleichen. Notfalls <code>config.json</code> löschen, dann legt <code>start-windows.bat</code> sie neu an.</td></tr>
+<tr><td>„nicht erreichbar“ oder „keine Antwort“</td><td>Drucker an? IP am Display noch einmal ablesen. PC im selben Netz, nicht im Gäste-WLAN?</td></tr>
+<tr><td>„Zugangscode falsch oder LAN-Zugriff aus“</td><td>Code genau abschreiben, er kann sich ändern. Hilft das nicht: am Drucker unter <b>Einstellungen → WLAN</b> den <b>LAN-Only-Modus</b> einschalten. Dann geht die Bambu-Handy-App unterwegs nicht mehr, Bambu Studio im selben Netz schon. Gib Claude vorher Bescheid.</td></tr>
+<tr><td>„Kamera antwortet nicht (Port 6000)“</td><td>Am P1S <b>LAN-Liveview</b> einschalten, falls es den Schalter gibt. Der Status geht auch ohne Bild.</td></tr>
+<tr><td>„Anmeldung bei Rohling fehlgeschlagen“</td><td>E-Mail und Passwort des Brücken-Kontos prüfen. Wurde die Einladung angenommen?</td></tr>
+<tr><td>In Rohling steht „Keine Meldung“</td><td>Läuft das Fenster? Hat der PC Internet? Sind E-Mail und Passwort eingetragen?</td></tr>
+</table></div>
+</section>
+
+<footer><button type="button" id="hakerlLoeschen" class="linkbtn">Alle Hakerl zurücksetzen</button> · <a href="./">Zur ESP32-Anleitung</a></footer>
+</main>
+<div class="fortschritt"><div class="wrap"><span id="fortschrittText">0 erledigt</span><div class="bar"><i id="fortschrittBar"></i></div></div></div>
+<script src="anleitung.js?v=2"></script>
+</body>
+</html>

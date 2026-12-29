@@ -1,6 +1,6 @@
 // Hakerl der Anleitung auf diesem Gerät merken und den Fortschritt unten anzeigen.
 (function(){
-  var KEY = 'rohling-esp32-anleitung';
+  var KEY = (document.body && document.body.getAttribute('data-speicher')) || 'rohling-esp32-anleitung';
   var boxes = Array.prototype.slice.call(document.querySelectorAll('.check input[type=checkbox]'));
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { saved = {}; }

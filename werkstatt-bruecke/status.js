@@ -104,12 +104,14 @@ function checkConfig(c){
   list.forEach((g, i) => {
     const wo = 'Gerät ' + (i + 1) + (g && g.name ? ' (' + g.name + ')' : '');
     if(!g || !g.nummer) errs.push(wo + ': „nummer“ fehlt (Maschinennummer aus Rohling, z. B. MA-00001).');
-    else if(seen.has(g.nummer)) errs.push(wo + ': Nummer ' + g.nummer + ' kommt doppelt vor.');
+    else if(seen.has(g.nummer) && !String(g.nummer).includes('?')) errs.push(wo + ': Nummer ' + g.nummer + ' kommt doppelt vor.');
     else seen.add(g.nummer);
     if(!g || !['bambu', 'moonraker', 'kamera'].includes(g.typ)) errs.push(wo + ': „typ“ muss bambu, moonraker oder kamera sein.');
     if(g && (g.typ === 'bambu' || g.typ === 'moonraker') && !g.ip) errs.push(wo + ': „ip“ fehlt.');
     if(g && g.typ === 'bambu' && (!g.seriennummer || !g.zugangscode)) errs.push(wo + ': „seriennummer“ und „zugangscode“ (LAN-Zugangscode vom Druckerdisplay) fehlen.');
     if(g && g.typ === 'kamera' && !g.kamera_url && !g.rtsp) errs.push(wo + ': „kamera_url“ (Standbild-Adresse) oder „rtsp“ fehlt.');
+    const offen = g ? ['nummer', 'ip', 'seriennummer', 'zugangscode', 'rtsp', 'kamera_url'].filter(k => typeof g[k] === 'string' && g[k].includes('?')) : [];
+    if(offen.length) errs.push(wo + ': noch nicht ausgefüllt (' + offen.join(', ') + '). Die Fragezeichen durch die echten Werte ersetzen.');
   });
   if(c.supabase && c.supabase.email && (!c.supabase.url || !c.supabase.key || !c.supabase.passwort)) errs.push('supabase: url, key, email und passwort gehören zusammen.');
   return errs;

@@ -21,7 +21,12 @@ const jpg=Buffer.concat([Buffer.from([0xFF,0xD8,0xFF,0xE0]),Buffer.alloc(500,1),
 assert.equal(S.bambuCameraFrame(all.subarray(0,200)).jpeg,null);const f=S.bambuCameraFrame(all);assert.ok(f.jpeg.equals(jpg));assert.equal(f.rest.toString(),'rest');
 const bad=Buffer.from(all);bad[16]=0;assert.equal(S.bambuCameraFrame(bad).kaputt,true);
 // Konfiguration: verständliche Fehler
-assert.deepEqual(S.checkConfig(JSON.parse(fs.readFileSync(path.join(root,'werkstatt-bruecke','config.beispiel.json'),'utf8'))),[]);
+{const beispiel=JSON.parse(fs.readFileSync(path.join(root,'werkstatt-bruecke','config.beispiel.json'),'utf8'));
+ const e=S.checkConfig(beispiel);assert.equal(e.length,beispiel.geraete.length,'jedes Beispielgerät meldet „noch nicht ausgefüllt“');assert.ok(e.every(x=>/noch nicht ausgefüllt/.test(x)));
+ assert.equal(beispiel.supabase.email,'','Beispiel meldet ohne Konto nur lokal');
+ const voll=JSON.parse(JSON.stringify(beispiel));voll.geraete.forEach((g,i)=>{g.nummer='MA-0000'+(i+1);g.ip='192.168.1.'+(50+i);if(g.typ==='bambu'){g.seriennummer='01P00A000000000';g.zugangscode='12345678'}});
+ assert.deepEqual(S.checkConfig(voll),[],'ausgefüllt ohne Fehler');
+ for(const f of ['start-windows.bat','pruefen-windows.bat']){const b=fs.readFileSync(path.join(root,'werkstatt-bruecke',f),'utf8');assert.ok(/\r\n/.test(b)&&!/[^\r]\n/.test(b),f+' mit Windows-Zeilenenden');assert.match(b,/cd \/d "%~dp0"/)}}
 assert.ok(S.checkConfig({geraete:[{nummer:'A',typ:'bambu',ip:'1'},{nummer:'A',typ:'drucker'}]}).join('|').match(/zugangscode.*doppelt.*typ/s));
 // Geheimnisse bleiben aus dem Repository
 assert.match(fs.readFileSync(path.join(root,'werkstatt-bruecke','.gitignore'),'utf8'),/^config\.json$/m);
