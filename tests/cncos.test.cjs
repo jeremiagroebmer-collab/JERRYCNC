@@ -33,6 +33,23 @@ a.getDB().orders[0].title='<img src=x onerror=alert(1)>';assert.ok(!a.searchEver
 a.setDB({});for(const render of [a.dashboard,a.ordersPage,a.analyticsPage,a.dataPage,a.productionSchedule])assert.equal(typeof render(),'string');
 for(const k of a.keys){a.setDB({[k]:[{id:'record',title:'Example',number:'EX-1'}]});assert.equal(typeof a.recordPage(k,'record'),'string');if(k!=='orders')assert.equal(typeof a.modulePage(k),'string')}
 for(const area of ['production','resources','office'])assert.equal(typeof a.areaPage(area),'string');
+// Die Auftragsfilter behalten ihre Anzahl und ihren gewählten Zustand auch mit langen Listen.
+a.setDB({orders:[{id:'open',number:'A1',status:'Anfrage'},{id:'closed',number:'A2',status:'Bezahlt'}]});
+const shortcuts=a.ordersPage().match(/<div class="filter-chips order-shortcuts"[^>]*>[\s\S]*?<\/div>/)[0];
+assert.equal((shortcuts.match(/data-order-shortcut=/g)||[]).length,8);
+assert.match(shortcuts,/data-order-shortcut="all"[^>]*aria-pressed="false">Alle <span>2<\/span>/);
+assert.match(shortcuts,/data-order-shortcut="open"[^>]*aria-pressed="true">Offen <span>1<\/span>/);
+assert.match(shortcuts,/data-order-shortcut="closed"[^>]*>Abgeschlossen <span>1<\/span>/);
+// Das Lager bietet einen Wortumbruch, ohne die gespeicherte Kategorie zu verändern.
+assert.match(a.areaPage('resources'),/data-stock-area="cutting"[\s\S]*?Bearbeitungs&shy;werkzeuge/);
+assert.equal(sandbox.CncStock.groups.cutting,'Bearbeitungswerkzeuge');
+// Die Kennzeichen der Skizze werden den Eingabefeldern einmal hinzugefügt.
+const dimensions=require('../werkzeugskizze.js').draw({toolKind:'Lollipopfräser'},'lolli').rows;
+for(const [key,abbr] of [['neckDiameter','d3'],['neckLength','l3']]){
+ const label=a.defs.tools.fields.find(field=>field[0]===key)[1];
+ assert.equal(dimensions.find(row=>row.key===key).abbr,abbr);
+ assert.ok(!label.includes(abbr),label);
+}
 // Transactional actions: partial receipts and repeated plan creation.
 a.testActions();a.setDB({materials:[{id:'mat',title:'Stock',qty:2}],purchasing:[{id:'po',title:'Buy',materialId:'mat',qty:10,order:'O-1',status:'Bestellt'}]});
 a.receivePurchase('po');sandbox.actionSubmit({elements:{qty:{value:'4'}}});assert.equal(a.getDB().materials[0].qty,6);assert.equal(a.getDB().purchasing[0].receivedQty,4);assert.equal(a.getDB().purchasing[0].status,'Teilgeliefert');
