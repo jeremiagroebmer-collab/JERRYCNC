@@ -19,7 +19,19 @@ assert.equal(q.e.min,e.min);assert.equal(q.e.max,e.max);assert.equal(q.title,'Kl
 assert.match(q.info,/Datei: wuerfel\.stl/);assert.match(q.info,/Material: PETG, Farbe: Rot/);assert.match(q.info,/Stückzahl: 10/);assert.match(q.info,/ca\. \d+ g je Teil/);assert.match(q.info,/Richtpreis laut Sofortpreis/);
 const u=new URL(q.url,'https://x/kunden-demo/');
 assert.ok(u.pathname.endsWith('anfrage.html'));assert.equal(u.searchParams.get('leistung'),'print');assert.equal(u.searchParams.get('art'),'kleinserie');
-assert.equal(u.searchParams.get('teil'),q.title);assert.equal(u.searchParams.get('menge'),'10');assert.equal(u.searchParams.get('material'),'PETG');assert.equal(u.searchParams.get('info'),q.info);
+// Teilname, Geometrie und Farbe bleiben im lokalen Fragment. Die Anfrage berechnet den Richtpreis erneut.
+assert.deepEqual([...u.searchParams.keys()],['leistung','art']);
+const draft=P.readDraft(u.hash);assert.equal(draft.title,q.title);assert.equal(draft.est.quantity,10);
+assert.equal(draft.est.material,'PETG');assert.equal(draft.color,'rot');assert.deepEqual(draft.m,m);
+assert.equal(draft.est.totalGrams,36);assert.equal(draft.est.unitMin,2);assert.equal(draft.est.unitMax,3.90);
+assert.deepEqual(Q.tiers(m,17,'PETG',P).map(x=>x.quantity),[1,10,17,25,100]);
+assert.deepEqual(Q.tiers(m,10,'PETG',P).map(x=>x.quantity),[1,10,25,100]);
+for(const qty of ['',0,1.3,1001,'falsch'])assert.throws(()=>Q.quote('prototyp',{qty},m,'Teil.stl',P),/Stückzahl/);
+assert.equal(P.readDraft('#druck=abc'),null);
+assert.throws(()=>Q.quote('prototyp',{}, {size:[301,10,10],volumeMm3:1200},'Teil.stl',P),/300 mm/);
+const line=P.printLine(m,10,'PETG','rot');
+assert.equal(P.readLine(line+'\nText',10,'PETG').description,'Text');
+for(const [l,n,mat] of [[line,11,'PETG'],[line,10,'PLA'],[line.replace('20–39','0–1'),10,'PETG'],[line.replace('8000 mm³','100000 mm³'),10,'PETG']])assert.equal(P.readLine(l,n,mat),null);
 assert.equal(new URL(Q.quote('ersatzteil',{},m,'griff.stl',P).url,'https://x/').searchParams.get('art'),'einzelteil');
 assert.throws(()=>Q.quote('cnc',{},m,'x.stl',P),/keinen Sofortpreis/);
 // Mehr Stück kostet mehr, das einzelne weniger

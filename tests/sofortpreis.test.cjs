@@ -38,3 +38,19 @@ console.log('PASS: Sofortpreis (STL binär und ASCII, Volumen, Preisspanne, Warn
  assert.match(read('anfrage.html'),/id="stl-field"/);
  assert.match(read('demo.js'),/if\(priceRequested\)\{id\('quantity'\)\.value='';details\.open=true/);
 }
+
+// Lage, Ausrichtung, Öffnungen und unzulässige Eingaben prüfen.
+{
+ const v=P.parse(bin());
+ const shifted=v.map((c,i)=>c+[10000,-9000,14000][i%3]);
+ assert.ok(Math.abs(P.measure(shifted).volumeMm3-8000)<0.001);
+ const reversed=v.slice();
+ for(let i=0;i<reversed.length;i+=9)for(let k=0;k<3;k++)[reversed[i+k],reversed[i+3+k]]=[reversed[i+3+k],reversed[i+k]];
+ assert.deepEqual(P.measure(reversed),P.measure(v));
+ assert.throws(()=>P.measure(v.slice(9)),/offene|fehlerhafte/);
+ const mixed=v.slice();mixed.set(reversed.slice(0,9));assert.throws(()=>P.measure(mixed),/offene|fehlerhafte/);
+ const bad=v.slice();bad[0]=NaN;assert.throws(()=>P.measure(bad),/ungültige/);
+ for(const material of ['Nylon','Platte Alu','PETG-CF','ABS-Like Resin'])assert.throws(()=>P.estimate(mb,1,material),/persönlich/);
+ assert.equal(P.estimate(mb,'','').quantity,1);
+ assert.equal(P.estimate(mb,10,'PETG').totalGrams,36);
+}

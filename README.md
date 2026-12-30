@@ -18,9 +18,17 @@ Datensätze werden lokal im Browser gespeichert, Anhänge in IndexedDB. Sind die
 
 „Daten & Sicherung“ bietet JSON-Export, geprüften Import und einen Wiederherstellungspunkt vor dem Import. **JSON-Sicherungen enthalten Datensätze und Dateiverweise, keine CAD-, PDF- oder sonstigen Anhangdateien.** Diese müssen zusätzlich separat aufbewahrt werden.
 
-Die vorhandene Supabase-Anbindung unterstützt nach Einrichtung einen manuellen Abgleich mit Revisionsprüfung. Sie ist keine automatische Synchronisation und überträgt keine lokalen Anhangdateien. Die SQL-Dateien im Ordner `supabase` dokumentieren die vorhandene Serverstruktur. Der reine GitHub-Pages-Betrieb benötigt keinen Server; Cloud-Verbindungen müssen mit dem tatsächlich eingerichteten Projekt separat geprüft werden.
+Die Supabase-Anbindung prüft vor dem Schreiben die Version des gemeinsamen Datenstands. Bei aktivem Abgleich werden lokale Änderungen nach der Anmeldung im Hintergrund übertragen. Offene Übertragungen und Versionskonflikte bleiben beim Neuladen für das jeweilige Konto und den Betrieb vorgemerkt. Bei einem Konflikt beide Geräte sichern und in „Sicherung & Cloud“ die Stände vergleichen. Die Auswahl ersetzt einen ganzen Stand. Lokale Anhänge bleiben auf dem Gerät. Die SQL-Dateien im Ordner `supabase` dokumentieren die Serverstruktur.
+
+## Vom Sofortpreis zur Anfrage
+
+`kunden-demo/teil.html` liest geschlossene STL-Modelle im Browser und vergleicht Mengenpreise. Der Link ins Formular enthält die Messwerte und die Auswahl im URL-Fragment. Wer den Link kopiert, gibt auch diese Angaben weiter. Die STL-Datei bleibt auf dem Gerät. Das Formular rechnet nach Änderungen erneut und setzt bei fester Stückzahl eine Zeile mit der Kennung `STL/1` vor die Projektbeschreibung. Rohling prüft sie vor der Übernahme gegen Stückzahl, Material und Preisformel. Veraltete oder widersprüchliche Angaben bleiben zur manuellen Prüfung offen.
+
+Testlinks führen zum Demokonto. Eine echte Anfrage erfordert Zustimmung und eine ausdrückliche Übernahme im Betrieb. Der Angebotspreis und die Produktionsfreigabe bleiben getrennte Entscheidungen. Die Kostenannahmen stehen in `kunden-demo/sofortpreis.js`.
 
 ## Prüfung
+
+`node --test tests/*.test.cjs` prüft auch den Weg von der Preisschätzung zum Arbeitsplan und den Cloud-Abgleich mit zwei simulierten Geräten. Die Tests schreiben keine echten Kunden- oder Betriebsdaten. Der Abgleich mit der eingesetzten Supabase-Instanz ist separat zu prüfen.
 
 `node tests/cncos.test.cjs` prüft Kalkulation, fehlende Werte, Reservierungen, Materialverbrauch, Teil-Wareneingänge, doppelte Arbeitsgänge, Sicherungsvalidierung und das Rendern der Hauptansichten. Browserprüfungen ergänzen dies für mobile Darstellung, Dialoge, Timer und QR-Code.
 

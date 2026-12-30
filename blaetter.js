@@ -65,7 +65,7 @@ function render(m,options){
 }
 
 // Angebot kopieren: nur Kopf- und Kalkulationsfelder, nichts aus der Abwicklung.
-const DROP=['id','number','status','history','offerSnapshot','acceptedAt','productionReleased','reservations','documents','photo','photos','createdAt','updatedAt','workflowVersion','due','dueDate','deliveredAt','demo'];
+const DROP=['inquiryRef','inquiryRowId','inquiryEstimate','estimateInvalid','stlMaterialAuto','custStage','custNote','custSync','custSyncAt','custSyncFailed','custSyncMissing','id','number','status','history','offerSnapshot','acceptedAt','productionReleased','reservations','documents','photo','photos','createdAt','updatedAt','workflowVersion','due','dueDate','deliveredAt','demo'];
 function copyOrder(db,o,id,number){
  const c=JSON.parse(JSON.stringify(o));for(const k of DROP)delete c[k];
  c.id=id;c.number=number;c.status='Anfrage';c.title=String(o.title||'Auftrag')+' (Kopie)';

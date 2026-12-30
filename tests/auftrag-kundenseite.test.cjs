@@ -29,9 +29,9 @@ const html=require('./quelle.cjs')();const source=html.match(/<script>([\s\S]*?)
 const storage=new Map([['cncos_demo_cleanup_v1','1']]),elements=new Map();
 const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},querySelectorAll(){return []}});return elements.get(id)};
 class FD{constructor(e){this.e=e}get(k){return this.e[k]??null}*[Symbol.iterator](){yield* Object.entries(this.e)}}
-const sandbox={atob,TextDecoder,Uint8Array,FormData:FD,CncPack:require('../speicher.js'),CncAnfragen:A,CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncAuftragsart:require('../auftragsart.js'),CncBlaetter:require('../blaetter.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},scrollTo(){},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},window:{addEventListener(){},CncAnfragen:A},location:{hash:'',href:'https://example.com/'}};
+const sandbox={atob,TextDecoder,Uint8Array,FormData:FD,CncPack:require('../speicher.js'),CncAnfragen:A,CncPreis:require('../kunden-demo/sofortpreis.js'),CncDruckgruppen:require('../druckgruppen.js'),CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncAuftragsart:require('../auftragsart.js'),CncBlaetter:require('../blaetter.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},scrollTo(){},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},window:{addEventListener(){},CncAnfragen:A},location:{hash:'',href:'https://example.com/'}};
 vm.createContext(sandbox);
-const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.t={orderCopy,jobLearn,quickOfferCard,quoteCalc,quickOrderBase,inquiryDialog,custStageTick,custCard,localDay,setDB(d){db=Object.assign(Object.fromEntries(keys.map(k=>[k,d[k]||[]])),d._disciplines?{_disciplines:d._disciplines}:{})},getDB(){return db},setCloud(c,u){cloudClient=c;cloudUser=u;cloudRole=u?"admin":null},quiet(){render=()=>{};toast=m=>{globalThis.lastToast=m};openAction=(title,html,submit)=>{globalThis.submit=submit;globalThis.html=html}}};})();`;
+const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.t={inquiryFromRow,parseInquiry,inquiryMatch,checkStlQuantity,gramsQty,orderCopy,jobLearn,quickOfferCard,quoteCalc,quickOrderBase,inquiryDialog,custStageTick,custCard,localDay,setDB(d){db=Object.assign(Object.fromEntries(keys.map(k=>[k,d[k]||[]])),d._disciplines?{_disciplines:d._disciplines}:{})},getDB(){return db},setCloud(c,u){cloudClient=c;cloudUser=u;cloudRole=u?"admin":null},quiet(){render=()=>{};toast=m=>{globalThis.lastToast=m};openAction=(title,html,submit)=>{globalThis.submit=submit;globalThis.html=html}}};})();`;
 vm.runInContext(boot,sandbox);const t=sandbox.t;t.quiet();
 const today=t.localDay(),past='2020-01-01',eq=(a,b,m)=>assert.equal(JSON.stringify(a),JSON.stringify(b),m);
 
@@ -70,6 +70,37 @@ const today=t.localDay(),past='2020-01-01',eq=(a,b,m)=>assert.equal(JSON.stringi
  eq(t.getDB().planning.filter(x=>x.orderId===o.id).map(x=>x.title),['CAM-Programmierung','Zuschnitt','Fräsen','Prüfen','Verpacken','Versand'],'CNC-Anfrage bekommt den groben Plan');
  assert.equal(t.getDB().customers[0].phone,'0471','fehlende Telefonnummer ergänzt');assert.equal(t.getDB().customers.length,1);
  let got=null;t.inquiryDialog({...q,title:'Anderer Titel'},o2=>{got=o2});assert.equal(got,o);assert.match(sandbox.lastToast,/schon als CNC-/);}
+// Druckanfrage mit Messwerten, Farbzuordnung und freiwilliger Zeitübernahme.
+{const P=sandbox.CncPreis, m={size:[20,20,20],volumeMm3:8000};
+ const line=P.printLine(m,10,'PETG','rot');
+ const row={reference:'WEB-TEST1234',id:'r1',part:'Testteil',quantity:10,service:'print',description:line+'\nFür einen Halter',material:'PETG'};
+ const q=t.inquiryFromRow(row);
+ assert.equal(q.desc,'Für einen Halter');assert.equal(q.inquiryEstimate.totalGrams,36);
+ const link=ref=>'#anfrage='+Buffer.from(JSON.stringify({v:1,ref,service:'print',qty:10,material:'PETG',desc:row.description,title:row.part})).toString('base64url');
+ assert.equal(t.parseInquiry(link('WEB-TEST1234')),null);
+ eq(t.parseInquiry(link('TEST-001')).inquiryEstimate,q.inquiryEstimate);
+ const materials=['schwarz','rot'].map(id=>({id,title:'PETG '+id,materialCategory:'printing',unit:'kg',qty:1}));
+ assert.equal(t.inquiryMatch(q,{materials:materials.slice(0,1)}).mat,null);
+ for(const title of ['PETG nero','PETG blue','PETG-CF rot'])assert.equal(t.inquiryMatch(q,{materials:[{...materials[1],title}]}).mat,null);
+ for(const use of [false,true]){
+  t.setDB({materials,orders:[]});t.inquiryDialog(q);assert.match(sandbox.html,/36 g/);
+  assert.equal(sandbox.submit(use?{usePrintTime:'on'}:{}),true);
+  const db=t.getDB(),o=db.orders[0],step=db.planning.find(x=>x.title==='3D-Druck');
+  assert.equal(o.status,'Anfrage');assert.equal(o.price,undefined);assert.equal(o.offerSnapshot,undefined);
+  assert.equal(o.quoteMaterialId,'rot');assert.equal(o.quoteMaterialQty,.036);assert.equal(o.inquiryRowId,'r1');
+  assert.equal(!!o.printTimeEstimated,use);
+  if(use){assert.equal(step.runMin,21.4);assert.equal(step.timeBasis,'piece')}
+  assert.equal(t.gramsQty({...o,qty:20},materials[1]),null);
+  const edit={qty:20};t.checkStlQuantity(o,edit);assert.equal(edit.quoteMaterialQty,null);
+  const manual={qty:20};t.checkStlQuantity({...o,stlMaterialAuto:false},manual);assert.equal('quoteMaterialQty' in manual,false);
+  assert.equal(t.gramsQty(o,{title:'PLA rot',unit:'kg'}),null);
+  const copy=sandbox.CncBlaetter.copyOrder(db,o,'o2','CNC-2026-099');
+  for(const key of ['inquiryRef','inquiryRowId','inquiryEstimate','custSync'])assert.equal(copy[key],undefined);
+ }
+ const bad=t.inquiryFromRow({...row,quantity:8});assert.ok(bad.estimateInvalid);assert.equal(bad.inquiryEstimate,undefined);
+ t.setDB({materials,orders:[]});t.inquiryDialog(bad);assert.doesNotMatch(sandbox.html,/usePrintTime/);
+ sandbox.submit({usePrintTime:'on'});assert.equal(t.getDB().orders[0].quoteMaterialQty,undefined);
+}
 // 6) Kundenstatus wird automatisch übertragen, wenn sich der Auftragsstatus ändert
 {const sent=[];const cloud={from(){return {update(v){return {eq(k,ref){return {select(){sent.push({...v,ref});return Promise.resolve({data:[{id:1}],error:null})}}}}}}}};
  t.setDB({orders:[{id:'o1',number:'CNC-2026-001',title:'A',status:'Anfrage',inquiryRef:'WEB-1'},{id:'o2',number:'CNC-2026-002',title:'B',status:'Anfrage',inquiryRef:'TEST-001'},{id:'o3',number:'CNC-2026-003',title:'C',status:'Anfrage'}]});
