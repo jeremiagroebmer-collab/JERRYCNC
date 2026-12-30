@@ -16,7 +16,9 @@ https://jeremiagroebmer-collab.github.io/JERRYCNC/werkstatt-bruecke/esp32/instal
 - Update ohne Kabel über die Einstellungsseite
 - Zurücksetzen: im Betrieb die Taste BOOT 10 Sekunden halten
 
-Nicht dabei (dafür kommt der Raspberry Pi): Kamerabilder.
+- Kamerabilder der Bambu P1S/P1P/A1 an Rohling: jede Minute beim Drucken, sonst alle 10 Minuten. Braucht ein Board mit PSRAM (z. B. Freenove ESP32-S3 N8R8). Ohne PSRAM meldet der ESP32 nur den Zustand. Am Drucker muss „LAN Only Liveview“ an sein.
+
+Nicht dabei (dafür kommt der Raspberry Pi): mehr als 4 Drucker, Kameras mit RTSP (X1) und eigene Netzwerkkameras.
 
 ## Ordner
 
@@ -38,7 +40,7 @@ Nicht dabei (dafür kommt der Raspberry Pi): Kamerabilder.
 ## Selbst übersetzen (nur wenn nötig)
 
 Arduino IDE 2 mit dem Boardpaket **esp32 von Espressif, Version 4.0.0** und den Bibliotheken **PubSubClient 2.8** und **ArduinoJson 7**.
-Einstellungen: Board „ESP32 Dev Module“ (oder „ESP32S3 Dev Module“, dann *USB CDC On Boot: Enabled*), *Partition Scheme: Minimal SPIFFS (1.9MB APP with OTA)*.
+Einstellungen: Board „ESP32 Dev Module“ (oder „ESP32S3 Dev Module“, dann *USB CDC On Boot: Enabled* und *PSRAM: OPI PSRAM*), *Partition Scheme: Minimal SPIFFS (1.9MB APP with OTA)*.
 Mit älteren Boardpaketen (3.x) läuft es auch, die Verbindung zu Rohling wird dann aber ohne Zertifikatsprüfung aufgebaut.
 
-Die fertigen Dateien entstehen mit `arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs` und `esptool merge-bin` (Bootloader 0x1000 bzw. 0x0 beim S3, Partitionen 0x8000, boot_app0 0xe000, Programm 0x10000).
+Die fertigen Dateien entstehen mit `arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs` (S3: `esp32:esp32:esp32s3:PartitionScheme=min_spiffs,CDCOnBoot=cdc,PSRAM=opi`) und `esptool merge-bin` (Bootloader 0x1000 bzw. 0x0 beim S3, Partitionen 0x8000, boot_app0 0xe000, Programm 0x10000).

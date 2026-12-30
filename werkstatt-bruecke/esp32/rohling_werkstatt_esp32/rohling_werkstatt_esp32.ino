@@ -4,6 +4,8 @@
 // Brücke für den Raspberry Pi (werkstatt-bruecke/bruecke.js). Rohling merkt keinen Unterschied.
 //   - Bambu Lab P1S, P1P, X1, A1: über MQTT im Heimnetz (Port 8883, LAN-Zugangscode)
 //   - Klipper-Drucker über Moonraker, z. B. Snapmaker U1 (Port 7125)
+//   - Kamerabilder der Bambu P1S/P1P/A1 (Port 6000) an Rohling, braucht ein Board mit PSRAM
+//     (z. B. ESP32-S3 N8R8, beim Übersetzen „PSRAM: OPI PSRAM“ wählen)
 // Die Brücke liest nur. Sie startet, stoppt oder ändert keinen Druck.
 //
 // Einstellungen stehen NICHT im Code. Beim ersten Start öffnet der ESP32 ein eigenes WLAN
@@ -23,8 +25,9 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <Update.h>
+#include <mbedtls/base64.h>
 
-#define BRUECKE_VERSION "1.0.0"
+#define BRUECKE_VERSION "1.1.0"
 
 // Öffentliche Adresse und öffentlicher Schlüssel von Rohling (stehen auch in der App, kein Geheimnis).
 static const char *STANDARD_SB_URL = "https://hhtarwvodqiszfmlrtiu.supabase.co";
@@ -37,6 +40,9 @@ static const uint32_t MELDEN_MS = 20000;      // alle 20 s an Rohling
 static const uint32_t MOONRAKER_MS = 10000;   // alle 10 s Moonraker abfragen
 static const uint32_t MQTT_RETRY_MS = 20000;  // Bambu neu verbinden (wächst bis 5 min, solange der Drucker aus ist)
 static const uint32_t PUSHALL_MS = 600000;    // Bambu alle 10 min komplett abfragen (P1 nicht öfter)
+static const uint32_t BILD_AKTIV_MS = 60000;  // Kamerabild jede Minute, solange gedruckt wird
+static const uint32_t BILD_LEER_MS = 600000;  // sonst alle 10 min
+static const size_t BILD_MAX = 450000;        // Bytes, passt zur Grenze in supabase/werkstatt.sql
 #if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6)
 static const int BOOT_TASTE = 9;
 #else
@@ -125,6 +131,12 @@ struct Live {
   String mState, mDatei, mText;
   float mProg = 0, mDauer = 0;
   int mSchicht = -1, mSchichten = -1;
+  // Kamera (Bambu): letztes Bild liegt im PSRAM
+  uint8_t *bild = nullptr;
+  size_t bildLen = 0;
+  uint32_t bildVersuch = 0, bildZeit = 0, bildGemeldet = 0;
+  bool bildGeprueft = false;
+  String bildFehler;
 };
 Live live[MAX_G];
 NetworkClientSecure *tlsClient[MAX_G] = {nullptr};
@@ -413,19 +425,24 @@ void sicherVerbinden(NetworkClientSecure &c) {
   c.setTimeout(15);
 }
 
-int sbPost(const String &pfad, const String &body, bool mitToken, String &antwort) {
+int sbPostRoh(const String &pfad, uint8_t *daten, size_t len, bool mitToken, String &antwort) {
   NetworkClientSecure c;
   sicherVerbinden(c);
+  if (len > 20000) c.setTimeout(40);  // Kamerabild: einige hundert KB
   HTTPClient http;
-  http.setTimeout(15000);
+  http.setTimeout(len > 20000 ? 40000 : 15000);
   if (!http.begin(c, cfg.sbUrl + pfad)) return -1;
   http.addHeader("apikey", cfg.sbKey);
   http.addHeader("Content-Type", "application/json");
   if (mitToken) http.addHeader("Authorization", "Bearer " + sbToken);
-  int code = http.POST(body);
+  int code = http.POST(daten, len);
   antwort = code > 0 ? http.getString() : http.errorToString(code);
   http.end();
   return code;
+}
+
+int sbPost(const String &pfad, const String &body, bool mitToken, String &antwort) {
+  return sbPostRoh(pfad, (uint8_t *)body.c_str(), body.length(), mitToken, antwort);
 }
 
 bool tokenGueltig() {
@@ -514,6 +531,127 @@ void anRohlingMelden() {
     sbStatus = "Fehler " + String(code) + ": " + grund;
   }
   if (sbStatus != "OK") Serial.println("Rohling: " + sbStatus);
+}
+
+// ---------- Kamera (Bambu P1S/P1P/A1, Port 6000) ----------
+// Wie bambuSnapshot in bruecke.js: Anmeldung mit 80 Byte, dann kommen Bilder mit 16 Byte Kopf (Länge) und JPEG.
+bool kameraLesen(NetworkClientSecure &c, uint8_t *ziel, size_t n, uint32_t ms) {
+  size_t hat = 0;
+  uint32_t t = millis();
+  while (hat < n && millis() - t < ms) {
+    int r = c.read(ziel + hat, n - hat);
+    if (r > 0) hat += r;
+    else if (!c.connected()) break;
+    else delay(2);
+  }
+  return hat == n;
+}
+
+bool kameraHolen(int i) {
+  Live &L = live[i];
+  L.bildVersuch = millis();
+  L.bildGeprueft = true;
+  if (!psramFound()) {
+    L.bildFehler = "Kamerabild braucht ein Board mit PSRAM (z. B. ESP32-S3 N8R8).";
+    return false;
+  }
+  NetworkClientSecure c;
+  c.setInsecure();  // Drucker hat ein eigenes Zertifikat; Verbindung bleibt im Heimnetz
+  c.setTimeout(10);
+  if (!c.connect(cfg.g[i].ip.c_str(), 6000)) {
+    L.bildFehler = "Kamera antwortet nicht (Port 6000). Am Drucker „LAN Only Liveview“ einschalten.";
+    return false;
+  }
+  uint8_t anmeldung[80] = {0};
+  anmeldung[0] = 0x40;
+  anmeldung[5] = 0x30;  // 0x3000, little endian
+  memcpy(anmeldung + 16, "bblp", 4);
+  memcpy(anmeldung + 48, cfg.g[i].code.c_str(), min((size_t)32, (size_t)cfg.g[i].code.length()));
+  c.write(anmeldung, sizeof anmeldung);
+  uint8_t kopf[16];
+  if (!kameraLesen(c, kopf, sizeof kopf, 12000)) {
+    c.stop();
+    L.bildFehler = "Kamera schickt kein Bild. Zugangscode prüfen, „LAN Only Liveview“ an?";
+    return false;
+  }
+  size_t n = kopf[0] | (kopf[1] << 8) | ((size_t)kopf[2] << 16);
+  if (n < 100 || n > BILD_MAX) {
+    c.stop();
+    L.bildFehler = n > BILD_MAX ? "Kamerabild zu groß für Rohling." : "Kamerabild unlesbar.";
+    return false;
+  }
+  uint8_t *b = (uint8_t *)ps_malloc(n);
+  if (!b) {
+    c.stop();
+    L.bildFehler = "Kein Speicher frei für das Kamerabild.";
+    return false;
+  }
+  bool ok = kameraLesen(c, b, n, 15000);
+  c.stop();
+  if (!ok || b[0] != 0xFF || b[1] != 0xD8 || b[n - 2] != 0xFF || b[n - 1] != 0xD9) {
+    free(b);
+    L.bildFehler = ok ? "Kamerabild unlesbar." : "Kamerabild kam nicht vollständig an.";
+    return false;
+  }
+  if (L.bild) free(L.bild);
+  L.bild = b;
+  L.bildLen = n;
+  L.bildZeit = millis();
+  L.bildFehler = "";
+  return true;
+}
+
+void bildMelden(int i) {
+  Live &L = live[i];
+  if (!L.bild || !cfg.email.length() || !cfg.pass.length() || !cfg.g[i].nummer.length()) return;
+  if (!tokenGueltig() && !sbAnmelden()) return;
+  JsonDocument d;
+  d["p_nummer"] = cfg.g[i].nummer;
+  String vor;
+  serializeJson(d, vor);
+  vor.remove(vor.length() - 1);  // schließende Klammer weg, Bild folgt
+  vor += ",\"p_jpeg\":\"";
+  size_t b64 = 0;
+  mbedtls_base64_encode(nullptr, 0, &b64, L.bild, L.bildLen);  // nötige Länge inkl. Endzeichen
+  size_t gesamt = vor.length() + b64 + 2;
+  uint8_t *body = (uint8_t *)ps_malloc(gesamt);
+  if (!body) {
+    L.bildFehler = "Kein Speicher frei, um das Bild zu senden.";
+    return;
+  }
+  memcpy(body, vor.c_str(), vor.length());
+  size_t geschrieben = 0;
+  mbedtls_base64_encode(body + vor.length(), b64, &geschrieben, L.bild, L.bildLen);
+  size_t len = vor.length() + geschrieben;
+  body[len++] = '"';
+  body[len++] = '}';
+  String antwort;
+  int code = sbPostRoh("/rest/v1/rpc/werkstatt_bild_melden", body, len, true, antwort);
+  if (code == 401) {
+    sbToken = "";
+    if (sbAnmelden()) code = sbPostRoh("/rest/v1/rpc/werkstatt_bild_melden", body, len, true, antwort);
+  }
+  free(body);
+  if (code >= 200 && code < 300) L.bildGemeldet = millis();
+  else L.bildFehler = "Bild an Rohling: " + (code < 0 ? String("nicht erreichbar") : "Fehler " + String(code) + " " + antwort.substring(0, 100));
+}
+
+// Höchstens ein Bild pro Durchlauf, damit Webseite und Drucker-Verbindungen weiterlaufen.
+void kameraPflege() {
+  for (int i = 0; i < MAX_G; i++) {
+    if (!istBambu(i) || !mqtt[i] || !mqtt[i]->connected() || !live[i].letzte) continue;
+    if (!psramFound() && live[i].bildGeprueft) continue;
+    JsonDocument d;
+    JsonObject it = d.to<JsonObject>();
+    bambuEintrag(i, it);
+    String z = it["zustand"] | "offline";
+    if (z == "offline") continue;
+    bool aktiv = z == "druckt" || z == "pause";
+    if (live[i].bildVersuch && millis() - live[i].bildVersuch < (aktiv ? BILD_AKTIV_MS : BILD_LEER_MS)) continue;
+    if (kameraHolen(i)) bildMelden(i);
+    if (live[i].bildFehler.length()) Serial.println(cfg.g[i].name + ": " + live[i].bildFehler);
+    return;
+  }
 }
 
 // ---------- Webseite (Status und Einstellungen) ----------
@@ -639,6 +777,25 @@ void seiteStatus() {
     if (live[i].letzte) {
       h += F("<p class=\"muted\">letzte Meldung vor ");
       h += dauer(millis() - live[i].letzte);
+      h += F("</p>");
+    }
+    if (istBambu(i) && live[i].bildGeprueft) {
+      h += F("<p class=\"muted\">Kamera: ");
+      if (live[i].bild) {
+        h += F("Bild vor ");
+        h += dauer(millis() - live[i].bildZeit);
+        h += F(" (");
+        h += live[i].bildLen / 1024;
+        h += F(" KB)");
+        h += live[i].bildGemeldet ? F(", an Rohling gesendet") : F(", noch nicht an Rohling gesendet");
+        h += F(" · <a href=\"/bild?g=");
+        h += i;
+        h += F("\">ansehen</a>");
+      }
+      if (live[i].bildFehler.length()) {
+        h += live[i].bild ? F("<br>") : F("");
+        h += esc(live[i].bildFehler);
+      }
       h += F("</p>");
     }
     h += F("</div>");
@@ -804,10 +961,28 @@ void seiteJson() {
     it["quelle"] = cfg.g[i].typ;
     if (istBambu(i)) bambuEintrag(i, it);
     else moonrakerEintrag(i, it);
+    if (istBambu(i) && live[i].bildGeprueft) {
+      JsonObject k = it["kamera"].to<JsonObject>();
+      k["bild_kb"] = live[i].bildLen / 1024;
+      if (live[i].bild) k["bild_vor_s"] = (millis() - live[i].bildZeit) / 1000;
+      k["an_rohling"] = live[i].bildGemeldet > 0;
+      if (live[i].bildFehler.length()) k["fehler"] = live[i].bildFehler;
+    }
   }
+  d["psram_kb"] = ESP.getFreePsram() / 1024;
   String s;
   serializeJson(d, s);
   server.send(200, "application/json", s);
+}
+
+void seiteBild() {
+  int i = server.arg("g").toInt();
+  if (i < 0 || i >= MAX_G || !live[i].bild) {
+    server.send(404, "text/plain", "Noch kein Bild");
+    return;
+  }
+  server.sendHeader("Cache-Control", "no-store");
+  server.send_P(200, "image/jpeg", (PGM_P)live[i].bild, live[i].bildLen);
 }
 
 bool updateErlaubt = false;
@@ -844,6 +1019,7 @@ void webStarten() {
   server.on("/speichern", HTTP_POST, seiteSpeichern);
   server.on("/zuruecksetzen", HTTP_POST, seiteZuruecksetzen);
   server.on("/status.json", HTTP_GET, seiteJson);
+  server.on("/bild", HTTP_GET, seiteBild);
   server.on("/update", HTTP_POST, updateFertig, updateEmpfang);
   server.onNotFound([]() {  // Handy-Anmeldeseite im eigenen WLAN: alles auf die Einstellungen lenken
     if (apAktiv) {
@@ -880,6 +1056,8 @@ void setup() {
   Serial.begin(115200);
   delay(300);
   Serial.println("\nRohling Werkstatt-Brücke (ESP32) " BRUECKE_VERSION);
+  if (psramFound()) Serial.printf("PSRAM: %u KB, Kamerabilder möglich\n", (unsigned)(ESP.getPsramSize() / 1024));
+  else Serial.println("Kein PSRAM: nur Zustand, keine Kamerabilder");
   pinMode(BOOT_TASTE, INPUT_PULLUP);
   ladeEinstellungen();
   bauBambuFilter();
@@ -949,5 +1127,6 @@ void loop() {
       if (istMoonraker(i)) moonrakerAbfragen(i);
   }
   if (online && millis() - sbLetzteMeldung > MELDEN_MS) anRohlingMelden();
+  if (online) kameraPflege();
   delay(5);
 }

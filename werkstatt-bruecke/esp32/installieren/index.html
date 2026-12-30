@@ -17,6 +17,7 @@
 <h1>Drucker-Überwachung mit dem ESP32</h1>
 <p class="lead">Am Ende steckt ein kleiner ESP32 in der Werkstatt an einem USB-Netzteil. Er liest eure Drucker im WLAN und zeigt in Rohling an jeder Maschine unter „Live aus der Werkstatt“, was gerade passiert: Zustand, Fortschritt, Restzeit, Schicht, Filament und Fehler.</p>
 <div class="box"><b>Gut zu wissen:</b> Die Brücke liest nur. Sie startet, stoppt oder ändert keinen Druck. Gedruckt wird weiter wie gewohnt mit Bambu Studio. Kein Laptop muss laufen. Programmieren musst du nichts, das Programm ist fertig. Rechne mit etwa 45 Minuten.</div>
+<div class="box"><b>Lief vorher die Brücke am PC?</b> Dann vor dem Einrichten das schwarze Fenster der PC-Brücke schließen und den Autostart löschen. Der ESP32 übernimmt alles, auch die Kamerabilder. Nie beide gleichzeitig laufen lassen.</div>
 <div class="box"><b>Noch kein ESP32 da?</b> Dann teste heute schon am Windows-PC. Dieselbe Brücke läuft dort als kleines Programm und meldet dasselbe an Rohling: <a href="pc.html">Anleitung für den Windows-PC</a>.</div>
 
 <ul class="toc">
@@ -99,7 +100,7 @@
 <span class="klein">Der Knopf erkennt selbst, ob du einen ESP32 oder ESP32-S3 hast.</span>
 </div>
 <ol start="3">
-<li>Es öffnet sich eine Liste mit Anschlüssen. Den ESP32 wählen und <b>Verbinden</b> drücken. Er heißt zum Beispiel „CP2102 USB to UART“, „USB-SERIAL CH340“, „USB JTAG/serial debug unit“ oder „COM3“.</li>
+<li>Es öffnet sich eine Liste mit Anschlüssen. Den ESP32 wählen und <b>Verbinden</b> drücken. Er heißt zum Beispiel „CP2102 USB to UART“, „USB-SERIAL CH340“, „USB JTAG/serial debug unit“ oder „COM3“. Hat dein Board zwei USB-C-Buchsen und erscheint nichts, das Kabel in die andere Buchse stecken.</li>
 <li>Im Fenster (auf Englisch) beim ersten Mal <b>Erase device</b> anhaken, dann <b>Next</b> und <b>Install</b>.</li>
 <li>Warten, bis „Installation complete!“ kommt (1 bis 2 Minuten). Dann das Fenster schließen.</li>
 <li>Den ESP32 vom PC abziehen und an das USB-Netzteil in der Werkstatt stecken.</li>
@@ -159,12 +160,12 @@
 
 <section class="step" id="spaeter">
 <h2><span class="nr">8</span>Später: Umstieg auf den Raspberry Pi</h2>
-<p>Der ESP32 ist für die Testphase. Für Kamerabilder und mehr Drucker kommt später ein Raspberry Pi mit der fertigen Brücke aus dem Ordner <code>werkstatt-bruecke</code> (Anleitung dort in <code>LIESMICH.md</code>).</p>
+<p>Der ESP32 ist für die Testphase. Er meldet den Zustand und, beim ESP32-S3 mit PSRAM, die Kamerabilder der P1S. Für mehr als 4 Drucker und andere Kameras kommt später ein Raspberry Pi mit der fertigen Brücke aus dem Ordner <code>werkstatt-bruecke</code> (Anleitung dort in <code>LIESMICH.md</code>).</p>
 <ul>
 <li>Der Pi schickt die Daten im <b>gleichen Format</b>. Rohling merkt den Wechsel nicht.</li>
 <li>Gleiche Maschinennummern und gleiches Brücken-Konto verwenden.</li>
 <li>Wenn der Pi läuft, den ESP32 abstecken. Nicht beide gleichzeitig melden lassen.</li>
-<li>Die Kamera im P1S und weitere Kameras gehen erst mit dem Pi.</li>
+<li>Kameras mit RTSP (X1) und eigene Netzwerkkameras gehen erst mit dem Pi.</li>
 </ul>
 </section>
 
