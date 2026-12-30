@@ -20,6 +20,8 @@ const errs = S.checkConfig(cfg);
 if(errs.length){ console.error('Bitte config.json korrigieren:\n- ' + errs.join('\n- ')); process.exit(1); }
 
 const INTERVAL = Math.max(5, Number(cfg.intervall_sekunden) || 15) * 1000;
+const NUR_BILDER = cfg.nur_bilder === true;
+if(NUR_BILDER) console.log('Nur Kamerabilder: Den Zustand meldet ein anderes Gerät, z. B. der ESP32.');
 const PIC_ACTIVE = Math.max(20, Number(cfg.bild_sekunden) || 60) * 1000;
 const PIC_IDLE = Math.max(60, Number(cfg.bild_sekunden_leerlauf) || 600) * 1000;
 const MAX_UPLOAD = 450000; // Bytes, passt zur Grenze in supabase/werkstatt.sql
@@ -152,7 +154,8 @@ function serve(){
 async function tick(){
   await Promise.all(devices.filter(d => d.g.typ === 'moonraker').map(pollMoonraker));
   const all = devices.map(statusOf);
-  if(sb) await sbRpc('werkstatt_melden', {p_items:all.map(s => ({...s, filament:s.filament || []}))}).catch(sbWarn);
+  // nur_bilder: Den Zustand meldet ein anderes Gerät (z. B. der ESP32), dieser PC schickt nur die Kamerabilder.
+  if(sb && !NUR_BILDER) await sbRpc('werkstatt_melden', {p_items:all.map(s => ({...s, filament:s.filament || []}))}).catch(sbWarn);
   for(const d of devices){
     if(!hasCamera(d)) continue;
     const s = all.find(x => x.nummer === d.g.nummer), busy = s.zustand === 'druckt' || s.zustand === 'pause' || s.zustand === 'kamera';
@@ -175,7 +178,7 @@ async function check(){
     if(!okStatus || (hasCamera(d) && !pic)) bad++;
     console.log('\n' + (d.g.name || d.g.nummer) + ' (' + d.g.typ + ')\n  Status: ' + (okStatus ? 'OK, ' + (LABEL[s.zustand] || s.zustand) + (s.auftrag ? ', ' + s.auftrag : '') : 'FEHLT, ' + (d.err || 'keine Antwort')) + (hasCamera(d) ? '\n  Kamera: ' + (pic ? 'OK, Bild ' + Math.round(pic.length / 1024) + ' KB' : 'FEHLT, ' + d.picErr) : ''));
   }
-  if(sb){ try { await sbLogin(); await sbRpc('werkstatt_melden', {p_items:devices.map(statusOf)}); console.log('\nRohling: OK, Status gemeldet.'); } catch(e) { bad++; console.log('\nRohling: FEHLT, ' + e.message); } }
+  if(sb){ try { await sbLogin(); if(NUR_BILDER) console.log('\nRohling: OK, angemeldet. Nur Kamerabilder, den Zustand meldet der ESP32.'); else { await sbRpc('werkstatt_melden', {p_items:devices.map(statusOf)}); console.log('\nRohling: OK, Status gemeldet.'); } } catch(e) { bad++; console.log('\nRohling: FEHLT, ' + e.message); } }
   else console.log('\nRohling: nicht eingetragen (nur Werkstatt-Seite).');
   devices.forEach(d => d.close && d.close());
   console.log(bad ? '\n' + bad + ' Punkt(e) offen. Siehe LIESMICH.md, Abschnitt „Wenn etwas nicht geht“.' : '\nAlles bereit. Jetzt normal starten: node bruecke.js');

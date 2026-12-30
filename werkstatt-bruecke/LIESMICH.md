@@ -2,6 +2,8 @@
 
 > **Testphase mit dem ESP32 statt Raspberry Pi:** siehe Ordner `esp32` und die Anleitung mit Knopf zum Aufspielen: https://jeremiagroebmer-collab.github.io/JERRYCNC/werkstatt-bruecke/esp32/installieren/ – gleiche Daten an Rohling, später ohne Aufwand auf den Pi umsteigen.
 >
+> **ESP32 und PC zusammen:** Meldet der ESP32 den Zustand, in `config.json` oben `"nur_bilder": true,` eintragen. Dann schickt dieser PC nur noch die Kamerabilder, mit denselben Maschinennummern. So springt die Anzeige nicht hin und her.
+>
 > **Noch kein ESP32 da?** Test am Windows-PC mit Doppelklick auf `start-windows.bat` und `pruefen-windows.bat`: https://jeremiagroebmer-collab.github.io/JERRYCNC/werkstatt-bruecke/esp32/installieren/pc.html
 
 Ein kleines Programm für einen Raspberry Pi oder einen alten PC in der Werkstatt. Es liest
