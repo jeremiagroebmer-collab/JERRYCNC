@@ -1,11 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const html=require('./quelle.cjs')();
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(source);
-const storage=new Map([['cncos_demo_cleanup_v1','1']]);const elements=new Map();
-const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},append(){},insertAdjacentHTML(){},querySelectorAll(){return []}});return elements.get(id)};
-const sandbox={atob,TextDecoder,Uint8Array,CncPack:require('../speicher.js'),CncAnfragen:require('../anfragen.js'),CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,addEventListener(){}},window:{addEventListener(){}},location:{hash:'',href:'https://example.com/'}};
+const storage=new Map([['cncos_demo_cleanup_v1','1']]);const elements=new Map(),events={};const rootClasses=new Set();
+const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},append(){},remove(){},setAttribute(k,v){this[k]=v},insertAdjacentHTML(){},querySelectorAll(){return []}});return elements.get(id)};
+const sandbox={atob,TextDecoder,Uint8Array,CncPack:require('../speicher.js'),CncAnfragen:require('../anfragen.js'),CncFirma:require('../firma.js'),CncBelege:require('../belege.js'),CncStart:require('../gruendung.js'),CncPlaner:require('../planer.js'),CncWorkflow:require('../workflow.js'),CncDisciplines:require('../disciplines.js'),CncGuide:require('../app-guide.js'),CncStock:require('../inventory-model.js'),CncTooling:require('../tooling.js'),CncIcons:require('../icons.js'),console,Date,Intl,URL,Blob,structuredClone,crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){},alert(){},confirm(){return false},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{getElementById:element,documentElement:{classList:{toggle(c,on){on?rootClasses.add(c):rootClasses.delete(c)}}},addEventListener(type,fn){(events[type]||=[]).push(fn)}},window:{addEventListener(){}},location:{hash:'',href:'https://example.com/'}};
 vm.createContext(sandbox);
-const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.testAPI={materialShortage,inquiryFromRow,inquiryDialog,parseInquiry,autoReserve,autoConsume,pageHero,moneyHero,machineLoad,dueLights,scrapSection,checklistCard,customerFile,quoteCalc,companyPage,quoteSummary,wfAction,wfCosts,wfEditTime,wfStepForm,codeScope,discipline,visualPanel,thumbnail,navigationHome,helpPage,helpResults,machineCostsPage,parentAreas,destinationName,nextRecordNumber,ensureRecordNumbers,componentCandidates,findComponent,addAssemblyComponent,keys,defs,parseRecordCode,recordQrUrl,recordScanActions,recordQrPanel,scanPage,scanFind,stockMove,quoteCalc,stockWarnings,knownNumber,machineRate,matchesOrderFilter,nextStatus,validateBackup,orderReadiness,tmsFree,setDB(data){db=Object.fromEntries(keys.map(k=>[k,data[k]||[]]))},getDB(){return db},dashboard,ordersPage,orderDossier,analyticsPage,dataPage,productionSchedule,searchEverywhere,modulePage,recordPage,areaPage,setTab(t){orderTab=t},receivePurchase,createPlanFromQuote,reserveOrder,testActions(){render=()=>{};toast=()=>{};openAction=(title,html,submit)=>{globalThis.actionSubmit=submit;globalThis.actionHtml=html}}};})();`;
+const boot=source.slice(0,source.indexOf('// Workspace enhancements share'))+`globalThis.testAPI={materialShortage,inquiryFromRow,inquiryDialog,parseInquiry,autoReserve,autoConsume,pageHero,moneyHero,machineLoad,dueLights,scrapSection,checklistCard,customerFile,quoteCalc,companyPage,quoteSummary,wfAction,wfCosts,wfEditTime,wfStepForm,codeScope,discipline,visualPanel,thumbnail,navigationHome,nav,setCurrent(k){current=k;selectedRecord=null},helpPage,helpResults,machineCostsPage,parentAreas,destinationName,nextRecordNumber,ensureRecordNumbers,componentCandidates,findComponent,addAssemblyComponent,keys,defs,parseRecordCode,recordQrUrl,recordScanActions,recordQrPanel,scanPage,scanFind,stockMove,quoteCalc,stockWarnings,knownNumber,machineRate,matchesOrderFilter,nextStatus,validateBackup,orderReadiness,tmsFree,setDB(data){db=Object.fromEntries(keys.map(k=>[k,data[k]||[]]))},getDB(){return db},dashboard,ordersPage,orderDossier,analyticsPage,dataPage,productionSchedule,searchEverywhere,modulePage,recordPage,areaPage,setTab(t){orderTab=t},receivePurchase,createPlanFromQuote,reserveOrder,testActions(){render=()=>{};toast=()=>{};openAction=(title,html,submit)=>{globalThis.actionSubmit=submit;globalThis.actionHtml=html}}};})();`;
 vm.runInContext(boot,sandbox);const a=sandbox.testAPI;
 a.setDB({finance:[{id:'f1',type:'Ausgabe',amount:100,repeat:'Monatlich',date:'2026-10-01'}],settings:[{id:'s1',title:'Kontostand',value:'50',notes:'2026-11-20'}],orders:[{id:'o9',number:'A9',customer:'K',qty:2,price:10}]});const cp=a.companyPage();assert.equal(typeof cp,'string');assert.ok(cp.includes('jeden Monat reinkommen')&&cp.includes('Vorschau'));a.setDB({});assert.equal(typeof a.companyPage(),'string');console.log('PASS: company page');
 a.setDB({materials:[{id:'m1',title:'Alu',cost:10,qty:100,reserved:0,unit:'kg'}],machines:[{id:'ma',title:'M',rate:60}],orders:[]});const qo={id:'q',number:'Q1',qty:10,quoteMaterialId:'m1',quoteMaterialQty:5,quoteMachineId:'ma',quoteHours:2,quoteScrap:10,quoteTools:[]};const qc=a.quoteCalc(qo);assert.equal(Math.round(qc.matCost*100)/100,55);assert.equal(Math.round(qc.mc*100)/100,132);qo.quoteScrap=0;assert.equal(a.quoteCalc(qo).mc,120);console.log('PASS: scrap');
@@ -90,6 +90,31 @@ assert.equal(a.defs.pdm.name,'Zeichnungen & Bauteile');assert.equal(a.parentArea
 a.setDB({machines:[{id:'navmachine',number:'MA1',title:'Testfräse',type:'Fanuc',spindle:'SK40',rate:60,purchase:35000}]});
 const machinePage=a.recordPage('machines','navmachine');assert(!machinePage.includes('Anschaffung'));assert(!machinePage.includes('Kalkulationssatz'));assert(machinePage.includes('Maschinenkosten &amp; Stundensätze'));assert(a.machineCostsPage().includes('Kostendaten bearbeiten'));
 assert(a.navigationHome().includes('Hilfe &amp; Anleitungen'));assert(a.helpPage().includes('helpSearch'));
+// The menu has one route per destination, including team and start; mobile navigation
+// keeps the menu selected on pages which are not represented in the quick bar.
+const menu=a.navigationHome();
+for(const label of ['Übersicht &amp; Team','Betrieb','Verwaltung &amp; Hilfe'])assert.ok(menu.includes(label));
+for(const key of ['home','orders','team','resources','production','files','office','costs','admin','account','scan','help','practice'])assert.equal((menu.match(new RegExp('data-nav="'+key+'"','g'))||[]).length,1,key);
+a.setCurrent('files');a.nav();
+assert.match(element('sidebar').innerHTML,/data-nav="files"[^>]+aria-current="page"/);
+assert.match(element('bottom').innerHTML,/data-nav="all"[^>]+aria-current="page"/);
+a.setCurrent('materials');a.nav();
+assert.match(element('bottom').innerHTML,/data-nav="resources"[^>]+aria-current="page"/);
+assert.match(element('sidebar').innerHTML,/data-sidebar-toggle[^>]+aria-expanded="false"/);
+// Trigger only the dedicated navigation toggle listener without invoking unrelated app events.
+const toggle=events.click.find(fn=>String(fn).includes('[data-sidebar-toggle]'));
+assert.ok(toggle);
+toggle({target:{closest:()=>true}});
+assert.equal(storage.get('rohling_sidebar_expanded'),'1');
+assert.ok(rootClasses.has('sidebar-expanded'));
+assert.equal(element('sidebarToggle')['aria-expanded'],'true');
+a.nav();
+assert.match(element('sidebar').innerHTML,/data-sidebar-toggle[^>]+aria-expanded="true"/);
+toggle({target:{closest:()=>true}});
+assert.equal(storage.get('rohling_sidebar_expanded'),'0');
+assert.ok(!rootClasses.has('sidebar-expanded'));
+a.setCurrent('home');
+
 console.log('PASS: task navigation, all tutorial destinations, German search and isolated machine/cost views.');
 assert.equal(guide.search('Datei anlegen')[0].id,'file','Exact title match must precede incidental mentions');
 // Alte Sicherungen mit getrennten Fachrichtungen werden beim Laden zu einem Bereich zusammengeführt; Fotos bleiben.

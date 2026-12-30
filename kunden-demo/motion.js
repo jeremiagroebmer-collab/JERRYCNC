@@ -6,8 +6,8 @@ if(preference.matches)return;
 const stage=document.querySelector('.rh-stage');
 if(!stage)return;
 const folder=new URL('./',location.href);
-const release='preis1';
-const pages=new Set(['','index.html','leistungen.html','maschinen.html','ueber-uns.html','anfrage.html','status.html','datenschutz.html']);
+const release='sol1';
+const pages=new Set(['','index.html','leistungen.html','maschinen.html','ueber-uns.html','anfrage.html','status.html','datenschutz.html','teil.html','konto.html']);
 const canonical=url=>url.pathname.endsWith('/index.html')?url.pathname.slice(0,-10):url.pathname;
 const paramsWithoutRelease=url=>{
   const params=new URLSearchParams(url.search);params.delete('auftritt');params.sort();return params.toString();

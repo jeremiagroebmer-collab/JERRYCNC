@@ -9,7 +9,7 @@
 'use strict';
 if(typeof window==='undefined'||typeof document==='undefined')return;
 const reduce=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lastPage=null,timer=0;
+let lastPage=null,timer=0,frame=0;
 const glidePos={};
 
 // ---------- Zahlen ----------
@@ -66,7 +66,7 @@ function enter(app){
  // Karten in Rastern einzeln staffeln
  let n=0;for(const g of app.querySelectorAll('.ck-strip>*,.ck-grid-top>*,.ck-grid-mini>*,.ck-grid-kpi>*,.ck-grid-fin>*,.overview-numbers>*,.compact-stats>*,.analytics-metrics>*,.wp-cards>*,.dashboard-columns>*,.guide-links>*'))g.style.setProperty('--mv-j',String(Math.min(n++,10)));
  app.classList.remove('mv-in');void app.offsetWidth;app.classList.add('mv-in');
- clearTimeout(timer);timer=setTimeout(()=>app.classList.remove('mv-in'),1100);
+ clearTimeout(timer);timer=setTimeout(()=>app.classList.remove('mv-in'),650);
 }
 
 // ---------- Gleitende Markierung ----------
@@ -76,7 +76,7 @@ function glide(box,sel,key){
  if(!t||!t.getClientRects().length){glidePos[key]=null;return}
  const hr=host.getBoundingClientRect(),r=t.getBoundingClientRect();
  const now={x:r.left-hr.left+host.scrollLeft,y:r.top-hr.top+host.scrollTop,w:r.width,h:r.height};glidePos[key]=now;
- if(!old||Math.abs(old.x-now.x)+Math.abs(old.y-now.y)<2)return;
+ if(!old||Math.abs(old.w-now.w)>12||Math.abs(old.h-now.h)>12||Math.abs(old.x-now.x)+Math.abs(old.y-now.y)<2)return;
  if(getComputedStyle(host).position==='static')host.style.position='relative';
  const g=document.createElement('span');g.className='mv-glide mv-glide-'+key;g.setAttribute('aria-hidden','true');
  const rad=getComputedStyle(t).borderRadius;g.style.borderRadius=rad;
@@ -92,15 +92,14 @@ function glide(box,sel,key){
 function onRender(e){
  const page=e&&e.detail&&e.detail.page;
  const app=document.getElementById('app');if(!app||page==null)return;
- if(page===lastPage)return;const first=lastPage===null;lastPage=page;
+ cancelAnimationFrame(frame);frame=0;
+ if(page===lastPage){app.classList.remove('mv-in');return}const first=lastPage===null;lastPage=page;
  // Erster Aufbau nach dem Laden: sofort zeigen, nichts einblenden (sonst flackert es)
- if(first){glide('sidebar','.navbtn.active','side');glide('bottom','button.active strong','bottom');document.documentElement.classList.add('mv-ready');return}
- if(reduce())return;
+ if(first||reduce()){glidePos.side=null;glidePos.bottom=null;if(!reduce()){glide('sidebar','.navbtn.active','side');glide('bottom','button.active .nav-icon-tile','bottom')}document.documentElement.classList.add('mv-ready');return}
  const dlg=document.querySelector('dialog[open]');if(dlg)return;
- glide('sidebar','.navbtn.active','side');glide('bottom','button.active strong','bottom');
+ glide('sidebar','.navbtn.active','side');glide('bottom','button.active .nav-icon-tile','bottom');
  enter(app);
- requestAnimationFrame(()=>{grow(app);countUp(app)});
- if(first)document.documentElement.classList.add('mv-ready');
+ frame=requestAnimationFrame(()=>{frame=0;if(!reduce()&&lastPage===page){grow(app);countUp(app)}});
 }
 
 // Lichtschein auf Karten: folgt Maus oder Finger (nur Position setzen, Rest macht CSS)
