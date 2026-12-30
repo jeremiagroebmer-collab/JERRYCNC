@@ -18,6 +18,7 @@ assert.match(js,/requestAnimationFrame\(/,'Animation beginnt an einem sichtbaren
 assert.match(js,/url\.searchParams\.set\('auftritt',release\)/,'Unterseiten verwenden die aktuelle Version');
 assert.ok(!/innerHTML|cssText|setAttribute\(\s*['"]style|eval\(|new Function|document\.write/.test(js),'kompatibel mit der Content Security Policy');
 const pages=fs.readdirSync(dir).filter(x=>x.endsWith('.html'));
+for(const page of pages)assert.ok(js.includes("'"+page+"'"),page+' gehört zur animierten Navigation');
 const logo=fs.readFileSync(path.join(dir,'logo.svg'),'utf8').match(/<polygon[^>]+>/g);
 for(const page of pages){
   const html=fs.readFileSync(path.join(dir,page),'utf8');
@@ -28,4 +29,4 @@ for(const page of pages){
   assert.deepEqual(mark.match(/<polygon[^>]+>/g),logo,page+' nutzt das offizielle Logo');
   assert.ok(!/<script>|\sstyle="/.test(html),page+' ohne Inline-Skript/Stil');
 }
-console.log('PASS: reproduzierbarer Auftritt auf allen sieben Seiten, keine Klicksperre, reduzierte Bewegung.');
+console.log('PASS: reproduzierbarer Auftritt auf allen Kundenseiten, keine Klicksperre, reduzierte Bewegung.');

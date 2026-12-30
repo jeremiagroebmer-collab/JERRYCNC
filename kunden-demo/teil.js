@@ -38,16 +38,16 @@ const colorName=k=>T((COLORS.find(c=>c[0]===k)||COLORS[0])[1]);
 function quote(type,raw,measure,fileName,P){
  const p=normalize(type,raw),t=TYPES[p.type];
  if(!t.price)throw Error('Für diesen Zweck gibt es keinen Sofortpreis.');
- const e=P.estimate(measure,p.qty,p.material),size=e.size.join(' × ');
+ if(raw&&raw.qty!==undefined&&(!Number.isInteger(Number(raw.qty))||Number(raw.qty)<1||Number(raw.qty)>MAXQ))throw Error('Bitte eine ganze Stückzahl von 1 bis 1.000 eingeben.');
+ const e=P.estimate(P.metrics(measure),p.qty,p.material),size=e.size.join(' × ');
  const title=clean(T(t.label)+': '+fileBase(fileName),120);
  const info=[T('Aus dem Sofortpreis ({typ}):',{typ:T(t.label)}),T('Datei: {f}',{f:clean(fileName,80)}),T('Material: {m}, Farbe: {c}',{m:p.material,c:colorName(p.color)}),T('Stückzahl: {q}',{q:e.quantity}),T('Maße: {s} mm',{s:size}),T('Geschätztes Material: ca. {g} g je Teil',{g:e.grams}),T('Richtpreis laut Sofortpreis: {min} bis {max} € netto, unverbindlich.',{min:e.min,max:e.max})].join('\n');
- return {p,e,title,info,url:requestUrl(t,title,e.quantity,p.material,info)};
+ return {p,e,title,info,url:P.draftLink({title,art:t.art,qty:e.quantity,material:p.material,color:p.color,measure})};
 }
-function requestUrl(t,title,qty,material,info){
- const u=new URLSearchParams({leistung:'print',art:t.art,teil:title,menge:String(qty),material,info});
- return 'anfrage.html?'+u.toString();
+function tiers(m,q,material,P){
+ return [...new Set([1,10,25,100,q])].sort((a,b)=>a-b).map(n=>P.estimate(m,n,material));
 }
-const api={TYPES,COLORS,MATS,MAXQ,normalize,quote,requestUrl,fileBase,clean};
+const api={TYPES,COLORS,MATS,MAXQ,normalize,quote,tiers,fileBase,clean};
 if(typeof module!=='undefined')module.exports=api;
 root.CncTeil=api;
 if(typeof document==='undefined')return;
@@ -55,7 +55,17 @@ if(typeof document==='undefined')return;
 /* ---------- Oberfläche ---------- */
 const $=id=>document.getElementById(id);
 const el=(tag,attrs,text)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{}))if(v!==null&&v!==undefined)e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e};
-let current='prototyp',mesh=null,view=null,lastQuote=null;const state={};
+let current='prototyp',mesh=null,view=null,lastQuote=null,loadId=0;const state={};
+const priceFormat=new Intl.NumberFormat(root.RohLang?.loc||'de-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+function unitPrice(e){return T('{a}–{b} € pro Stück',{a:priceFormat.format(e.unitMin),b:priceFormat.format(e.unitMax)})}
+function compare(q){
+ const box=$('tq-options');
+ const buttons=tiers(mesh.m,q.e.quantity,q.p.material,root.CncPreis).map(e=>{
+  const b=el('button',{type:'button','data-qty':e.quantity,'aria-pressed':String(e.quantity===q.e.quantity)});
+  b.append(el('b',{},T('{n} Stück',{n:e.quantity})),el('span',{},unitPrice(e)));return b;
+ });
+ box.replaceChildren(...buttons);$('tq-compare').hidden=false;
+}
 const hex=k=>(COLORS.find(c=>c[0]===k)||COLORS[0])[2];
 const rgbOf=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 
@@ -109,18 +119,22 @@ function buildDirect(){
 function update(){
  const p=read();$('tq-mat-help').textContent=T(MATS[p.material]||'');
  const go=$('tq-go'),warn=$('tq-warn');lastQuote=null;
+ $('tq-compare').hidden=true;$('tq-unit').textContent='';$('tq-cap').textContent='';
+ $('tq-qty').setAttribute('aria-invalid',String(!$('tq-qty').checkValidity()));
  if(!mesh){$('tq-title').textContent=T('Noch keine Datei');$('tq-price').textContent=T('Preis erscheint nach der Datei');$('tq-meta').textContent='';$('tq-cap').textContent='';warn.hidden=true;go.disabled=true;$('tq-empty').hidden=false;paint();return}
  try{
   const q=quote(current,state[current],mesh.m,mesh.name,root.CncPreis);lastQuote=q;
   $('tq-title').textContent=q.title;$('tq-price').textContent=T('ca. {min} bis {max} €',{min:q.e.min,max:q.e.max});
-  $('tq-meta').textContent=T('{q} Stück · {mat} · ca. {g} g je Teil · {size} mm',{q:q.e.quantity,mat:q.p.material,g:q.e.grams,size:q.e.size.join(' × ')})+' · '+colorName(q.p.color);
+  $('tq-unit').textContent=q.e.quantity>1?unitPrice(q.e):'';
+  $('tq-meta').textContent=T('{q} Stück · {mat} · ca. {g} g je Teil · {size} mm',{q:q.e.quantity,mat:q.p.material,g:q.e.gramsEach.toLocaleString(root.RohLang?.loc||'de-IT',{maximumFractionDigits:2}),size:q.e.size.join(' × ')})+' · '+colorName(q.p.color);
+  compare(q);
   $('tq-cap').textContent=T('Ansicht schräg von oben, {s} mm',{s:q.e.size.join(' × ')});
   warn.textContent=q.e.warnings.map(w=>T(w)).join(' ');warn.hidden=!q.e.warnings.length;go.disabled=false;
- }catch(err){$('tq-price').textContent=T('Kein Sofortpreis möglich');$('tq-meta').textContent='';warn.textContent=T(err.message);warn.hidden=false;go.disabled=true}
+ }catch(err){lastQuote=null;$('tq-title').textContent=clean(mesh.name,80);$('tq-price').textContent=T('Kein Sofortpreis möglich');$('tq-meta').textContent='';warn.textContent=T(err.message);warn.hidden=false;go.disabled=true}
  $('tq-empty').hidden=true;paint();
 }
 function select(type,focus){
- if(!TYPES[type])type='prototyp';read();current=type;
+ if(!Object.hasOwn(TYPES,type))type='prototyp';if(TYPES[current].price&&$('tq-material').options.length)read();current=type;
  for(const b of document.querySelectorAll('#tq-tabs [data-typ]'))b.setAttribute('aria-pressed',String(b.dataset.typ===type));
  const t=TYPES[type];$('tq-lead').textContent=T(t.lead);
  $('tq-price-ui').hidden=!t.price;$('tq-direct-ui').hidden=t.price;
@@ -129,13 +143,15 @@ function select(type,focus){
 }
 async function loadFile(f){
  const warn=$('tq-warn');if(!f)return;
+ const request=++loadId;mesh=null;view=null;lastQuote=null;update();
  $('tq-drop-title').textContent=T('Datei wird gelesen …');
  try{
   if(!/\.stl$/i.test(f.name))throw Error('Bitte eine STL-Datei wählen.');
   if(f.size>root.CncPreis.PREIS.maxBytes)throw Error('Die Datei ist größer als 25 MB. Schick sie uns später direkt, dann schätzen wir persönlich.');
-  const v=root.CncPreis.parse(await f.arrayBuffer()),m=root.CncPreis.measure(v);
+  const buf=await f.arrayBuffer();if(request!==loadId)return;
+  const v=root.CncPreis.parse(buf),m=root.CncPreis.measure(v);
   mesh={name:f.name,m};view=project(v);$('tq-drop-title').textContent=clean(f.name,80);update();
- }catch(err){mesh=null;view=null;update();$('tq-drop-title').textContent=T('STL-Datei wählen oder hierher ziehen');warn.textContent=T(err.message);warn.hidden=false}
+ }catch(err){if(request!==loadId)return;mesh=null;view=null;update();$('tq-file').value='';$('tq-drop-title').textContent=T('STL-Datei wählen oder hierher ziehen');warn.textContent=T(err.message);warn.hidden=false}
 }
 function init(){
  if(!$('tq-app')||!root.CncPreis)return;
@@ -143,6 +159,11 @@ function init(){
  $('tq-form').addEventListener('input',e=>{if(e.target.id!=='tq-file')update()});
  $('tq-form').addEventListener('change',e=>{if(e.target.id==='tq-file')loadFile(e.target.files[0]);else update()});
  $('tq-form').addEventListener('submit',e=>e.preventDefault());
+ $('tq-options').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-qty]');if(!b)return;
+  $('tq-qty').value=b.dataset.qty;update();
+  $('tq-options').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+ });
  const drop=$('tq-drop');
  for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('tq-over')});
  for(const ev of ['dragleave','drop'])drop.addEventListener(ev,()=>drop.classList.remove('tq-over'));

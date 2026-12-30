@@ -27,6 +27,8 @@
     return null;
   }
   function orderColor(o,mat){
+    if(o?.estimateInvalid)return null;
+    if(o?.inquiryEstimate?.color)return colorName(o.inquiryEstimate.color);
     const r=/(?:farbe|colou?r|colore)\s*:\s*([^\n,.;()]+)/i.exec(String(o&&o.notes||''));
     return (r&&colorName(r[1]))||colorName(o&&o.color)||(mat&&(colorName(mat.color)||colorName(mat.title)))||null;
   }
@@ -34,6 +36,9 @@
     return (mat&&(polymerName(mat.polymer)||polymerName(mat.title)))||polymerName(o&&o.material)||null;
   }
   function gramsEach(o){
+    if(o?.estimateInvalid)return null;
+    const e=o?.inquiryEstimate;
+    if(e)return e.quantity===Number(o.qty)&&Number.isSafeInteger(e.totalGrams)&&e.totalGrams>0?e.totalGrams/e.quantity:null;
     const r=/(?:ca\.|approx\.|circa)\s*(\d+(?:[.,]\d+)?)\s*g\s*(?:je Teil|per part|per pezzo)/i.exec(String(o&&o.notes||''));
     const g=r?Number(r[1].replace(',','.')):NaN;return g>0?g:null;
   }
@@ -42,9 +47,13 @@
     const byId=new Map((materials||[]).map(m=>[m&&m.id,m]));
     const map=new Map();
     for(const o of orders||[]){
-      if(!o||!ready(o))continue;
+      if(!o||!ready(o)||o.estimateInvalid)continue;
       const mat=o.quoteMaterialId?byId.get(o.quoteMaterialId):null,polymer=orderPolymer(o,mat),color=orderColor(o,mat);
       if(!polymer||!color)continue;
+      if(o.inquiryEstimate){
+        const known=mat&&colorName([mat.color,mat.colour,mat.farbe,mat.title,mat.spec].join(' '));
+        if((known&&known!==color)||polymer!==o.inquiryEstimate.material)continue;
+      }
       const key=polymer+'|'+color;
       if(!map.has(key))map.set(key,{key,polymer,color,colorKey:KEYS[color],orders:[],grams:0,gramsKnown:0});
       const g=map.get(key),each=gramsEach(o);

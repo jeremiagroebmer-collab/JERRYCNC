@@ -675,18 +675,20 @@ Bündelt Einstellungen, Personalstamm und Datensicherung.
 
 **Weg:** Einstellungen & Daten → Sicherung & Cloud
 
-Sichert Datensätze und gleicht mit der Cloud ab, sobald du angemeldet bist.
+Rohling speichert auf diesem Gerät. Mit Anmeldung und aktivem Abgleich holt es auch neue Stände aus der Cloud.
 
-1. Sicherung herunterladen und Originaldateien zusätzlich separat aufbewahren.
-2. Zum Import passende JSON-Sicherung auswählen und die angezeigten Optionen prüfen.
-3. Auf jedem Gerät mit demselben Konto anmelden. Ein leeres Gerät lädt den Cloud-Stand von selbst. Liegen auf einem Gerät andere Daten als in der Cloud, fragt Rohling einmal „Welcher Stand ist richtig?“: zuerst auf dem Gerät mit den richtigen Daten „Dieses Gerät ist richtig“ wählen, danach auf den anderen „Cloud-Stand übernehmen“. Ab dann gleicht die App Änderungen nach wenigen Sekunden automatisch ab und holt neue Stände, wenn du zur App zurückkehrst. Abbrechen geht immer, unter Einstellungen & Daten startest du den Abgleich mit „Mit der Cloud abgleichen“ neu.
-4. Benötigte lokale Anhänge auf Gerät B separat hinterlegen oder HTTPS-Dateilinks verwenden.
+1. Unter „Sicherung & Cloud“ eine Sicherung herunterladen. Die Originaldateien der Anhänge separat aufbewahren.
+2. Für einen Import die JSON-Sicherung auswählen und die Optionen prüfen.
+3. Auf dem zweiten Gerät im selben Betrieb anmelden. Beim ersten Abgleich die angezeigten Daten prüfen. Stimmen die Stände nicht überein, vor der Auswahl beide Geräte sichern.
+4. Nach einer Änderung warten, bis der Cloud-Stand als gespeichert angezeigt wird. Bei einem Verbindungsabbruch bleiben bereits lokal gespeicherte Änderungen vorgemerkt. Den Browser-Speicher nicht löschen.
+5. Bei einem Konflikt unter „Sicherung & Cloud“ auf „Stände vergleichen“ tippen. Prüfe auch die Inhalte, weil gleiche Anzahlen unterschiedliche Aufträge bedeuten können. Die Auswahl ersetzt einen kompletten Stand. Im Zweifel abbrechen und mit der Geschäftsführung klären.
+6. Lokale Anhänge auf dem zweiten Gerät separat hinterlegen oder HTTPS-Dateilinks verwenden.
 
 ![Einstellungen & Daten](docs/anleitung/daten.png)
 
 *Einstellungen & Daten*
 
-**Hinweis:** Cloud benötigt Anmeldung und eine berechtigte Rolle (Admin oder Geschäftsführer). Bei einem Konflikt, weil auf zwei Geräten geändert wurde, stoppt der automatische Abgleich. Lokale Anhänge sind weder im JSON-Backup noch im Cloud-Datensatz enthalten. Im Demo- und Übungsmodus ist die Cloud gesperrt.
+**Hinweis:** Der Abgleich erfordert eine passende Berechtigung. Bei gleichzeitigen Änderungen hält Rohling den Abgleich an. Die Stände werden nicht automatisch zusammengeführt. Demo und Übungen sind von der Cloud getrennt.
 
 ## CNC und 3D-Druck in einem Bereich
 
@@ -827,16 +829,17 @@ Das Demo-Konto hat erfundene Beispieldaten zum Ausprobieren. Deine echten Daten 
 
 ## Sofortpreis für 3D-Druck auf der Kundenseite
 
-**Weg:** Kundenseite → Anfrage → 3D-Druck
+**Weg:** Kundenseite → Teil anfragen → Kleinserie
 
-Kunden laden eine STL-Datei und sehen sofort eine grobe Preisspanne. Die Datei bleibt im Browser.
+Die Kundenseite schätzt den Nettopreis für ein Teil oder eine Serie. Die STL-Datei bleibt im Browser.
 
-1. Auf der Kundenseite bei der Anfrage 3D-Druck wählen.
-2. Eine STL-Datei auswählen. Menge und Material werden aus dem Formular genommen.
-3. Die Preisspanne erscheint sofort. Sie wird mit der Anfrage in die Beschreibung geschrieben, damit ihr sie im Eingang seht.
-4. Den festen Preis nennt ihr nach Prüfung wie bisher im Angebot.
+1. Ein geschlossenes STL-Modell in Millimetern wählen. Material, Farbe und Stückzahl einstellen. Für den Vergleich auf eine andere Stückzahl tippen.
+2. „Teil anfragen“ öffnet das Formular. Die Schätzung passt sich an, wenn du Material oder Menge änderst. Bei Bedarf „Schätzung entfernen“ wählen.
+3. Im Testlauf kannst du die Anfrage im Demo-Eingang öffnen und ins Demokonto übernehmen. Eine echte Anfrage wird erst nach Auswahl, Zustimmung und Absenden übertragen.
+4. In Rohling unter „Aufträge“ die Anfrage öffnen. Maße, Menge, Farbe, Gesamtbedarf und Zeit prüfen. Die geschätzte Druckzeit lässt sich auf Wunsch als Planwert je Teil übernehmen.
+5. Die Datei separat beim Kunden anfordern. Druckzeit und Verbrauch im Slicer prüfen und den Angebotspreis selbst festlegen. Bei einer Mengenänderung neu kalkulieren.
 
-**Hinweis:** Die Preise sind Richtwerte, die ich angenommen habe (Materialpreis, Druckzeit, Maschinenstunde). Vor dem Start mit euren echten Kosten abgleichen: Konstanten stehen oben in kunden-demo/sofortpreis.js. Die Datei wird nicht hochgeladen.
+**Hinweis:** Die Schätzung verwendet pauschale Kosten und einen angenommenen Materialanteil. Vor dem Einsatz die Werte in kunden-demo/sofortpreis.js mit den tatsächlichen Kosten vergleichen. Die Übernahme startet keine Fertigung.
 
 ## Neue Anfragen melden und Auftragsstatus für Kunden
 

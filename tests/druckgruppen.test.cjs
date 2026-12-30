@@ -21,6 +21,13 @@ const list=G.groups(orders,mats,o=>!o.done);
 assert.deepEqual(list.map(g=>[g.key,g.orders.map(o=>o.number)]),[['PETG|Rot',['CNC-1','CNC-2','CNC-3']],['PLA|Schwarz',['CNC-4','CNC-5']]],'Einzelne, abgeschlossene und unklare Aufträge bilden keine Gruppe');
 assert.equal(list[0].grams,10*12+2*30);assert.equal(list[0].allGrams,false,'CNC-3 ohne Schätzung');assert.equal(list[0].colorKey,'rot');
 assert.equal(G.groupOf(orders[1],list).key,'PETG|Rot');assert.equal(G.groupOf(orders[5],list),null);
+// Neue, geprüfte STL-Angaben zählen je Auftrag genau einmal, auch bei alten Freitexten im Kommentar.
+const stl={id:'s',qty:10,material:'PETG',notes:'ca. 4 g je Teil',inquiryEstimate:{material:'PETG',color:'Rot',quantity:10,totalGrams:36}};
+const batch=G.groups([stl,orders[0]],mats,()=>true)[0];assert.equal(batch.grams,156);assert.ok(batch.allGrams);
+assert.equal(G.gramsEach({...stl,qty:12}),null);
+for(const change of [{estimateInvalid:true},{material:'PLA'},{quoteMaterialId:'wrong'}]){
+ assert.equal(G.groups([{...stl,...change},orders[0]],[...mats,{id:'wrong',title:'PETG black'}],()=>true).length,0);
+}
 // App: Chips stehen auf der Auftragsseite, Klick filtert, Detail zeigt die anderen Aufträge
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'..','responsive-polish.css'),'utf8');
 assert.ok(/printBatchStrip\(batches\)/.test(app)&&/batch\?batch\.orders\.includes\(o\)/.test(app)&&/if\(b\.dataset\.orderBatch\)/.test(app)&&/content=printBatchHint\(o\)\+content/.test(app));

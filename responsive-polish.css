@@ -21,6 +21,10 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 .assembly-overview-head .eyebrow{font-size:.75rem;letter-spacing:.08em}.assembly-part-meta>span:first-child{font-size:.75rem}.assembly-part-remove{min-height:44px}.assembly-part-art{min-height:84px}.assembly-stock button{gap:10px;border-radius:14px}.assembly-stock b{overflow-wrap:anywhere}.assembly-stock small{font-size:.8125rem}
 .t3d-panel{border-radius:14px}.t3d-tabs{gap:6px;padding:5px}.t3d-tabs button{font-size:.875rem;min-height:44px}.t3d-panel[data-t3d-asm] .t3d-chips .chip{font-size:.8125rem;min-height:44px}
 .order-tabs,.tms-tabs{gap:10px;scroll-padding-inline:8px;overscroll-behavior-x:contain}.order-tabs button{padding:14px 8px;white-space:nowrap}.formgrid{gap:18px}.form-more{padding-top:18px}.form-more>.formgrid{margin-top:16px}
+@media(max-width:899px){
+ .filter-chips.order-shortcuts{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
+ .filter-chips.order-shortcuts button{flex:1 1 auto;justify-content:space-between}
+}
 @media(hover:hover){.module,.task-tile,.guide-links button,.tool-tile{transition:border-color .16s,background .16s,box-shadow .16s}.module:hover,.task-tile:hover,.guide-links button:hover,.tool-tile:hover{box-shadow:var(--ui-shadow)}}
 @media(min-width:901px){.shell{max-width:1760px;grid-template-columns:230px minmax(0,1fr)}#sidebar{top:76px;height:calc(100dvh - 76px);padding:24px 16px}header{min-height:76px}main{padding:32px clamp(24px,3vw,48px) 64px}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.guide-links{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.record-visual{gap:28px}.assembly-stock{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 @media(max-width:900px){header{min-height:64px;padding:10px 16px;gap:10px;flex-wrap:wrap}.brand{font-size:1.25rem;white-space:nowrap}.header-tools{gap:6px}.header-search span,.header-search kbd{display:none}.header-search,.header-tools .icon-button{width:44px;padding:8px;display:inline-flex;align-items:center;justify-content:center}.cloud-status>button{padding:9px 12px;font-size:.875rem}#disciplineHeader{font-size:.8125rem;max-width:100%;margin-left:0}main{padding:22px 18px calc(100px + env(safe-area-inset-bottom))}.bottom{padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #102e3610}.bottom button{min-height:54px;font-size:.75rem;gap:4px}.bottom strong{height:28px}.bottom button.active strong{width:46px;border-radius:9px}.section-visual{padding:14px 16px;margin-bottom:20px}.section-visual .illustration{width:70px;height:64px}.tool-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -260,7 +264,13 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 .nav-hub-grid button>svg{color:var(--muted)}
 .nav-hub-grid button:hover>svg{color:var(--accent)}
 .nav-hub-grid small:empty{display:none}
-.nav-hub-footer{margin:16px 0 0}
+.nav-hub-section{margin-top:24px}
+.nav-hub-section h2{margin:0 0 10px;font-size:1rem;color:var(--ink);font-weight:750}
+.nav-hub .nav-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:0}
+.nav-hub .nav-hub-grid button{min-height:76px;text-align:left;align-items:center}
+.nav-hub .nav-hub-grid button>span:not(.nav-icon-tile){min-width:0;line-height:1.25}
+.nav-hub .nav-hub-grid button small{display:block;margin-top:3px;line-height:1.35}
+.nav-hub .nav-hub-grid button small:empty{display:none}
 .location-bar button>.cnc-icon{margin-right:3px;vertical-align:-.2em}
 .location-bar>.cnc-icon{flex:none;color:var(--muted)}
 .location-bar [aria-current=location]{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
@@ -329,20 +339,26 @@ input[type=checkbox],input[type=radio]{min-height:0}input[type=file]{font-size:.
 @media(min-width:901px){
 .shell{max-width:none;margin:0;grid-template-columns:64px minmax(0,1fr)}
 main{max-width:1880px}
-#sidebar{width:64px;z-index:15;padding:14px 8px 10px;overflow-x:hidden;transition:width .14s ease,box-shadow .14s ease}
-#sidebar:hover,#sidebar:has(:focus-visible){width:252px;box-shadow:12px 0 32px #0b26323d;transition-delay:.08s}
+html.sidebar-expanded .shell{grid-template-columns:clamp(224px,19vw,252px) minmax(0,1fr)}
+#sidebar{width:100%;min-width:0;z-index:15;padding:14px 8px 10px;overflow-x:hidden}
+#sidebar #sidebarEntries{display:flex;flex-direction:column;flex:1;min-width:0}
+#sidebar .sidebar-toggle{margin-bottom:10px;border-color:#ffffff21}
+#sidebar .sidebar-toggle .cnc-icon{transition:transform .18s ease}
+html.sidebar-expanded #sidebar .sidebar-toggle .cnc-icon{transform:rotate(180deg)}
 #sidebar .navbtn{min-height:40px;padding:4px 10px;gap:10px;margin:1px 0;position:relative;white-space:nowrap}
 #sidebar .nav-icon-tile{width:28px;height:28px;border-radius:8px}
 #sidebar .nav-icon-tile .cnc-icon{width:18px;height:18px}
-#sidebar .nav-entry-label{overflow:hidden;text-overflow:ellipsis}
+#sidebar .nav-entry-label{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#sidebar .navbtn{min-height:44px}
+html:not(.sidebar-expanded) #sidebar .navbtn{justify-content:center;padding-inline:0}
 #sidebar .discipline-trigger{padding:7px 10px;margin-bottom:10px}
 #sidebar .nav-caption{padding:0 8px 6px;white-space:nowrap}
 #sidebar .sidebar-bottom{padding-top:10px}
 #sidebar .local-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sidebar:not(:hover):not(:has(:focus-visible)) .nav-entry-label,#sidebar:not(:hover):not(:has(:focus-visible)) .nav-caption,#sidebar:not(:hover):not(:has(:focus-visible)) .local-note,#sidebar:not(:hover):not(:has(:focus-visible)) .discipline-trigger>.cnc-icon{display:none}
-#sidebar:not(:hover):not(:has(:focus-visible)) .nav-order-count{position:absolute;top:2px;left:34px;min-width:18px;padding:0 4px;font-size:.65rem;line-height:16px}
+html:not(.sidebar-expanded) #sidebar .nav-entry-label,html:not(.sidebar-expanded) #sidebar .nav-caption,html:not(.sidebar-expanded) #sidebar .local-note,html:not(.sidebar-expanded) #sidebar .discipline-trigger>.cnc-icon{display:none}
+html:not(.sidebar-expanded) #sidebar .nav-order-count{position:absolute;top:2px;left:34px;min-width:18px;padding:0 4px;font-size:.65rem;line-height:16px}
 }
-@media (prefers-reduced-motion:reduce){#sidebar{transition:none}}
+@media (prefers-reduced-motion:reduce){#sidebar .sidebar-toggle .cnc-icon{transition:none}}
 /* Ampel: Zustand "Wartet" (blau) */
 :root{--signal-wait:#24507a;--signal-wait-bg:#e3eefa}
 :root[data-theme=dark]{--signal-wait:#b5d4f5;--signal-wait-bg:#243a52}

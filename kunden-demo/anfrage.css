@@ -159,3 +159,6 @@
   .pm-segment-track{max-width:none}
   .contact-quick .optional-details{padding:0 14px}
 }
+#stl-clear[hidden]{display:none}
+#stl-clear{margin-top:8px;min-height:44px}
+#stl-result[data-error=true]{color:#923e1c}
